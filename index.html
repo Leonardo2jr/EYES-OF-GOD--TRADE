@@ -1239,6 +1239,10 @@
                class="shrink-0 min-h-[44px] px-3 rounded-xl bg-[#171722] border border-white/15 text-xs font-extrabold text-slate-200 flex items-center gap-2">
                 <i class="fa-brands fa-chrome text-gold"></i><span class="hidden sm:inline">Abrir no Chrome</span>
             </a>
+            <span id="meetRecIndicator" class="hidden shrink-0 items-center gap-1.5 px-3 min-h-[44px] rounded-xl bg-rose-600/20 border border-rose-500/50 text-rose-200 text-xs font-black"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>REC <span id="meetRecTimer">00:00</span></span>
+            <button type="button" id="btnMeetRecordings" onclick="openMeetRecordings()" class="hidden shrink-0 min-h-[44px] px-3 sm:px-4 rounded-xl bg-[#171722] border border-gold/40 text-xs font-extrabold text-gold items-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-folder-open"></i><span class="hidden sm:inline">Aulas gravadas</span><span class="sm:hidden">Aulas</span>
+            </button>
             <button type="button" id="btnCopyMeetInvite" onclick="copyMeetInviteLink()"
                     class="shrink-0 min-h-[44px] px-3 sm:px-4 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/40 text-xs font-extrabold text-gold flex items-center gap-2 cursor-pointer transition">
                 <i class="fa-solid fa-link"></i><span class="hidden sm:inline">Copiar convite</span><span class="sm:hidden">Convite</span>
@@ -1309,6 +1313,17 @@
             </aside>
         </div>
 
+        <div id="meetRecordingsPanel" class="hidden absolute inset-0 z-[60] bg-black/80 backdrop-blur-sm items-center justify-center p-3">
+            <div class="w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-3xl bg-[#0c0c12] border border-gold/35 p-4 sm:p-5 shadow-2xl">
+                <div class="flex items-center justify-between gap-3 mb-1">
+                    <h3 class="text-white font-black text-base">📁 Aulas gravadas</h3>
+                    <button type="button" onclick="closeMeetRecordings()" aria-label="Fechar" class="w-11 h-11 rounded-xl bg-[#171722] border border-white/10 text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <p class="text-[11px] text-slate-400 mb-3">Ao parar a gravação, a aula salva aqui automaticamente neste aparelho. Toque em assistir ou baixar para enviar onde quiser.</p>
+                <video id="meetRecordingPlayer" controls playsinline class="hidden w-full rounded-2xl bg-black mb-3" style="max-height:46dvh"></video>
+                <div id="meetRecordingsList" class="space-y-2"></div>
+            </div>
+        </div>
         <div id="meetReactionBar" class="hidden shrink-0 px-3 py-2 flex items-center justify-center gap-1.5 flex-wrap">
             <button type="button" onclick="sendMeetReaction('🔥')" class="w-11 h-11 rounded-full bg-black/60 border border-gold/35 text-xl cursor-pointer">🔥</button>
             <button type="button" onclick="sendMeetReaction('🚀')" class="w-11 h-11 rounded-full bg-black/60 border border-gold/35 text-xl cursor-pointer">🚀</button>
@@ -1329,6 +1344,7 @@
                 <button type="button" onclick="flipMeetCamera()" aria-label="Virar câmera" class="meet-control"><i class="fa-solid fa-camera-rotate"></i></button>
                 <button type="button" onclick="toggleMeetFullscreen()" aria-label="Tela cheia" class="meet-control"><i class="fa-solid fa-expand"></i></button>
                 <button type="button" onclick="toggleMeetSidebar()" aria-label="Participantes e chat" class="meet-control lg:hidden"><i class="fa-solid fa-users"></i></button>
+                <button type="button" id="btnRecordMeet" onclick="toggleMeetRecording()" aria-label="Gravar aula" title="Gravar aula (ADM)" class="meet-control hidden !w-auto px-4 !rounded-full gap-2 text-xs font-black"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span><span id="btnRecordMeetLabel">Gravar aula</span></button>
                 <button type="button" onclick="closeFullScreenMeet()" aria-label="Sair da call" class="meet-control !w-16 !rounded-full bg-rose-600 hover:bg-rose-500 text-white border-rose-400/50"><i class="fa-solid fa-phone-slash"></i></button>
             </div>
             <div class="mt-1.5 hidden sm:flex justify-center gap-2.5 sm:gap-3 text-[9px] font-mono text-slate-500">
@@ -1484,6 +1500,12 @@
         let meetFilterCanvas = null;
         let meetFilterStream = null;
         let meetFilterRaf = null;
+        let meetRecorder = null;
+        let meetRecordChunks = [];
+        let meetRecordStartedAt = 0;
+        let meetRecordTimerInterval = null;
+        let meetRecordRaf = null;
+        let meetRecordAudioCtx = null;
         let publicChatMessages = [];
         let publicChatSeenIds = new Set();
         let publicChatUnread = 0;
@@ -3796,6 +3818,160 @@
         // =====================================================================
         // DUO LIVE MEET (INTERFACE + VÍDEO WEBRTC + CHAT/PRESENÇA NO BACKEND)
         // =====================================================================
+
+        // ===== Gravação de aula (ADM) -> pasta Aulas gravadas (IndexedDB neste aparelho) =====
+        function meetRecordingsDb() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('duo_trader_aulas', 1);
+                req.onupgradeneeded = () => { req.result.createObjectStore('aulas', { keyPath: 'id' }); };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function saveMeetRecording(blob, durationSec) {
+            const db = await meetRecordingsDb();
+            const now = new Date();
+            const item = { id: 'aula-' + now.getTime(), name: 'Aula DUO TRADER ' + now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), createdAt: now.getTime(), durationSec: Math.round(durationSec), size: blob.size, type: blob.type, blob };
+            await new Promise((resolve, reject) => { const tx = db.transaction('aulas', 'readwrite'); tx.objectStore('aulas').put(item); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+            return item;
+        }
+        async function listMeetRecordings() {
+            const db = await meetRecordingsDb();
+            return new Promise((resolve, reject) => { const req = db.transaction('aulas').objectStore('aulas').getAll(); req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.createdAt - a.createdAt)); req.onerror = () => reject(req.error); });
+        }
+        function fmtRecTime(sec) { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? String(h).padStart(2, '0') + ':' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); }
+        function updateMeetRecordUi() {
+            const recording = !!(meetRecorder && meetRecorder.state === 'recording');
+            const btn = document.getElementById('btnRecordMeet');
+            const label = document.getElementById('btnRecordMeetLabel');
+            if (label) label.textContent = recording ? 'Parar e salvar' : 'Gravar aula';
+            if (btn) btn.style.borderColor = recording ? 'rgba(244,63,94,.8)' : '';
+            const ind = document.getElementById('meetRecIndicator');
+            if (ind) { ind.classList.toggle('hidden', !recording); ind.classList.toggle('flex', recording); }
+        }
+        async function toggleMeetRecording() {
+            if (!leaderUnlocked) return;
+            if (meetRecorder && meetRecorder.state === 'recording') { meetRecorder.stop(); return; }
+            if (typeof MediaRecorder === 'undefined') { showMeetToast('Este navegador não grava vídeo. Abra no Chrome para gravar a aula.'); return; }
+            try {
+                const canvas = document.createElement('canvas'); canvas.width = 1280; canvas.height = 720;
+                const ctx = canvas.getContext('2d');
+                const draw = () => {
+                    ctx.fillStyle = '#060609'; ctx.fillRect(0, 0, 1280, 720);
+                    const videos = Array.from(document.querySelectorAll('#meetVideoGrid video')).filter(v => v.readyState >= 2 && v.videoWidth > 0 && !v.classList.contains('hidden'));
+                    if (!videos.length) {
+                        ctx.fillStyle = '#d4af37'; ctx.font = '900 54px Arial'; ctx.textAlign = 'center';
+                        ctx.fillText('DUO TRADER', 640, 340);
+                        ctx.fillStyle = '#e2e8f0'; ctx.font = '700 30px Arial';
+                        ctx.fillText('Aula ao vivo', 640, 395);
+                    } else {
+                        const cols = videos.length === 1 ? 1 : 2;
+                        const rows = Math.ceil(videos.length / cols);
+                        const w = 1280 / cols, h = 720 / rows;
+                        videos.forEach((v, i) => {
+                            const x = (i % cols) * w, y = Math.floor(i / cols) * h;
+                            const scale = Math.max(w / v.videoWidth, h / v.videoHeight);
+                            const dw = v.videoWidth * scale, dh = v.videoHeight * scale;
+                            ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+                            ctx.drawImage(v, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); ctx.restore();
+                        });
+                    }
+                    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(18, 18, 250, 44);
+                    ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(42, 40, 10, 0, 7); ctx.fill();
+                    ctx.fillStyle = '#fff'; ctx.font = '900 24px Arial'; ctx.textAlign = 'left';
+                    ctx.fillText('REC ' + fmtRecTime((Date.now() - meetRecordStartedAt) / 1000), 62, 49);
+                    meetRecordRaf = requestAnimationFrame(draw);
+                };
+                meetRecordStartedAt = Date.now();
+                draw();
+                const stream = canvas.captureStream(30);
+                // mistura microfone local + áudio dos participantes
+                try {
+                    meetRecordAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const dest = meetRecordAudioCtx.createMediaStreamDestination();
+                    const addAudio = (s) => { if (s && s.getAudioTracks().length) { try { meetRecordAudioCtx.createMediaStreamSource(new MediaStream(s.getAudioTracks())).connect(dest); } catch (e) {} } };
+                    addAudio(meetCamStream); addAudio(meetScreenStream);
+                    meetRemoteStreams.forEach(addAudio);
+                    dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+                } catch (e) {}
+                const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
+                meetRecordChunks = [];
+                meetRecorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 2500000 } : undefined);
+                meetRecorder.ondataavailable = e => { if (e.data && e.data.size) meetRecordChunks.push(e.data); };
+                meetRecorder.onstop = async () => {
+                    cancelAnimationFrame(meetRecordRaf);
+                    clearInterval(meetRecordTimerInterval);
+                    const duration = (Date.now() - meetRecordStartedAt) / 1000;
+                    const blob = new Blob(meetRecordChunks, { type: meetRecorder.mimeType || 'video/webm' });
+                    meetRecorder = null; meetRecordChunks = [];
+                    try { meetRecordAudioCtx?.close(); } catch (e) {}
+                    updateMeetRecordUi();
+                    if (!blob.size) { showMeetToast('Gravação vazia, nada foi salvo.'); return; }
+                    try {
+                        await saveMeetRecording(blob, duration);
+                        showMeetToast('✅ Aula salva na pasta Aulas gravadas');
+                        const panel = document.getElementById('meetRecordingsPanel');
+                        if (panel && !panel.classList.contains('hidden')) renderMeetRecordings();
+                    } catch (e) { showMeetToast('Não consegui salvar a aula neste aparelho (espaço?).'); }
+                };
+                meetRecorder.start(1000);
+                updateMeetRecordUi();
+                clearInterval(meetRecordTimerInterval);
+                meetRecordTimerInterval = setInterval(() => { const t = document.getElementById('meetRecTimer'); if (t) t.textContent = fmtRecTime((Date.now() - meetRecordStartedAt) / 1000); }, 500);
+                showMeetToast('🔴 Gravando aula... toque em Parar e salvar para guardar na pasta.');
+            } catch (e) { showMeetToast('Não consegui iniciar a gravação neste navegador.'); }
+        }
+        async function renderMeetRecordings() {
+            const list = document.getElementById('meetRecordingsList');
+            if (!list) return;
+            list.innerHTML = '<p class="text-xs text-slate-400">Carregando...</p>';
+            let items = [];
+            try { items = await listMeetRecordings(); } catch (e) {}
+            if (!items.length) { list.innerHTML = '<p class="text-xs text-slate-400">Nenhuma aula gravada ainda. Toque em <b class="text-white">Gravar aula</b> e, ao parar, ela aparece aqui automaticamente.</p>'; return; }
+            list.innerHTML = items.map(it => `
+                <div class="flex flex-wrap items-center gap-2 rounded-2xl bg-[#12121b] border border-white/10 px-3 py-2.5">
+                    <div class="flex-1 min-w-[160px]">
+                        <div class="text-xs font-black text-white">${escapeHtml(it.name)}</div>
+                        <div class="text-[11px] text-slate-400">${fmtRecTime(it.durationSec)} • ${(it.size / 1048576).toFixed(1)} MB</div>
+                    </div>
+                    <button type="button" onclick="playMeetRecording('${it.id}')" class="min-h-[40px] px-3 rounded-xl bg-gold text-obsidian text-xs font-black cursor-pointer">▶ Assistir</button>
+                    <button type="button" onclick="downloadMeetRecording('${it.id}')" class="min-h-[40px] px-3 rounded-xl bg-[#171722] border border-white/15 text-slate-200 text-xs font-black cursor-pointer">Baixar</button>
+                    <button type="button" onclick="deleteMeetRecording('${it.id}')" aria-label="Apagar aula" class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                </div>`).join('');
+        }
+        async function getMeetRecording(id) { return (await listMeetRecordings()).find(x => x.id === id); }
+        async function playMeetRecording(id) {
+            const it = await getMeetRecording(id); if (!it) return;
+            const player = document.getElementById('meetRecordingPlayer');
+            if (player) { player.src = URL.createObjectURL(it.blob); player.classList.remove('hidden'); player.play().catch(() => {}); }
+        }
+        async function downloadMeetRecording(id) {
+            const it = await getMeetRecording(id); if (!it) return;
+            const ext = (it.type || '').includes('mp4') ? 'mp4' : 'webm';
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(it.blob);
+            a.download = it.name.replace(/[^\wÀ-ÿ -]/g, '') + '.' + ext;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }
+        async function deleteMeetRecording(id) {
+            const db = await meetRecordingsDb();
+            await new Promise((resolve, reject) => { const tx = db.transaction('aulas', 'readwrite'); tx.objectStore('aulas').delete(id); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+            renderMeetRecordings();
+        }
+        function openMeetRecordings() {
+            if (!leaderUnlocked) return;
+            const panel = document.getElementById('meetRecordingsPanel');
+            if (panel) { panel.classList.remove('hidden'); panel.classList.add('flex'); }
+            renderMeetRecordings();
+        }
+        function closeMeetRecordings() {
+            const panel = document.getElementById('meetRecordingsPanel');
+            if (panel) { panel.classList.add('hidden'); panel.classList.remove('flex'); }
+            const player = document.getElementById('meetRecordingPlayer');
+            if (player) { player.pause(); player.removeAttribute('src'); player.classList.add('hidden'); }
+        }
+
         function openFullScreenMeet() {
             if (!leaderUnlocked && !meetInviteFromLink) {
                 showAdmGate('meet');
@@ -3810,6 +3986,9 @@
             if (roleBadge) roleBadge.textContent = leaderUnlocked ? 'ADM' : 'CONVIDADO';
             const inviteBtn = document.getElementById('btnCopyMeetInvite');
             if (inviteBtn) inviteBtn.classList.toggle('hidden', !leaderUnlocked);
+            const recBtn=document.getElementById('btnRecordMeet'); if(recBtn){recBtn.classList.toggle('hidden',!leaderUnlocked); recBtn.style.display=leaderUnlocked?'inline-flex':'none';}
+            const recFolderBtn = document.getElementById('btnMeetRecordings');
+            if (recFolderBtn) { recFolderBtn.classList.toggle('hidden', !leaderUnlocked); recFolderBtn.classList.toggle('flex', leaderUnlocked); }
             const avatar = document.getElementById('localMeetAvatar');
             const nameEl = document.getElementById('localMeetName');
             const labelEl = document.getElementById('localMeetLabel');
@@ -3832,6 +4011,7 @@
             meetCalls.clear();
             meetRemoteStreams.clear();
             meetHandRaised = false;
+            if (meetRecorder && meetRecorder.state !== 'inactive') { try { meetRecorder.stop(); } catch (e) {} }
             stopMeetStreams();
             stopMeetTimer();
             modal.classList.add('hidden');
