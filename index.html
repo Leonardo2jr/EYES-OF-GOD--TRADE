@@ -1093,11 +1093,11 @@
                         <h2 class="text-sm sm:text-base font-black text-white uppercase tracking-wide">
                             Membros • <span class="gold-gradient-text">Online Agora</span>
                         </h2>
-                        <p class="text-[11px] text-slate-400">Todos os membros logados no site, em tempo real • acesso exclusivo ADM</p>
+                        <p id="membersPanelSubtitle" class="text-[11px] text-slate-400">Todos os membros logados no site, em tempo real • assinante só visualiza, ADM tem controle total</p>
                     </div>
                 </div>
 
-                <button type="button" onclick="toggleLeaderAuthPanel()"
+                <button type="button" id="leaderPanelTopBtn" onclick="toggleLeaderAuthPanel()"
                         class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black flex items-center gap-1.5 cursor-pointer transition">
                     <i class="fa-solid fa-shield-halved text-xs"></i>
                     <span id="leaderPanelBtnText">ADM Conectado</span>
@@ -1109,7 +1109,7 @@
                 <div id="leaderAuthBox" class="p-4 rounded-2xl bg-[#110e06] border border-gold/40 space-y-3">
                     <div id="leaderUnlockForm" class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                         <div>
-                            <div class="text-xs font-black text-gold uppercase">Acesso Exclusivo do Líder</div>
+                            <div class="text-xs font-black text-gold uppercase">Controle total do ADM</div>
                             <p class="text-[11px] text-slate-300">Digite a senha de administrador para liberar o painel do líder e gerenciar todos os usuários.</p>
                         </div>
                         <div class="flex flex-col gap-2 sm:flex-row">
@@ -1141,6 +1141,8 @@
                     </div>
                     <div id="leaderFeedbackMsg" class="hidden text-xs font-mono"></div>
                 </div>
+
+                <div id="membersViewOnlyBadge" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-400/35 px-4 py-3 text-center text-xs font-bold text-emerald-300">👀 Somente visualização — você pode ver os membros; o controle total é do ADM.</div>
 
                 <!-- Resumo de Contadores -->
                 <div class="grid grid-cols-3 gap-2 sm:gap-3 font-mono">
@@ -2691,10 +2693,10 @@
             const feedback = document.getElementById('gateFeedback');
             if (pending) {
                 pending.textContent = action === 'members'
-                    ? 'Membros é exclusivo do ADM. Digite o código para ver quem está online.'
+                    ? 'Membros é para ADM e assinantes. Assine na aba Assinante ou digite o código ADM.'
                     : action === 'meet'
                         ? 'O Meet é para ADM e assinantes. Assine na aba Assinante ou digite o código ADM.'
-                        : 'Digite o código de administrador para liberar Membros e Meet.';
+                        : 'Digite o código de administrador para liberar o controle total do ADM.';
             }
             if (feedback) feedback.classList.add('hidden');
             showGateView('adm');
@@ -2725,7 +2727,7 @@
             syncLeaderPanelUI();
             const action = pendingAdmAction;
             pendingAdmAction = null;
-            if (leaderUnlocked && action === 'members') openLiderMembrosModal();
+            if (action === 'members' && (leaderUnlocked || hasValidSubscription())) openLiderMembrosModal();
             else if (action === 'meet' && (leaderUnlocked || hasValidSubscription())) openFullScreenMeet();
             else if (!leaderUnlocked && meetInviteFromLink) openFullScreenMeet();
         }
@@ -3888,7 +3890,7 @@
         // MODAL LÍDER / MEMBROS
         // =====================================================================
         function openLiderMembrosModal() {
-            if (!leaderUnlocked) {
+            if (!leaderUnlocked && !hasValidSubscription()) {
                 showAdmGate('members');
                 return;
             }
@@ -3953,6 +3955,14 @@
             const unlockForm = document.getElementById('leaderUnlockForm');
             const unlockedControls = document.getElementById('leaderUnlockedControls');
             const btnText = document.getElementById('leaderPanelBtnText');
+            const subscriberViewOnly = !leaderUnlocked && hasValidSubscription();
+            document.getElementById('leaderAuthBox')?.classList.toggle('hidden', subscriberViewOnly);
+            document.getElementById('leaderPanelTopBtn')?.classList.toggle('hidden', subscriberViewOnly);
+            document.getElementById('membersViewOnlyBadge')?.classList.toggle('hidden', !subscriberViewOnly);
+            const membersSubtitle = document.getElementById('membersPanelSubtitle');
+            if (membersSubtitle) membersSubtitle.textContent = subscriberViewOnly
+                ? 'Todos os membros logados no site, em tempo real • somente visualização'
+                : 'Todos os membros logados no site, em tempo real • assinante só visualiza, ADM tem controle total';
 
             document.getElementById('signalResultAdmForm')?.classList.toggle('hidden', !leaderUnlocked);
             document.getElementById('signalResultAdmForm')?.classList.toggle('grid', leaderUnlocked);
