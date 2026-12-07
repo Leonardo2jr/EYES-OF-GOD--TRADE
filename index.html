@@ -453,9 +453,9 @@
                             <div class="flex items-center justify-between border-b border-white/10 pb-2">
                                 <div class="flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-                                    <span class="text-[11px] font-black uppercase tracking-wider text-gold">Sinais IA • Painel 01</span>
+                                    <span class="text-[11px] font-black uppercase tracking-wider text-gold">Sinais Técnicos • Painel 01</span>
                                 </div>
-                                <span id="leftSignalScore" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-gold/15 text-gold-light">97% IA</span>
+                                <span id="leftSignalScore" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-gold/15 text-gold-light">--/100</span>
                             </div>
 
                             <div class="p-3 rounded-xl bg-[#08080d]/95 border border-gold/25 space-y-2">
@@ -466,19 +466,19 @@
                                     </div>
                                     <div class="text-right">
                                         <div class="text-[9px] font-mono uppercase text-slate-400">Minutos</div>
-                                        <div id="leftSignalMinutes" class="text-sm font-mono font-extrabold text-gold-light">M5 • 5 min</div>
+                                        <div id="leftSignalMinutes" class="text-sm font-mono font-extrabold text-gold-light">H1 • M15 • M5</div>
                                     </div>
                                 </div>
 
                                 <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
-                                    <span class="text-[10px] font-mono text-slate-400">Direção IA:</span>
+                                    <span class="text-[10px] font-mono text-slate-400">Sinal:</span>
                                     <span id="leftSignalSideBadge" class="px-3 py-1 rounded-lg text-xs font-black tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
                                         COMPRA
                                     </span>
                                 </div>
 
                                 <p id="leftSignalReason" class="text-[11px] text-slate-300 leading-snug pt-1 break-words [overflow-wrap:anywhere]">
-                                    Fluxo comprador em pullback alinhado à expectativa de juros e liquidez.
+                                    AGUARDAR • carregando candles reais e confluência técnica.
                                 </p>
                             </div>
 
@@ -572,32 +572,32 @@
                             <div class="flex items-center justify-between border-b border-white/10 pb-2">
                                 <div class="flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-                                    <span class="text-[11px] font-black uppercase tracking-wider text-gold">Sinais IA • Painel 02</span>
+                                    <span class="text-[11px] font-black uppercase tracking-wider text-gold">Sinais Técnicos • Painel 02</span>
                                 </div>
-                                <span id="rightSignalScore" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-gold/15 text-gold-light">96% IA</span>
+                                <span id="rightSignalScore" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-gold/15 text-gold-light">--/100</span>
                             </div>
 
                             <div class="p-3 rounded-xl bg-[#08080d]/95 border border-gold/25 space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <div>
                                         <div class="text-[9px] font-mono uppercase text-slate-400">Ativo</div>
-                                        <div id="rightSignalAsset" class="text-sm font-black text-white">EUR/USD</div>
+                                        <div id="rightSignalAsset" class="text-sm font-black text-white">BTC/USD</div>
                                     </div>
                                     <div class="text-right">
                                         <div class="text-[9px] font-mono uppercase text-slate-400">Minutos</div>
-                                        <div id="rightSignalMinutes" class="text-sm font-mono font-extrabold text-gold-light">M15 • 15 min</div>
+                                        <div id="rightSignalMinutes" class="text-sm font-mono font-extrabold text-gold-light">H1 • M15 • M5</div>
                                     </div>
                                 </div>
 
                                 <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
-                                    <span class="text-[10px] font-mono text-slate-400">Direção IA:</span>
+                                    <span class="text-[10px] font-mono text-slate-400">Sinal:</span>
                                     <span id="rightSignalSideBadge" class="px-3 py-1 rounded-lg text-xs font-black tracking-wide bg-rose-500/20 text-rose-300 border border-rose-400/40">
                                         VENDA
                                     </span>
                                 </div>
 
                                 <p id="rightSignalReason" class="text-[11px] text-slate-300 leading-snug pt-1 break-words [overflow-wrap:anywhere]">
-                                    Rejeição em pullback sobre resistência com leitura de fluxo e notícia.
+                                    AGUARDAR • carregando candles reais e confluência técnica.
                                 </p>
                             </div>
 
@@ -701,7 +701,7 @@
                     <div id="signalResultsList" class="mt-2.5 space-y-1.5 text-xs"></div>
                     <form id="signalResultAdmForm" onsubmit="registerSignalResult(event)" class="hidden mt-3 pt-3 border-t border-gold/20 grid grid-cols-2 sm:grid-cols-5 gap-2">
                         <select id="resultAssetInput" class="min-h-[44px] bg-[#07070b] border border-white/15 rounded-xl px-2 text-sm text-white">
-                            <option>XAU/USD</option><option>EUR/USD</option><option>BTC/USD</option><option>GBP/USD</option><option>USD/JPY</option>
+                            <option>XAU/USD</option><option>BTC/USD</option><option>BTC/USD</option><option>GBP/USD</option><option>USD/JPY</option>
                         </select>
                         <select id="resultSideInput" class="min-h-[44px] bg-[#07070b] border border-white/15 rounded-xl px-2 text-sm text-white">
                             <option>COMPRA</option><option>VENDA</option>
@@ -743,7 +743,7 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="font-black text-sm sm:text-base tracking-tight uppercase gold-gradient-text">DUO TRADER XAU/USD</span>
-                                <span id="duoActiveSymbolLabel" class="px-2 py-0.5 rounded bg-gold/15 border border-gold/30 text-[10px] font-mono font-bold text-gold-light">OANDA:XAUUSD</span>
+                                <span id="duoActiveSymbolLabel" class="px-2 py-0.5 rounded bg-gold/15 border border-gold/30 text-[10px] font-mono font-bold text-gold-light">XAU/USD</span>
                             </div>
                             <p class="text-[10px] text-slate-400">IA PRO • Notícias ao Vivo • Gráfico • Chat de Sinais</p>
                         </div>
@@ -752,7 +752,7 @@
                     <div class="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
                         <select id="duoSymbolSelect" onchange="changeDuoSymbol(this.value)"
                                 class="col-span-2 sm:col-span-1 w-full sm:w-auto min-h-[44px] sm:min-h-0 bg-[#12121a] border border-gold/35 rounded-lg px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-mono text-white focus:outline-none focus:border-gold">
-                            <option value="OANDA:XAUUSD">OANDA:XAUUSD (Ouro)</option>
+                            <option value="XAU/USD">XAU/USD (Ouro)</option>
                             <option value="FX:EURUSD">FX:EURUSD</option>
                             <option value="FX:GBPUSD">FX:GBPUSD</option>
                             <option value="BINANCE:BTCUSDT">BINANCE:BTCUSDT</option>
@@ -765,7 +765,7 @@
                         <button type="button" id="duoAiToggleBtn" onclick="toggleDuoAiEngine()"
                                 class="px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-0 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition">
                             <i class="fa-solid fa-robot text-xs"></i>
-                            <span id="duoAiBtnLabel">IA PRO ATIVA</span>
+                            <span id="duoAiBtnLabel">ANÁLISE TÉCNICA ATIVA</span>
                         </button>
                     </div>
                 </div>
@@ -777,36 +777,36 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
-                            <h2 class="text-xs sm:text-sm font-black uppercase tracking-wider text-gold">IA PRO • Fluxo em Pullback &amp; Notícias ao Vivo</h2>
+                            <h2 class="text-xs sm:text-sm font-black uppercase tracking-wider text-gold">ANÁLISE TÉCNICA • XAU/USD MULTI-TIMEFRAME</h2>
                         </div>
                         <div class="flex items-center gap-2 text-xs font-mono">
                             <span class="text-slate-400">Status:</span>
                             <span id="duoAiStatusText" class="font-bold text-emerald-400">ANALISANDO</span>
-                            <span id="duoAiConfluence" class="px-2 py-0.5 rounded bg-gold/15 border border-gold/30 text-gold-light font-bold">98.0% • ASSERTIVA</span>
+                            <span id="duoAiConfluence" class="px-2 py-0.5 rounded bg-gold/15 border border-gold/30 text-gold-light font-bold">--/100 • TÉCNICO</span>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
                         <div class="lg:col-span-8 space-y-1.5">
                             <div id="duoSignalHeadline" class="text-sm sm:text-base font-black text-white tracking-wide">
-                                COMPRA ASSERTIVA • PULLBACK + NOTÍCIA (OANDA:XAUUSD)
+                                AGUARDAR • SEM ENTRADA XAU/USD
                             </div>
                             <p id="duoSignalDetail" class="text-xs text-slate-300 leading-relaxed">
-                                Fluxo comprador confirma pullback em zona de defesa com expectativa favorável na notícia ao vivo.
+                                Carregando leitura técnica H1/M15/M5 com referência PAXG/USD.
                             </p>
                             <div id="duoSignalNewsRef" class="text-[11px] font-mono text-gold-light/90 pt-0.5">
-                                Foco Notícia: Aguardando leitura ao vivo...
+                                Referência PAXG/USD • Sem promessa de lucro.
                             </div>
                             <!-- Ordem da IA Destacada -->
                             <div id="duoAiOrderBanner" class="pt-1">
                                 <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0b12] border border-gold/45">
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="px-2 py-0.5 rounded bg-gold text-obsidian text-[10px] font-black uppercase">ORDEM DA IA</span>
-                                        <span id="duoAiOrderAsset" class="text-xs font-mono font-extrabold text-white">OANDA:XAUUSD</span>
-                                        <span id="duoAiOrderAction" class="px-2 py-0.5 rounded text-[10px] font-mono font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">COMPRA • M5</span>
+                                        <span class="px-2 py-0.5 rounded bg-gold text-obsidian text-[10px] font-black uppercase">SINAL TÉCNICO</span>
+                                        <span id="duoAiOrderAsset" class="text-xs font-mono font-extrabold text-white">XAU/USD</span>
+                                        <span id="duoAiOrderAction" class="px-2 py-0.5 rounded text-[10px] font-mono font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">AGUARDAR</span>
                                     </div>
                                     <div id="duoAiOrderMeta" class="text-[11px] font-mono text-gold-light">
-                                        Alvo: Pullback • Assertividade 98%
+                                        Aguardando confluência mínima 72/100
                                     </div>
                                 </div>
                             </div>
@@ -815,9 +815,9 @@
                         <div class="lg:col-span-4 p-3 rounded-xl bg-[#09090e] border border-gold/25 flex flex-col items-stretch justify-between gap-2.5 sm:flex-row sm:items-center">
                             <div>
                                 <div class="text-[10px] font-mono uppercase text-slate-400">Leitura de Confluência</div>
-                                <div id="duoSignalScore" class="text-xs font-mono font-extrabold text-emerald-300 mt-0.5">CONFLUÊNCIA 98% • FLUXO PULLBACK</div>
+                                <div id="duoSignalScore" class="text-xs font-mono font-extrabold text-emerald-300 mt-0.5">CONFLUÊNCIA TÉCNICA --/100 • MÍNIMO 72</div>
                             </div>
-                            <button type="button" onclick="refreshDuoLiveNews(true)"
+                            <button type="button" onclick="refreshTechnicalSignals(true)"
                                     class="px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-0 rounded-lg bg-gold/15 hover:bg-gold/25 border border-gold/40 text-[11px] font-bold text-gold cursor-pointer shrink-0">
                                 Atualizar Leitura
                             </button>
@@ -827,10 +827,10 @@
 
                 <!-- Grade Principal: Notícias à Esquerda + Gráfico ao Centro + Chat de Sinais à Direita -->
                 <section class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
-                    <!-- Notícias XAU/USD ao Vivo (Lado Esquerdo do Gráfico) -->
+                    <!-- Contexto Macro XAU/USD ao Vivo (Lado Esquerdo do Gráfico) -->
                     <aside id="duoNewsSection" class="order-2 xl:order-none xl:col-span-3 glass-card rounded-2xl p-2.5 sm:p-3 border border-gold/30 flex flex-col gap-2.5 min-w-0">
                         <div class="flex items-center justify-between border-b border-white/10 pb-2">
-                            <span class="text-xs font-black uppercase tracking-wider text-gold">Notícias XAU/USD</span>
+                            <span class="text-xs font-black uppercase tracking-wider text-gold">Contexto Macro XAU/USD</span>
                             <span class="text-[10px] font-mono text-slate-400">Atualizado: <span id="duoNewsLastUpdate">--:--:--</span></span>
                         </div>
 
@@ -844,14 +844,14 @@
                                 <div class="flex items-center justify-between gap-2">
                                     <div id="duoNewsHeroTag" class="text-[10px] font-mono font-bold uppercase text-gold">FOMC &amp; JUROS FUTUROS</div>
                                     <span id="duoNewsHeroDirBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-                                        RESUMO: ALTA
+                                        CONTEXTO MACRO
                                     </span>
                                 </div>
                                 <p id="duoNewsHeroTitle" class="text-xs font-bold text-white leading-snug">
-                                    Expectativa de cortes futuros nos juros dos EUA pressiona yields e favorece compras no XAU/USD em pullback.
+                                    Juros futuros dos EUA e yields seguem no radar do XAU/USD.
                                 </p>
                                 <p id="duoNewsHeroSummary" class="text-[11px] text-slate-300 leading-relaxed bg-[#101018] border border-white/10 rounded-lg p-2">
-                                    Resumo: cenário projetado aponta viés de ALTA para o ouro com busca de liquidez acima de zonas de pullback.
+                                    Contexto macro apenas: o sinal depende da confluência técnica H1/M15/M5.
                                 </p>
                             </div>
                         </div>
@@ -882,10 +882,10 @@
                         <div id="duoFeedMessages" class="flex-1 space-y-2 overflow-y-auto max-h-[280px] xl:max-h-[360px] pr-0.5 text-xs">
                             <div class="p-2.5 rounded-xl bg-[#0c0c11] border border-gold/25">
                                 <div class="flex items-center justify-between text-[10px] font-mono">
-                                    <span class="font-bold text-gold">IA PRO • XAU/USD</span>
-                                    <span class="text-emerald-300 font-bold">COMPRA M5</span>
+                                    <span class="font-bold text-gold">TÉCNICO • XAU/USD</span>
+                                    <span class="text-emerald-300 font-bold">AGUARDAR</span>
                                 </div>
-                                <p class="text-slate-200 mt-1">Pullback validado com expectativa de juros e fluxo comprador ativo no ouro.</p>
+                                <p class="text-slate-200 mt-1">Aguardando confluência técnica mínima para emitir sinal.</p>
                             </div>
                             <div class="p-2.5 rounded-xl bg-[#0c0c11] border border-white/10">
                                 <div class="flex items-center justify-between text-[10px] font-mono">
@@ -913,18 +913,18 @@
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-gold pulse-dot"></span>
                             <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-gold">
-                                Estatísticas ao Vivo • Pizza, Linhas &amp; Fluxo XAU/USD
+                                Confluência Técnica • XAU/USD H1/M15/M5
                             </h3>
                         </div>
                         <div class="flex items-center gap-2 text-[11px] font-mono">
                             <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                                ALTA: <strong id="statHighPctText">62%</strong>
+                                ALTA: <strong id="statHighPctText">--</strong>
                             </span>
                             <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-400/30">
-                                BAIXA: <strong id="statLowPctText">26%</strong>
+                                BAIXA: <strong id="statLowPctText">--</strong>
                             </span>
                             <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-400/30">
-                                NEUTRO: <strong id="statNeutralPctText">12%</strong>
+                                NEUTRO: <strong id="statNeutralPctText">--</strong>
                             </span>
                         </div>
                     </div>
@@ -933,23 +933,23 @@
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 font-mono">
                         <div class="p-3 rounded-xl bg-[#09090e] border border-white/10">
                             <div class="text-[10px] text-slate-400">PRESSÃO COMPRADORA</div>
-                            <div id="kpiBuyPressure" class="text-base font-extrabold text-emerald-300 mt-0.5">68.4%</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">Pullback institucional ativo</div>
+                            <div id="kpiBuyPressure" class="text-base font-extrabold text-emerald-300 mt-0.5">--</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Viés técnico ponderado</div>
                         </div>
                         <div class="p-3 rounded-xl bg-[#09090e] border border-white/10">
                             <div class="text-[10px] text-slate-400">PRESSÃO VENDEDORA</div>
-                            <div id="kpiSellPressure" class="text-base font-extrabold text-rose-300 mt-0.5">31.6%</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">Absorção em topos</div>
+                            <div id="kpiSellPressure" class="text-base font-extrabold text-rose-300 mt-0.5">--</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Viés contrário ponderado</div>
                         </div>
                         <div class="p-3 rounded-xl bg-[#09090e] border border-white/10">
-                            <div class="text-[10px] text-slate-400">CONFLUÊNCIA IA</div>
-                            <div id="kpiAiConfluence" class="text-base font-extrabold text-gold-light mt-0.5">97.2%</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">Notícia + fluxo validados</div>
+                            <div class="text-[10px] text-slate-400">CONFLUÊNCIA TÉCNICA</div>
+                            <div id="kpiAiConfluence" class="text-base font-extrabold text-gold-light mt-0.5">--</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Score real H1/M15/M5</div>
                         </div>
                         <div class="p-3 rounded-xl bg-[#09090e] border border-white/10">
                             <div class="text-[10px] text-slate-400">VOLATILIDADE XAU</div>
-                            <div id="kpiXauVolatility" class="text-base font-extrabold text-sky-300 mt-0.5">ALTA • 1.48x</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">Sessão ativa ao vivo</div>
+                            <div id="kpiXauVolatility" class="text-base font-extrabold text-sky-300 mt-0.5">--</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">ATR M15 real</div>
                         </div>
                     </div>
 
@@ -966,13 +966,13 @@
                             </div>
                             <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono text-center">
                                 <div class="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-400/25 text-emerald-300">
-                                    Alta <span id="pieLegendHigh">62%</span>
+                                    Alta <span id="pieLegendHigh">--</span>
                                 </div>
                                 <div class="p-1.5 rounded-lg bg-rose-500/10 border border-rose-400/25 text-rose-300">
-                                    Baixa <span id="pieLegendLow">26%</span>
+                                    Baixa <span id="pieLegendLow">--</span>
                                 </div>
                                 <div class="p-1.5 rounded-lg bg-amber-500/10 border border-amber-400/25 text-amber-200">
-                                    Neutro <span id="pieLegendNeutral">12%</span>
+                                    Neutro <span id="pieLegendNeutral">--</span>
                                 </div>
                             </div>
                         </div>
@@ -1460,26 +1460,26 @@
         let currentGrid = '2x2';
         let selectedSlotIndex = 0;
         let gridSymbols = [
-            'OANDA:XAUUSD',
+            'XAU/USD',
             'FX:EURUSD',
             'BINANCE:BTCUSDT',
             'FX:GBPUSD',
             'FX:USDJPY',
             'NASDAQ:AAPL',
-            'OANDA:XAUUSD',
+            'XAU/USD',
             'FX:EURUSD',
             'BINANCE:BTCUSDT',
             'FX:GBPUSD',
             'FX:USDJPY',
             'NASDAQ:AAPL',
-            'OANDA:XAUUSD',
+            'XAU/USD',
             'FX:EURUSD',
             'BINANCE:BTCUSDT',
             'FX:GBPUSD'
         ];
 
         const VIP_ASSETS = [
-            { name: 'Ouro Spot', symbol: 'OANDA:XAUUSD', category: 'forex', badge: 'VIP' },
+            { name: 'Ouro Spot', symbol: 'XAU/USD', category: 'forex', badge: 'VIP' },
             { name: 'Euro / Dólar', symbol: 'FX:EURUSD', category: 'forex', badge: 'FX' },
             { name: 'Libra / Dólar', symbol: 'FX:GBPUSD', category: 'forex', badge: 'FX' },
             { name: 'Dólar / Iene', symbol: 'FX:USDJPY', category: 'forex', badge: 'FX' },
@@ -1551,7 +1551,7 @@
 
         let duoAiActive = false;
         let duoAiInterval = null;
-        let duoCurrentSymbol = 'OANDA:XAUUSD';
+        let duoCurrentSymbol = 'XAU/USD';
         let duoNewsInterval = null;
         let duoNewsCursor = 0;
         let lastPublishedAiOrderSignature = '';
@@ -1561,180 +1561,134 @@
         let leftSignalFeed = [];
         let rightSignalFeed = [];
 
-        const ULTRA_SMART_SIGNAL_ASSETS = [
-            { asset: 'XAU/USD', minutes: 'M5 • 5 min', defaultSide: 'COMPRA', reason: 'Pullback em zona de liquidez com projeção favorável nos juros e fluxo comprador.' },
-            { asset: 'XAU/USD', minutes: 'M15 • 15 min', defaultSide: 'VENDA', reason: 'Exaustão de impulso com rejeição em pullback e pressão de cenário macro.' },
-            { asset: 'EUR/USD', minutes: 'M5 • 5 min', defaultSide: 'COMPRA', reason: 'Defesa institucional no pullback e estrutura de alta validada pelo motor XAU/USD.' },
-            { asset: 'GBP/USD', minutes: 'M3 • 3 min', defaultSide: 'VENDA', reason: 'Fluxo vendedor dominante no pullback com confirmação de absorção no topo.' },
-            { asset: 'BTC/USD', minutes: 'M5 • 5 min', defaultSide: 'COMPRA', reason: 'Reteste de ordem em pullback com volume ascendente e alta confluência.' },
-            { asset: 'USD/JPY', minutes: 'M15 • 15 min', defaultSide: 'VENDA', reason: 'Correção em pullback abaixo de topo relevante com fluxo alinhado ao cenário.' }
+        const SIGNAL_SCORE_THRESHOLD = 72;
+        const TECHNICAL_ASSETS = [
+            { asset: 'XAU/USD', product: 'PAXG-USD', reference: 'referência PAXG/USD' },
+            { asset: 'BTC/USD', product: 'BTC-USD', reference: 'Coinbase BTC/USD' },
+            { asset: 'SOL/USD', product: 'SOL-USD', reference: 'Coinbase SOL/USD' },
+            { asset: 'ETH/USD', product: 'ETH-USD', reference: 'Coinbase ETH/USD' }
         ];
+        const candleCache = new Map();
+        const lastTechnicalAnalyses = new Map();
+        const signalHistoryKeys = new Set();
+        let technicalRefreshInFlight = false;
+        let lastXauTechnicalAnalysis = null;
 
         const XAU_LIVE_NEWS_POOL = [
-            {
-                tag: 'FOMC & JUROS FUTUROS',
-                tagClass: 'text-emerald-400',
-                bias: 'COMPRA',
-                directionLabel: 'ALTA',
-                summary: 'Resumo: ALTA — expectativa de cortes nos juros pressiona yields e favorece compras no XAU/USD após pullback.',
-                impactScore: 98,
-                title: 'Expectativa de cortes futuros nos juros dos EUA pressiona yields e favorece compras no XAU/USD em pullback.',
-                img: 'https://placehold.co/640x360/151105/F3E5AB?text=XAU%2FUSD+%E2%80%A2+ALTA+%E2%80%A2+JUROS+FUTUROS'
-            },
-            {
-                tag: 'DXY & LIQUIDEZ GLOBAL',
-                tagClass: 'text-amber-300',
-                bias: 'VENDA',
-                directionLabel: 'BAIXA',
-                summary: 'Resumo: BAIXA — projeção de dólar forte no curto prazo aumenta pressão vendedora em zonas de pullback no ouro.',
-                impactScore: 95,
-                title: 'Projeção de dados fortes de emprego nos EUA sustenta o dólar no curto prazo e sugere rejeição em pullback no ouro.',
-                img: 'https://placehold.co/640x360/121018/D4AF37?text=XAU%2FUSD+%E2%80%A2+BAIXA+%E2%80%A2+DXY+%26+MACRO'
-            },
-            {
-                tag: 'BANCOS CENTRAIS',
-                tagClass: 'text-emerald-300',
-                bias: 'COMPRA',
-                directionLabel: 'ALTA',
-                summary: 'Resumo: ALTA — compras institucionais em reservas de ouro sustentam fluxo comprador em pullbacks.',
-                impactScore: 97,
-                title: 'Fluxo contínuo de reservas em ouro por bancos centrais sustenta tendência de alta e confirma pullbacks compradores.',
-                img: 'https://placehold.co/640x360/0e1612/34D399?text=XAU%2FUSD+%E2%80%A2+ALTA+%E2%80%A2+RESERVAS+OURO'
-            },
-            {
-                tag: 'TREASURIES & INFLAÇÃO',
-                tagClass: 'text-rose-300',
-                bias: 'VENDA',
-                directionLabel: 'BAIXA',
-                summary: 'Resumo: BAIXA — rendimentos elevados de títulos pressionam o preço e favorecem vendas em pullbacks.',
-                impactScore: 94,
-                title: 'Projeção de inflação resiliente eleva rendimentos de títulos e abre espaço para correções em pullback no XAU/USD.',
-                img: 'https://placehold.co/640x360/190d10/F87171?text=XAU%2FUSD+%E2%80%A2+BAIXA+%E2%80%A2+TREASURIES'
-            }
+            { tag: 'FOMC & JUROS FUTUROS', tagClass: 'text-emerald-400', summary: 'Contexto macro: juros e yields podem afetar o ouro; confirme sempre na leitura técnica multi-timeframe.', title: 'Juros futuros dos EUA e yields seguem no radar do XAU/USD.', img: 'https://placehold.co/640x360/151105/F3E5AB?text=XAU%2FUSD+%E2%80%A2+JUROS+FUTUROS' },
+            { tag: 'DXY & LIQUIDEZ GLOBAL', tagClass: 'text-amber-300', summary: 'Contexto macro: dólar forte costuma pressionar o ouro; o sinal só sai com confluência técnica.', title: 'Dólar e liquidez global seguem como pano de fundo para o ouro.', img: 'https://placehold.co/640x360/121018/D4AF37?text=XAU%2FUSD+%E2%80%A2+DXY+%26+MACRO' },
+            { tag: 'BANCOS CENTRAIS', tagClass: 'text-emerald-300', summary: 'Contexto macro: demanda institucional por ouro é pano de fundo, não gatilho de entrada.', title: 'Reservas de ouro de bancos centrais seguem no radar macro.', img: 'https://placehold.co/640x360/0e1612/34D399?text=XAU%2FUSD+%E2%80%A2+RESERVAS+OURO' },
+            { tag: 'TREASURIES & INFLAÇÃO', tagClass: 'text-rose-300', summary: 'Contexto macro: rendimentos elevados podem pesar no ouro; aguarde confirmação H1/M15/M5.', title: 'Inflação e Treasuries seguem influenciando o cenário do XAU/USD.', img: 'https://placehold.co/640x360/190d10/F87171?text=XAU%2FUSD+%E2%80%A2+TREASURIES' }
         ];
 
-        function avaliarNoticiaEFuxoPullback() {
-            const orderedNews = [];
-            for (let i = 0; i < XAU_LIVE_NEWS_POOL.length; i++) {
-                orderedNews.push(XAU_LIVE_NEWS_POOL[(duoNewsCursor + i) % XAU_LIVE_NEWS_POOL.length]);
-            }
-            const activeNews = orderedNews[0] || XAU_LIVE_NEWS_POOL[0];
-            const isBuyBias = activeNews.bias === 'COMPRA';
-            const score = Math.min(99, Math.max(94, activeNews.impactScore));
-
-            return {
-                activeNews,
-                score,
-                headline: isBuyBias
-                    ? `COMPRA ASSERTIVA • PULLBACK + NOTÍCIA (${duoCurrentSymbol})`
-                    : `VENDA ASSERTIVA • PULLBACK + NOTÍCIA (${duoCurrentSymbol})`,
-                detail: isBuyBias
-                    ? `Fluxo comprador confirma pullback em zona de defesa com expectativa favorável na notícia ao vivo (${activeNews.tag}).`
-                    : `Fluxo vendedor confirma rejeição no pullback alinhado à pressão projetada na notícia ao vivo (${activeNews.tag}).`,
-                newsRef: `Notícia lida: "${activeNews.title}"`
-            };
+        function emaSeries(values, period) {
+            const k = 2 / (period + 1); const out = []; let prev = null;
+            values.forEach((v, i) => { prev = prev === null ? v : v * k + prev * (1 - k); out.push(prev); });
+            return out;
         }
-
-        function aplicarLeituraAssertivaNaTela(analise) {
-            const headline = document.getElementById('duoSignalHeadline');
-            const detail = document.getElementById('duoSignalDetail');
-            const scoreEl = document.getElementById('duoSignalScore');
-            const newsRefEl = document.getElementById('duoSignalNewsRef');
-            const confluenceEl = document.getElementById('duoAiConfluence');
-            const orderAssetEl = document.getElementById('duoAiOrderAsset');
-            const orderActionEl = document.getElementById('duoAiOrderAction');
-            const orderMetaEl = document.getElementById('duoAiOrderMeta');
-
-            const isBuy = analise.activeNews?.bias === 'COMPRA';
-            const sideText = isBuy ? 'COMPRA' : 'VENDA';
-            const timeframeText = 'M5';
-            const signature = `${duoCurrentSymbol}|${sideText}|${analise.activeNews?.tag || ''}|${analise.score}`;
-
-            if (headline) headline.textContent = analise.headline;
-            if (detail) detail.textContent = analise.detail;
-            if (scoreEl) scoreEl.textContent = `CONFLUÊNCIA ${analise.score}% • FLUXO PULLBACK`;
-            if (newsRefEl) newsRefEl.textContent = analise.newsRef;
-            if (confluenceEl) confluenceEl.textContent = `${analise.score}.0% • ASSERTIVA`;
-
-            if (orderAssetEl) orderAssetEl.textContent = duoCurrentSymbol;
-            if (orderActionEl) {
-                orderActionEl.textContent = `${sideText} • ${timeframeText}`;
-                orderActionEl.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-black ' + (
-                    isBuy
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-                        : 'bg-rose-500/20 text-rose-300 border border-rose-400/40'
-                );
-            }
-            if (orderMetaEl) {
-                orderMetaEl.textContent = `Pullback • Confluência ${analise.score}%`;
-            }
-
-            if (signature !== lastPublishedAiOrderSignature) {
-                lastPublishedAiOrderSignature = signature;
-                publishAiOrderToSignalChat({
-                    symbol: duoCurrentSymbol,
-                    side: sideText,
-                    timeframe: timeframeText,
-                    score: analise.score,
-                    newsTag: analise.activeNews?.tag || 'NOTÍCIA AO VIVO',
-                    detail: analise.detail
-                });
-            }
+        function rsi14(closes) {
+            if (closes.length < 15) return 50;
+            let gain = 0, loss = 0;
+            for (let i = closes.length - 14; i < closes.length; i++) { const d = closes[i] - closes[i - 1]; if (d > 0) gain += d; else loss -= d; }
+            if (!loss) return 100; if (!gain) return 0;
+            return 100 - 100 / (1 + gain / loss);
         }
-
-        function publishAiOrderToSignalChat(orderInfo) {
-            const feed = document.getElementById('duoFeedMessages');
-            if (!feed) return;
-
-            const isBuy = orderInfo.side === 'COMPRA';
-            const timeNow = new Date().toLocaleTimeString('pt-BR', {
-                timeZone: 'America/Sao_Paulo',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit'
-            });
-
-            const card = document.createElement('div');
-            card.className = `p-2.5 rounded-xl bg-[#12100a] border ${
-                isBuy ? 'border-emerald-400/40' : 'border-rose-400/40'
-            }`;
-            card.innerHTML = `
-                <div class="flex items-center justify-between gap-1 text-[10px] font-mono">
-                    <span class="font-extrabold text-gold">ORDEM IA • ${escapeHtml(orderInfo.symbol)}</span>
-                    <span class="px-1.5 py-0.5 rounded font-black ${
-                        isBuy ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'
-                    }">${escapeHtml(orderInfo.side)} ${escapeHtml(orderInfo.timeframe)}</span>
-                </div>
-                <p class="text-slate-100 font-semibold mt-1">
-                    Execução em pullback • Confiança ${escapeHtml(String(orderInfo.score))}% (${escapeHtml(orderInfo.newsTag)})
-                </p>
-                <div class="text-[10px] font-mono text-slate-400 mt-1">Horário BRT: ${escapeHtml(timeNow)}</div>
-            `;
-
-            feed.appendChild(card);
-            feed.scrollTop = feed.scrollHeight;
+        function atr14(candles) {
+            const trs = [];
+            for (let i = 1; i < candles.length; i++) trs.push(Math.max(candles[i].high - candles[i].low, Math.abs(candles[i].high - candles[i - 1].close), Math.abs(candles[i].low - candles[i - 1].close)));
+            const last = trs.slice(-14); return last.length ? last.reduce((a, b) => a + b, 0) / last.length : 0;
         }
-
-        function gerarSinalUltraInteligente(cursorIdx, slotLabel) {
-            const analise = avaliarNoticiaEFuxoPullback();
-            const baseItem = ULTRA_SMART_SIGNAL_ASSETS[cursorIdx % ULTRA_SMART_SIGNAL_ASSETS.length];
-            const isXau = baseItem.asset === 'XAU/USD';
-            const side = isXau ? analise.activeNews.bias : baseItem.defaultSide;
-            const score = Math.min(99, Math.max(94, analise.score - (slotLabel === 'right' ? 1 : 0)));
-
-            return {
-                id: `${slotLabel}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-                asset: baseItem.asset,
-                minutes: baseItem.minutes,
-                side,
-                score,
-                reason: isXau
-                    ? `${baseItem.reason} (${analise.activeNews.tag})`
-                    : `${baseItem.reason} • ${analise.activeNews.tag}`,
-                time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-            };
+        function analyzeTimeframe(candles, label) {
+            const closes = candles.map(c => c.close); const price = closes[closes.length - 1];
+            const e9 = emaSeries(closes, 9).at(-1), e21 = emaSeries(closes, 21).at(-1), e50 = emaSeries(closes, 50).at(-1);
+            const rsi = rsi14(closes); const atr = atr14(candles) || price * 0.001;
+            const ema12 = emaSeries(closes, 12), ema26 = emaSeries(closes, 26);
+            const macdLine = closes.map((_, i) => ema12[i] - ema26[i]);
+            const macdSignal = emaSeries(macdLine, 9).at(-1); const macdHist = macdLine.at(-1) - macdSignal;
+            const momentum = price - closes[Math.max(0, closes.length - 11)];
+            const recent = candles.slice(-24), half = Math.floor(recent.length / 2);
+            const hh = Math.max(...recent.slice(half).map(c => c.high)) > Math.max(...recent.slice(0, half).map(c => c.high));
+            const hl = Math.min(...recent.slice(half).map(c => c.low)) > Math.min(...recent.slice(0, half).map(c => c.low));
+            const lh = Math.max(...recent.slice(half).map(c => c.high)) < Math.max(...recent.slice(0, half).map(c => c.high));
+            const ll = Math.min(...recent.slice(half).map(c => c.low)) < Math.min(...recent.slice(0, half).map(c => c.low));
+            const structure = hh && hl ? 1 : (lh && ll ? -1 : 0);
+            const vwapCandles = candles.slice(-50);
+            const volSum = vwapCandles.reduce((a, c) => a + c.volume, 0);
+            const vwap = volSum ? vwapCandles.reduce((a, c) => a + ((c.high + c.low + c.close) / 3) * c.volume, 0) / volSum : price;
+            const vols = candles.slice(-21, -1).map(c => c.volume); const avgVol = vols.length ? vols.reduce((a, b) => a + b, 0) / vols.length : 0;
+            const relVol = avgVol ? candles.at(-1).volume / avgVol : 1;
+            let bias = 0;
+            bias += e9 > e21 && e21 > e50 ? 25 : (e9 < e21 && e21 < e50 ? -25 : (e9 > e21 ? 10 : -10));
+            bias += price > e21 ? 15 : -15; bias += price > e50 ? 10 : -10;
+            bias += Math.max(-15, Math.min(15, (rsi - 50) * 0.5));
+            bias += Math.max(-15, Math.min(15, (macdHist / atr) * 30));
+            bias += Math.max(-10, Math.min(10, (momentum / atr) * 4));
+            bias += structure * 10; bias += price > vwap ? 5 : -5;
+            bias = Math.max(-100, Math.min(100, bias));
+            return { label, price, e9, e21, e50, rsi, atr, atrPct: price ? atr / price * 100 : 0, macdHist, momentum, structure, vwap, relVol, bias };
         }
-
+        async function fetchCandles(product, granularity) {
+            const key = `${product}|${granularity}`; const cached = candleCache.get(key);
+            if (cached && Date.now() - cached.at < 30000) return cached.data;
+            if (cached?.promise) return cached.promise;
+            const promise = (async () => {
+                const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 8000);
+                try {
+                    const res = await fetch(`https://api.exchange.coinbase.com/products/${product}/candles?granularity=${granularity}`, { signal: ctrl.signal });
+                    if (!res.ok) throw new Error(`Coinbase ${res.status}`);
+                    const raw = await res.json();
+                    const data = raw.map(r => ({ time: r[0], low: +r[1], high: +r[2], open: +r[3], close: +r[4], volume: +r[5] }))
+                        .filter(c => [c.low, c.high, c.open, c.close].every(Number.isFinite)).sort((a, b) => a.time - b.time).slice(-220);
+                    if (data.length < 60) throw new Error('candles insuficientes');
+                    candleCache.set(key, { at: Date.now(), data }); return data;
+                } finally { clearTimeout(timer); }
+            })();
+            candleCache.set(key, { at: cached?.at || 0, data: cached?.data, promise });
+            try { return await promise; } catch (e) { if (cached?.data) return cached.data; candleCache.delete(key); throw e; }
+        }
+        function formatPrice(v) { return Number(v).toLocaleString('en-US', { minimumFractionDigits: v >= 100 ? 2 : 4, maximumFractionDigits: v >= 100 ? 2 : 4 }); }
+        async function analyzeAsset(cfg) {
+            const [m5c, m15c, h1c] = await Promise.all([fetchCandles(cfg.product, 300), fetchCandles(cfg.product, 900), fetchCandles(cfg.product, 3600)]);
+            const m5 = analyzeTimeframe(m5c, 'M5'), m15 = analyzeTimeframe(m15c, 'M15'), h1 = analyzeTimeframe(h1c, 'H1');
+            const weighted = h1.bias * 0.45 + m15.bias * 0.35 + m5.bias * 0.20;
+            const dir = weighted >= 0 ? 1 : -1; const side = dir > 0 ? 'COMPRA' : 'VENDA';
+            let score = 50 + Math.abs(weighted) / 2; const penalties = [];
+            if ((dir > 0 && m15.rsi > 72) || (dir < 0 && m15.rsi < 28)) { score -= 12; penalties.push('RSI extremo contra a entrada'); }
+            else if ((dir > 0 && m15.rsi > 65) || (dir < 0 && m15.rsi < 35)) { score -= 6; penalties.push('RSI esticado'); }
+            if (m15.atrPct > 1.2) { score -= 10; penalties.push('volatilidade ATR excessiva'); }
+            if (m15.atrPct < 0.03) { score -= 8; penalties.push('volatilidade ATR baixa'); }
+            if (Math.sign(h1.bias) !== Math.sign(m15.bias) || Math.sign(m15.bias) !== Math.sign(m5.bias)) { score -= 12; penalties.push('divergência entre timeframes'); }
+            const stretch = Math.abs(m15.price - m15.e21) / m15.atr;
+            if (stretch > 1.8) { score -= 10; penalties.push('preço esticado longe da EMA21'); } else if (stretch > 1.2) { score -= 5; penalties.push('preço afastado da EMA21'); }
+            score = Math.round(Math.max(0, Math.min(95, score)));
+            const aligned = Math.sign(h1.bias) === dir && Math.sign(m15.bias) === dir && Math.abs(h1.bias) >= 15 && Math.abs(m15.bias) >= 15;
+            const m5StrongAgainst = Math.sign(m5.bias) !== dir && Math.abs(m5.bias) >= 35;
+            const valid = score >= SIGNAL_SCORE_THRESHOLD && aligned && !m5StrongAgainst;
+            const price = m15.price;
+            const zoneA = Math.min(m15.e9, m15.e21), zoneB = Math.max(m15.e9, m15.e21);
+            const entry = (zoneA + zoneB) / 2; const risk = 1.2 * m15.atr;
+            const stop = entry - dir * risk, tp1 = entry + dir * risk * 1.5, tp2 = entry + dir * risk * 2.5;
+            const reasons = [
+                `H1 ${h1.bias >= 0 ? 'alta' : 'baixa'} (${Math.round(h1.bias)})`,
+                `M15 EMA9/21/50 ${m15.e9 > m15.e21 && m15.e21 > m15.e50 ? 'compradora' : (m15.e9 < m15.e21 && m15.e21 < m15.e50 ? 'vendedora' : 'mista')}`,
+                `RSI M15 ${m15.rsi.toFixed(0)}`, `MACD M15 ${m15.macdHist >= 0 ? 'positivo' : 'negativo'}`,
+                `M5 ${m5.bias >= 0 ? 'alta' : 'baixa'} (${Math.round(m5.bias)})`
+            ];
+            let waitReason = '';
+            if (!valid) waitReason = !aligned ? 'H1 e M15 sem alinhamento suficiente' : (m5StrongAgainst ? 'M5 contrário forte ao viés' : `score ${score}/100 abaixo do mínimo ${SIGNAL_SCORE_THRESHOLD}`);
+            if (penalties.length) waitReason += `${waitReason ? ' • ' : ''}${penalties.join(', ')}`;
+            return { ...cfg, side: valid ? side : 'AGUARDAR', biasSide: side, valid, score, price, entry, zoneA, zoneB, stop, tp1, tp2, reasons, waitReason, m5, m15, h1, stale: false, updatedAt: Date.now(),
+                minutes: 'H1 • M15 • M5',
+                reason: valid
+                    ? `${cfg.reference} • Ref ${formatPrice(price)} • Zona ${formatPrice(zoneA)}–${formatPrice(zoneB)} • Stop ${formatPrice(stop)} • TP1 ${formatPrice(tp1)} • TP2 ${formatPrice(tp2)} • ${reasons.join(' • ')}`
+                    : `SEM ENTRADA • ${waitReason} • ${cfg.reference} • Ref ${formatPrice(price)} • ${reasons.join(' • ')}`,
+                time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) };
+        }
+        function unavailableAnalysis(cfg) {
+            const last = lastTechnicalAnalyses.get(cfg.asset);
+            if (last) return { ...last, stale: true, reason: `Dados atrasados • ${last.reason}` };
+            return { ...cfg, side: 'AGUARDAR', valid: false, score: 0, minutes: 'H1 • M15 • M5', reason: `SEM ENTRADA • dados indisponíveis no momento (${cfg.reference}). Nunca operamos sem confirmação.`, time: '--:--', reasons: [], waitReason: 'dados indisponíveis' };
+        }
         function renderSideSignalPanel(sidePanel, currentSignal, historyItems) {
             const isLeft = sidePanel === 'left';
             const assetEl = document.getElementById(isLeft ? 'leftSignalAsset' : 'rightSignalAsset');
@@ -1743,70 +1697,101 @@
             const reasonEl = document.getElementById(isLeft ? 'leftSignalReason' : 'rightSignalReason');
             const scoreEl = document.getElementById(isLeft ? 'leftSignalScore' : 'rightSignalScore');
             const histEl = document.getElementById(isLeft ? 'leftSignalHistoryList' : 'rightSignalHistoryList');
-
             if (!currentSignal) return;
-            const isBuy = currentSignal.side === 'COMPRA';
-
             if (assetEl) assetEl.textContent = currentSignal.asset;
             if (minEl) minEl.textContent = currentSignal.minutes;
-            if (scoreEl) scoreEl.textContent = `${currentSignal.score}% IA`;
+            if (scoreEl) scoreEl.textContent = `${currentSignal.score}/100`;
             if (reasonEl) reasonEl.textContent = currentSignal.reason;
-
             if (badgeEl) {
                 badgeEl.textContent = currentSignal.side;
-                badgeEl.className = 'px-3 py-1 rounded-lg text-xs font-black tracking-wide ' + (
-                    isBuy
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-                        : 'bg-rose-500/20 text-rose-300 border border-rose-400/40'
-                );
+                badgeEl.className = 'px-3 py-1 rounded-lg text-xs font-black tracking-wide ' + (!currentSignal.valid
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
+                    : currentSignal.side === 'COMPRA' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-rose-500/20 text-rose-300 border border-rose-400/40');
             }
-
             if (histEl) {
-                histEl.innerHTML = historyItems.slice(0, 3).map(item => {
-                    const buy = item.side === 'COMPRA';
-                    return `
-                        <div class="px-2.5 py-1.5 rounded-lg bg-[#0b0b12]/90 border border-white/10 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <span class="font-bold text-white">${escapeHtml(item.asset)}</span>
-                                <span class="text-[10px] font-mono text-gold-light ml-1">${escapeHtml(item.minutes)}</span>
-                            </div>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-extrabold ${
-                                buy ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'
-                            }">${escapeHtml(item.side)}</span>
-                        </div>
-                    `;
-                }).join('');
+                histEl.innerHTML = historyItems.length ? historyItems.slice(0, 3).map(item => `
+                    <div class="px-2.5 py-1.5 rounded-lg bg-[#0b0b12]/90 border border-white/10 flex items-center justify-between gap-2">
+                        <div class="min-w-0"><span class="font-bold text-white">${escapeHtml(item.asset)}</span>
+                        <span class="text-[10px] font-mono text-gold-light ml-1">${escapeHtml(item.time)} • ${item.score}/100</span></div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-extrabold ${item.side === 'COMPRA' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${escapeHtml(item.side)}</span>
+                    </div>`).join('')
+                    : '<div class="px-2.5 py-1.5 rounded-lg bg-[#0b0b12]/90 border border-white/10 text-slate-400">Nenhum sinal válido recente — aguardando confluência.</div>';
             }
         }
-
-        function tickUltraSmartSidePanels(advance = true) {
-            if (advance) {
-                duoNewsCursor = (duoNewsCursor + 1) % XAU_LIVE_NEWS_POOL.length;
-                leftSignalCursor = (leftSignalCursor + 1) % ULTRA_SMART_SIGNAL_ASSETS.length;
-                rightSignalCursor = (rightSignalCursor + 2) % ULTRA_SMART_SIGNAL_ASSETS.length;
-            }
-
-            const leftSig = gerarSinalUltraInteligente(leftSignalCursor, 'left');
-            const rightSig = gerarSinalUltraInteligente(rightSignalCursor, 'right');
-
-            leftSignalFeed = [leftSig, ...leftSignalFeed].slice(0, 4);
-            rightSignalFeed = [rightSig, ...rightSignalFeed].slice(0, 4);
-
-            renderSideSignalPanel('left', leftSig, leftSignalFeed);
-            renderSideSignalPanel('right', rightSig, rightSignalFeed);
+        function registerValidSignalHistory(analysis, feed) {
+            if (!analysis.valid) return feed;
+            const bucket = Math.floor(Date.now() / (15 * 60 * 1000));
+            const key = `${analysis.asset}|${analysis.side}|${bucket}`;
+            if (signalHistoryKeys.has(key)) return feed;
+            signalHistoryKeys.add(key);
+            return [analysis, ...feed].slice(0, 6);
         }
-
+        function aplicarLeituraTecnicaXau(analysis) {
+            const headline = document.getElementById('duoSignalHeadline');
+            const detail = document.getElementById('duoSignalDetail');
+            const scoreEl = document.getElementById('duoSignalScore');
+            const newsRefEl = document.getElementById('duoSignalNewsRef');
+            const confluenceEl = document.getElementById('duoAiConfluence');
+            const orderAssetEl = document.getElementById('duoAiOrderAsset');
+            const orderActionEl = document.getElementById('duoAiOrderAction');
+            const orderMetaEl = document.getElementById('duoAiOrderMeta');
+            const statusText = document.getElementById('duoAiStatusText');
+            if (statusText) { statusText.textContent = analysis.stale ? 'DADOS ATRASADOS' : 'ANALISANDO'; statusText.className = 'text-xs sm:text-sm font-bold ' + (analysis.stale ? 'text-amber-300' : 'text-emerald-400'); }
+            if (headline) headline.textContent = analysis.valid ? `${analysis.side} XAU/USD • CONFLUÊNCIA TÉCNICA H1/M15/M5` : 'AGUARDAR • SEM ENTRADA XAU/USD';
+            if (detail) detail.textContent = analysis.reason;
+            if (scoreEl) scoreEl.textContent = `CONFLUÊNCIA TÉCNICA ${analysis.score}/100 • MÍNIMO ${SIGNAL_SCORE_THRESHOLD}`;
+            if (newsRefEl) newsRefEl.textContent = 'Leitura técnica multi-timeframe (referência PAXG/USD). Contexto macro não determina lado nem score. Sem promessa de lucro.';
+            if (confluenceEl) confluenceEl.textContent = `${analysis.score}/100 • TÉCNICO`;
+            if (orderAssetEl) orderAssetEl.textContent = 'XAU/USD';
+            if (orderActionEl) {
+                orderActionEl.textContent = analysis.valid ? `${analysis.side} • M15` : 'AGUARDAR';
+                orderActionEl.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-black ' + (!analysis.valid ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : analysis.side === 'COMPRA' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-rose-500/20 text-rose-300 border border-rose-400/40');
+            }
+            if (orderMetaEl) orderMetaEl.textContent = analysis.valid ? `Zona ${formatPrice(analysis.zoneA)}–${formatPrice(analysis.zoneB)} • Stop ${formatPrice(analysis.stop)} • TP1 ${formatPrice(analysis.tp1)} • TP2 ${formatPrice(analysis.tp2)}` : analysis.waitReason || 'Aguardando confluência';
+            if (analysis.valid) {
+                const bucket = Math.floor(Date.now() / (15 * 60 * 1000));
+                const signature = `XAU|${analysis.side}|${bucket}`;
+                if (signature !== lastPublishedAiOrderSignature) {
+                    lastPublishedAiOrderSignature = signature;
+                    publishAiOrderToSignalChat({ symbol: 'XAU/USD', side: analysis.side, timeframe: 'M15', score: analysis.score, detail: analysis.reason });
+                }
+            }
+            if (typeof updateXauLiveStatistics === 'function') updateXauLiveStatistics(analysis);
+        }
+        function publishAiOrderToSignalChat(orderInfo) {
+            const feed = document.getElementById('duoFeedMessages'); if (!feed) return;
+            const isBuy = orderInfo.side === 'COMPRA';
+            const timeNow = new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+            const card = document.createElement('div');
+            card.className = `p-2.5 rounded-xl bg-[#12100a] border ${isBuy ? 'border-emerald-400/40' : 'border-rose-400/40'}`;
+            card.innerHTML = `<div class="flex items-center justify-between gap-1 text-[10px] font-mono">
+                <span class="font-extrabold text-gold">SINAL TÉCNICO • ${escapeHtml(orderInfo.symbol)}</span>
+                <span class="px-1.5 py-0.5 rounded font-black ${isBuy ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${escapeHtml(orderInfo.side)} ${escapeHtml(orderInfo.timeframe)}</span></div>
+                <p class="text-slate-100 font-semibold mt-1">Score técnico ${escapeHtml(String(orderInfo.score))}/100 • ${escapeHtml(orderInfo.detail)}</p>
+                <div class="text-[10px] font-mono text-slate-400 mt-1">Horário BRT: ${escapeHtml(timeNow)} • Sem promessa de lucro</div>`;
+            feed.appendChild(card); feed.scrollTop = feed.scrollHeight;
+        }
+        async function refreshTechnicalSignals(force = false) {
+            if (technicalRefreshInFlight) return;
+            technicalRefreshInFlight = true;
+            try {
+                const results = await Promise.all(TECHNICAL_ASSETS.map(async cfg => {
+                    try { const a = await analyzeAsset(cfg); lastTechnicalAnalyses.set(cfg.asset, a); return a; }
+                    catch (e) { console.warn('Dados técnicos indisponíveis', cfg.asset, e); return unavailableAnalysis(cfg); }
+                }));
+                const ranked = [...results].sort((a, b) => (b.valid - a.valid) || (b.score - a.score));
+                leftSignalFeed = registerValidSignalHistory(ranked[0], leftSignalFeed);
+                rightSignalFeed = registerValidSignalHistory(ranked[1], rightSignalFeed);
+                renderSideSignalPanel('left', ranked[0], leftSignalFeed);
+                renderSideSignalPanel('right', ranked[1], rightSignalFeed);
+                const xau = results.find(a => a.asset === 'XAU/USD');
+                if (xau) { lastXauTechnicalAnalysis = xau; aplicarLeituraTecnicaXau(xau); }
+            } finally { technicalRefreshInFlight = false; }
+        }
         function startUltraSmartSidePanelsAuto() {
-            if (!duoAiActive) {
-                toggleDuoAiEngine();
-            }
-            tickUltraSmartSidePanels(false);
-            clearInterval(autoSideSignalsInterval);
-            autoSideSignalsInterval = setInterval(() => {
-                tickUltraSmartSidePanels(true);
-            }, 6000);
+            if (!duoAiActive) toggleDuoAiEngine();
+            else refreshTechnicalSignals();
         }
-
         function toggleDuoAiEngine() {
             duoAiActive = !duoAiActive;
             const btnLabel = document.getElementById('duoAiBtnLabel');
@@ -1815,33 +1800,19 @@
             const detail = document.getElementById('duoSignalDetail');
             const newsRefEl = document.getElementById('duoSignalNewsRef');
             const scoreEl = document.getElementById('duoSignalScore');
-
+            clearInterval(duoAiInterval); clearInterval(autoSideSignalsInterval);
             if (duoAiActive) {
-                if (btnLabel) btnLabel.textContent = 'IA PRO ATIVA';
-                if (statusText) {
-                    statusText.textContent = 'ANALISANDO';
-                    statusText.className = 'text-xs sm:text-sm font-bold text-emerald-400';
-                }
-
-                const primeiraAnalise = avaliarNoticiaEFuxoPullback();
-                aplicarLeituraAssertivaNaTela(primeiraAnalise);
-
-                clearInterval(duoAiInterval);
-                duoAiInterval = setInterval(() => {
-                    const analise = avaliarNoticiaEFuxoPullback();
-                    aplicarLeituraAssertivaNaTela(analise);
-                }, 5000);
+                if (btnLabel) btnLabel.textContent = 'ANÁLISE TÉCNICA ATIVA';
+                if (statusText) { statusText.textContent = 'ANALISANDO'; statusText.className = 'text-xs sm:text-sm font-bold text-emerald-400'; }
+                refreshTechnicalSignals();
+                duoAiInterval = setInterval(() => refreshTechnicalSignals(), 30000);
             } else {
-                clearInterval(duoAiInterval);
-                if (btnLabel) btnLabel.textContent = 'ATIVAR IA PRO';
-                if (statusText) {
-                    statusText.textContent = 'STANDBY';
-                    statusText.className = 'text-xs sm:text-sm font-bold text-amber-300';
-                }
-                if (headline) headline.textContent = 'AGUARDANDO CONFLUÊNCIA';
-                if (detail) detail.textContent = 'Ative a IA PRO para cruzar notícias ao vivo (expectativa futura), fluxo em pullback e estrutura gráfica do XAU/USD.';
-                if (scoreEl) scoreEl.textContent = 'CONFLUÊNCIA --%';
-                if (newsRefEl) newsRefEl.textContent = 'Foco Notícia: Aguardando leitura ao vivo...';
+                if (btnLabel) btnLabel.textContent = 'ATIVAR ANÁLISE TÉCNICA';
+                if (statusText) { statusText.textContent = 'STANDBY'; statusText.className = 'text-xs sm:text-sm font-bold text-amber-300'; }
+                if (headline) headline.textContent = 'AGUARDAR • SEM ENTRADA XAU/USD';
+                if (detail) detail.textContent = 'Ative a análise técnica multi-timeframe (H1/M15/M5). Sem confluência mínima, o sistema mostra AGUARDAR.';
+                if (scoreEl) scoreEl.textContent = `CONFLUÊNCIA TÉCNICA --/100 • MÍNIMO ${SIGNAL_SCORE_THRESHOLD}`;
+                if (newsRefEl) newsRefEl.textContent = 'Referência PAXG/USD • Sem promessa de lucro.';
             }
         }
 
@@ -3310,7 +3281,7 @@
             const minHeightClass = currentGrid === '1x1' ? 'min-h-[420px] sm:min-h-[500px]' : (currentGrid === '4x4' ? 'min-h-[240px] sm:min-h-[210px]' : 'min-h-[300px] sm:min-h-[260px]');
 
             for (let i = 0; i < count; i++) {
-                const sym = gridSymbols[i] || 'OANDA:XAUUSD';
+                const sym = gridSymbols[i] || 'XAU/USD';
                 const isSelected = i === selectedSlotIndex;
                 const widgetContainerId = `tv_slot_widget_${i}_${Date.now()}`;
 
@@ -3467,9 +3438,7 @@
             if (feedEl) {
                 feedEl.innerHTML = ordered.map((item, idx) => {
                     const isLead = idx === 0;
-                    const dirLabel = item.directionLabel || (item.bias === 'COMPRA' ? 'ALTA' : 'BAIXA');
-                    const isAlta = dirLabel === 'ALTA';
-                    const summaryText = item.summary || `Resumo: ${dirLabel} — leitura ao vivo de fluxo e notícias para XAU/USD.`;
+                    const dirLabel = 'CONTEXTO'; const isAlta = false; const summaryText = item.summary || 'Contexto macro para XAU/USD.';
 
                     return `
                         <button type="button" onclick="selectDuoNewsItem(${(duoNewsCursor + idx) % XAU_LIVE_NEWS_POOL.length})"
@@ -3506,9 +3475,7 @@
             }
             if (heroTag && lead) heroTag.textContent = lead.tag;
             if (heroDirBadge && lead) {
-                const dirLabel = lead.directionLabel || (lead.bias === 'COMPRA' ? 'ALTA' : 'BAIXA');
-                const isAlta = dirLabel === 'ALTA';
-                heroDirBadge.textContent = `RESUMO: ${dirLabel}`;
+                const dirLabel = 'CONTEXTO MACRO'; const isAlta = false; heroDirBadge.textContent = dirLabel;
                 heroDirBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-extrabold ' + (
                     isAlta
                         ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
@@ -3517,93 +3484,50 @@
             }
             if (heroTitle && lead) heroTitle.textContent = lead.title;
             if (heroSummary && lead) {
-                const dirLabel = lead.directionLabel || (lead.bias === 'COMPRA' ? 'ALTA' : 'BAIXA');
-                heroSummary.textContent = lead.summary || `Resumo: cenário projetado aponta viés de ${dirLabel} para o XAU/USD.`;
+                heroSummary.textContent = lead.summary || 'Contexto macro para XAU/USD.';
             }
             if (lastUpdateEl) lastUpdateEl.textContent = nowStr;
 
-            updateXauLiveStatistics(lead);
-
-            if (duoAiActive) {
-                aplicarLeituraAssertivaNaTela(avaliarNoticiaEFuxoPullback());
-            }
+            // Contexto macro apenas: não determina lado, score ou estatísticas.
         }
 
         // =====================================================================
         // ESTATÍSTICAS AO VIVO (PIZZA, LINHAS, BARRAS & MÉTRICAS XAU/USD)
         // =====================================================================
         let xauStatsInterval = null;
-        let xauLineSeriesIa = [92, 94, 93, 96, 95, 97, 98, 97, 98, 99];
-        let xauLineSeriesPullback = [76, 79, 78, 82, 84, 83, 86, 85, 88, 87];
+        let xauLineSeriesIa = [];
+        let xauLineSeriesPullback = [];
 
-        function updateXauLiveStatistics(activeNewsItem) {
-            const leadNews = activeNewsItem || XAU_LIVE_NEWS_POOL[duoNewsCursor % XAU_LIVE_NEWS_POOL.length] || XAU_LIVE_NEWS_POOL[0];
-            const isAlta = (leadNews.directionLabel || (leadNews.bias === 'COMPRA' ? 'ALTA' : 'BAIXA')) === 'ALTA';
-
-            const jitter = Math.round((Math.random() - 0.5) * 6);
-            const highPct = Math.min(78, Math.max(32, (isAlta ? 62 : 38) + jitter));
-            const neutralPct = 12;
-            const lowPct = Math.max(10, 100 - highPct - neutralPct);
-
-            const buyPressure = (highPct + 6.4).toFixed(1);
-            const sellPressure = Math.max(12.0, 100 - parseFloat(buyPressure)).toFixed(1);
-            const aiConf = Math.min(99.4, Math.max(93.8, (leadNews.impactScore || 97) + (Math.random() - 0.5) * 1.4)).toFixed(1);
-            const volFactor = (1.28 + Math.random() * 0.45).toFixed(2);
-
-            const setText = (id, txt) => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = txt;
-            };
-
-            setText('statHighPctText', `${highPct}%`);
-            setText('statLowPctText', `${lowPct}%`);
-            setText('statNeutralPctText', `${neutralPct}%`);
-            setText('pieLegendHigh', `${highPct}%`);
-            setText('pieLegendLow', `${lowPct}%`);
-            setText('pieLegendNeutral', `${neutralPct}%`);
-            setText('kpiBuyPressure', `${buyPressure}%`);
-            setText('kpiSellPressure', `${sellPressure}%`);
-            setText('kpiAiConfluence', `${aiConf}%`);
-            setText('kpiXauVolatility', `ALTA • ${volFactor}x`);
-
-            // Atualiza séries do gráfico de linhas
-            const nextIa = Math.min(99, Math.max(91, Math.round(parseFloat(aiConf))));
-            const nextPull = Math.min(96, Math.max(68, Math.round(parseFloat(buyPressure) + (Math.random() - 0.5) * 5)));
-            xauLineSeriesIa = [...xauLineSeriesIa.slice(1), nextIa];
-            xauLineSeriesPullback = [...xauLineSeriesPullback.slice(1), nextPull];
-
-            const lineCaption = document.getElementById('xauLineStatsCaption');
-            if (lineCaption) {
-                lineCaption.innerHTML = `
-                    <span>Viés Atual: <strong class="${isAlta ? 'text-emerald-300' : 'text-rose-300'}">${isAlta ? 'ALTA' : 'BAIXA'}</strong></span>
-                    <span class="text-gold-light">IA ${nextIa}% • Pullback ${nextPull}%</span>
-                `;
+        function updateXauLiveStatistics(analysis) {
+            const a = analysis && analysis.h1 ? analysis : lastXauTechnicalAnalysis;
+            const setText=(id,txt)=>{const el=document.getElementById(id); if(el) el.textContent=txt;};
+            if (!a || !a.h1) {
+                ['statHighPctText','statLowPctText','statNeutralPctText','pieLegendHigh','pieLegendLow','pieLegendNeutral','kpiBuyPressure','kpiSellPressure','kpiAiConfluence'].forEach(id=>setText(id,'--'));
+                setText('kpiXauVolatility','--'); return;
             }
-
-            // Atualiza barras de liquidez
-            const barsEl = document.getElementById('xauLiquidityBars');
-            if (barsEl) {
-                const bars = [
-                    { label: 'Fluxo Compra', val: Math.min(98, Math.round(parseFloat(buyPressure))), color: 'bg-emerald-400' },
-                    { label: 'Fluxo Venda', val: Math.min(98, Math.round(parseFloat(sellPressure))), color: 'bg-rose-400' },
-                    { label: 'Pullback Zone', val: nextPull, color: 'bg-gold' },
-                    { label: 'Assertividade', val: nextIa, color: 'bg-sky-400' }
-                ];
-                barsEl.innerHTML = bars.map(b => `
-                    <div class="space-y-1">
-                        <div class="flex items-center justify-between text-[11px]">
-                            <span class="text-slate-300">${b.label}</span>
-                            <span class="font-bold text-white">${b.val}%</span>
-                        </div>
-                        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-                            <div class="h-full ${b.color} rounded-full transition-all duration-500" style="width: ${b.val}%"></div>
-                        </div>
-                    </div>
-                `).join('');
+            const biases=[a.h1.bias,a.m15.bias,a.m5.bias];
+            const highPct=Math.round(biases.filter(b=>b>=15).length/3*100);
+            const lowPct=Math.round(biases.filter(b=>b<=-15).length/3*100);
+            const neutralPct=Math.max(0,100-highPct-lowPct);
+            const buyPressure=Math.max(0,Math.min(100,50+(a.h1.bias*.45+a.m15.bias*.35+a.m5.bias*.2)/2));
+            const sellPressure=100-buyPressure;
+            setText('statHighPctText',`${highPct}%`); setText('statLowPctText',`${lowPct}%`); setText('statNeutralPctText',`${neutralPct}%`);
+            setText('pieLegendHigh',`${highPct}%`); setText('pieLegendLow',`${lowPct}%`); setText('pieLegendNeutral',`${neutralPct}%`);
+            setText('kpiBuyPressure',`${buyPressure.toFixed(1)}%`); setText('kpiSellPressure',`${sellPressure.toFixed(1)}%`);
+            setText('kpiAiConfluence',`${a.score}/100`);
+            const volLabel=a.m15.atrPct>0.6?'ALTA':(a.m15.atrPct>0.2?'MÉDIA':'BAIXA');
+            setText('kpiXauVolatility',`${volLabel} • ATR ${a.m15.atrPct.toFixed(2)}%`);
+            xauLineSeriesIa=[...xauLineSeriesIa.slice(-9),a.score];
+            xauLineSeriesPullback=[...xauLineSeriesPullback.slice(-9),Math.round(50+a.m15.bias/2)];
+            const lineCaption=document.getElementById('xauLineStatsCaption');
+            if(lineCaption) lineCaption.innerHTML=`<span>Viés técnico: <strong class="${a.biasSide==='COMPRA'?'text-emerald-300':'text-rose-300'}">${a.biasSide}</strong></span><span class="text-gold-light">Score ${a.score}/100 • M15 ${Math.round(a.m15.bias)}</span>`;
+            const barsEl=document.getElementById('xauLiquidityBars');
+            if(barsEl){
+                const bars=[{label:'Viés compra',val:Math.round(buyPressure),color:'bg-emerald-400'},{label:'Viés venda',val:Math.round(sellPressure),color:'bg-rose-400'},{label:'Força M15',val:Math.round(50+a.m15.bias/2),color:'bg-gold'},{label:'Confluência técnica',val:a.score,color:'bg-sky-400'}];
+                barsEl.innerHTML=bars.map(b=>`<div class="space-y-1"><div class="flex items-center justify-between text-[11px]"><span class="text-slate-300">${b.label}</span><span class="font-bold text-white">${b.val}%</span></div><div class="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full ${b.color} rounded-full transition-all duration-500" style="width:${b.val}%"></div></div></div>`).join('');
             }
-
-            drawXauPieChart(highPct, lowPct, neutralPct);
-            drawXauLineChart(xauLineSeriesIa, xauLineSeriesPullback);
+            drawXauPieChart(highPct,lowPct,neutralPct);
+            drawXauLineChart(xauLineSeriesIa,xauLineSeriesPullback);
         }
 
         function drawXauPieChart(highPct, lowPct, neutralPct) {
@@ -3693,7 +3617,7 @@
 
             const drawSeries = (arr, strokeColor, lineWidth) => {
                 if (!arr || !arr.length) return;
-                const minV = 60;
+                const minV = 0;
                 const maxV = 100;
                 ctx.beginPath();
                 arr.forEach((val, i) => {
@@ -3713,11 +3637,9 @@
         }
 
         function startXauLiveStatisticsLoop() {
-            updateXauLiveStatistics();
+            updateXauLiveStatistics(lastXauTechnicalAnalysis);
             clearInterval(xauStatsInterval);
-            xauStatsInterval = setInterval(() => {
-                updateXauLiveStatistics();
-            }, 4000);
+            xauStatsInterval = setInterval(() => updateXauLiveStatistics(lastXauTechnicalAnalysis), 30000);
         }
 
         function startDuoLiveNewsStream() {
