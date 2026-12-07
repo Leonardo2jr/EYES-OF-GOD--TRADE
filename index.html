@@ -176,8 +176,8 @@
     <!-- ===================================================================== -->
     <!-- Tela inicial: conectar ADM (quem não é ADM entra pelo X) -->
     <div id="admEntryGate" class="fixed inset-0 z-[120] bg-black/85 backdrop-blur-md flex items-center justify-center p-3">
-        <div class="relative w-full max-w-md rounded-3xl bg-[#0a0a0f] border border-gold/45 shadow-2xl overflow-hidden">
-            <button type="button" onclick="enterAsVisitor()" aria-label="Entrar sem ser ADM"
+        <div class="relative w-full max-w-lg max-h-[96dvh] overflow-y-auto rounded-3xl bg-[#0a0a0f] border border-gold/45 shadow-2xl">
+            <button type="button" onclick="showGateView('assinante')" aria-label="Ver planos de assinatura"
                     class="absolute top-3 right-3 z-10 w-11 h-11 rounded-full bg-[#1a1a24] hover:bg-[#262635] border border-white/15 text-white text-lg font-black flex items-center justify-center cursor-pointer transition">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -185,10 +185,14 @@
                 <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#8C6812] text-obsidian font-black flex items-center justify-center shadow-lg">
                     <i class="fa-solid fa-shield-halved text-2xl"></i>
                 </div>
-                <h2 class="mt-4 text-xl font-black uppercase tracking-wide text-white">Conectar <span class="gold-gradient-text">ADM</span></h2>
+                <h2 id="gateTitle" class="mt-4 text-xl font-black uppercase tracking-wide text-white">Conectar <span class="gold-gradient-text">ADM</span></h2>
                 <p id="gatePendingText" class="mt-1.5 text-xs text-slate-400">Digite o código de administrador para liberar Membros e Meet.</p>
             </div>
-            <form onsubmit="connectAdmFromGate(event)" class="px-6 pb-6 space-y-3">
+            <div class="px-6 pb-4 grid grid-cols-2 gap-2">
+                <button type="button" id="gateTabAdm" onclick="showGateView('adm')" class="min-h-[44px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase tracking-wide cursor-pointer">ADM</button>
+                <button type="button" id="gateTabAssinante" onclick="showGateView('assinante')" class="min-h-[44px] rounded-xl bg-[#15151f] border border-gold/35 text-gold text-xs font-black uppercase tracking-wide cursor-pointer">Assinante</button>
+            </div>
+            <form id="gateAdmView" onsubmit="connectAdmFromGate(event)" class="px-6 pb-6 space-y-3">
                 <div>
                     <label for="gateNameInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Seu nome</label>
                     <input type="text" id="gateNameInput" maxlength="40" autocomplete="name" placeholder="Ex.: Leonardo"
@@ -204,8 +208,47 @@
                 <button type="submit" class="w-full min-h-[50px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition">
                     Conectar ADM
                 </button>
-                <p class="text-center text-xs text-slate-400">Não é ADM? Toque no <span class="font-black text-white">X</span> no topo para entrar no site.</p>
+                <p class="text-center text-xs text-slate-400">Não é ADM? Toque em <span class="font-black text-gold">Assinante</span> ou no <span class="font-black text-white">X</span> para ver os planos.</p>
             </form>
+            <div id="gateSubscriptionView" class="hidden px-6 pb-6 space-y-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="planMensalBtn" onclick="selectSubscriptionPlan('mensal')"
+                            class="text-left rounded-2xl border-2 border-gold bg-gold/10 p-3.5 cursor-pointer">
+                        <div class="text-[10px] font-black uppercase tracking-wider text-gold">Mensal</div>
+                        <div class="mt-1 text-2xl font-black text-white">R$ 59,90</div>
+                        <div class="text-[11px] text-slate-400">por mês • cancele quando quiser</div>
+                    </button>
+                    <button type="button" id="planTrimestralBtn" onclick="selectSubscriptionPlan('trimestral')"
+                            class="relative text-left rounded-2xl border border-white/15 bg-[#101018] p-3.5 cursor-pointer">
+                        <span class="absolute -top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-500 text-[9px] font-black text-white uppercase">Economize</span>
+                        <div class="text-[10px] font-black uppercase tracking-wider text-gold">Trimestral</div>
+                        <div class="mt-1 text-2xl font-black text-white">R$ 149,90</div>
+                        <div class="text-[11px] text-slate-400">3 meses • R$ 49,97/mês</div>
+                    </button>
+                </div>
+                <ul class="rounded-2xl bg-[#101018] border border-white/10 p-3.5 space-y-1.5 text-xs text-slate-300">
+                    <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Sinais e análises DUO TRADER</li>
+                    <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Chat público com a comunidade</li>
+                    <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Portal XAU/USD e ativos VIP</li>
+                    <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Pagamento por Pix ou cartão pelo site</li>
+                </ul>
+                <div class="grid sm:grid-cols-2 gap-2">
+                    <input type="text" id="subscriberNameInput" maxlength="40" autocomplete="name" placeholder="Seu nome"
+                           class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
+                    <input type="tel" id="subscriberWhatsappInput" maxlength="20" autocomplete="tel" placeholder="WhatsApp com DDD"
+                           class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
+                </div>
+                <input type="email" id="subscriberEmailInput" maxlength="80" autocomplete="email" placeholder="Seu e-mail"
+                       class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
+                <div id="subscriptionFeedback" class="hidden text-xs font-mono text-amber-300 text-center"></div>
+                <button type="button" onclick="startSubscriptionCheckout()" class="w-full min-h-[52px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition">
+                    <i class="fa-solid fa-lock mr-1.5"></i> Assinar pelo site
+                </button>
+                <p class="text-center text-[11px] text-slate-500">Checkout seguro Pix/cartão. O acesso libera após a confirmação do pagamento.</p>
+                <button type="button" onclick="enterAsVisitor()" class="w-full min-h-[44px] rounded-xl bg-transparent border border-white/15 text-slate-300 text-xs font-bold cursor-pointer hover:bg-white/5">
+                    Continuar como visitante por enquanto
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1154,6 +1197,9 @@
         const BACKEND_PRESENCE_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-presence';
         const BACKEND_CHAT_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-meet-chat';
         const BACKEND_PUBLIC_CHAT_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-public-chat';
+        // Links de checkout (Mercado Pago/Hubla) entram aqui quando a conta de cobrança estiver pronta.
+        const SUBSCRIPTION_CHECKOUT_LINKS = { mensal: '', trimestral: '' };
+        let selectedSubscriptionPlan = 'mensal';
         const STORAGE_USERS_KEY = 'duo_trader_saved_users_v1';
         const STORAGE_SESSION_KEY = 'duo_trader_active_session_v1';
         const STORAGE_MGMT_KEY = 'duo_trader_mgmt_state_v1';
@@ -2049,6 +2095,68 @@
             }
         }
 
+
+        function showGateView(view) {
+            const isAdm = view !== 'assinante';
+            document.getElementById('gateAdmView')?.classList.toggle('hidden', !isAdm);
+            document.getElementById('gateSubscriptionView')?.classList.toggle('hidden', isAdm);
+            const title = document.getElementById('gateTitle');
+            const pending = document.getElementById('gatePendingText');
+            if (title) title.innerHTML = isAdm
+                ? 'Conectar <span class="gold-gradient-text">ADM</span>'
+                : 'Acesso <span class="gold-gradient-text">Assinante</span>';
+            if (pending && !isAdm) pending.textContent = 'Escolha o plano e pague pelo site. ADM entra sem assinatura.';
+            const tabAdm = document.getElementById('gateTabAdm');
+            const tabAssinante = document.getElementById('gateTabAssinante');
+            if (tabAdm) tabAdm.className = 'min-h-[44px] rounded-xl text-xs font-black uppercase tracking-wide cursor-pointer ' + (isAdm
+                ? 'bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian'
+                : 'bg-[#15151f] border border-gold/35 text-gold');
+            if (tabAssinante) tabAssinante.className = 'min-h-[44px] rounded-xl text-xs font-black uppercase tracking-wide cursor-pointer ' + (!isAdm
+                ? 'bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian'
+                : 'bg-[#15151f] border border-gold/35 text-gold');
+            if (!isAdm) {
+                const name = document.getElementById('gateNameInput')?.value || '';
+                const subName = document.getElementById('subscriberNameInput');
+                if (subName && name && !subName.value) subName.value = name;
+            }
+        }
+
+        function selectSubscriptionPlan(plan) {
+            selectedSubscriptionPlan = plan === 'trimestral' ? 'trimestral' : 'mensal';
+            const mensal = document.getElementById('planMensalBtn');
+            const trimestral = document.getElementById('planTrimestralBtn');
+            const active = 'text-left rounded-2xl border-2 border-gold bg-gold/10 p-3.5 cursor-pointer';
+            const inactive = 'text-left rounded-2xl border border-white/15 bg-[#101018] p-3.5 cursor-pointer';
+            if (mensal) mensal.className = selectedSubscriptionPlan === 'mensal' ? active : inactive;
+            if (trimestral) trimestral.className = 'relative ' + (selectedSubscriptionPlan === 'trimestral' ? active : inactive);
+        }
+
+        function startSubscriptionCheckout() {
+            const feedback = document.getElementById('subscriptionFeedback');
+            const name = (document.getElementById('subscriberNameInput')?.value || '').trim();
+            const whatsapp = (document.getElementById('subscriberWhatsappInput')?.value || '').replace(/\D/g, '');
+            const email = (document.getElementById('subscriberEmailInput')?.value || '').trim();
+            const show = text => {
+                if (feedback) { feedback.textContent = text; feedback.classList.remove('hidden'); }
+            };
+            if (!name || whatsapp.length < 10 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+                show('Preencha nome, WhatsApp com DDD e um e-mail válido.');
+                return;
+            }
+            try {
+                localStorage.setItem('duo_trader_subscriber_lead_v1', JSON.stringify({
+                    name, whatsapp, email, plan: selectedSubscriptionPlan, at: Date.now()
+                }));
+            } catch (e) {}
+            const link = SUBSCRIPTION_CHECKOUT_LINKS[selectedSubscriptionPlan];
+            if (link) {
+                window.open(link, '_blank', 'noopener');
+                show('Checkout aberto em outra aba. Após pagar, seu acesso será liberado.');
+            } else {
+                show('Pagamento pelo site em ativação: o ADM ainda vai conectar o checkout Pix/cartão.');
+            }
+        }
+
         function showAdmGate(action = null) {
             pendingAdmAction = action;
             const gate = document.getElementById('admEntryGate');
@@ -2062,6 +2170,7 @@
                         : 'Digite o código de administrador para liberar Membros e Meet.';
             }
             if (feedback) feedback.classList.add('hidden');
+            showGateView('adm');
             gate?.classList.remove('hidden');
             setTimeout(() => document.getElementById('gateAdmCodeInput')?.focus(), 60);
         }
@@ -2109,7 +2218,7 @@
             const feedback = document.getElementById('gateFeedback');
             if ((codeInput?.value || '').trim() !== SENHA_ADM_OFICIAL) {
                 if (feedback) {
-                    feedback.textContent = 'Código ADM incorreto. Quem não é ADM entra pelo X.';
+                    feedback.textContent = 'Código ADM incorreto. Quem não é ADM usa a aba Assinante.';
                     feedback.classList.remove('hidden');
                 }
                 if (codeInput) { codeInput.value = ''; codeInput.focus(); }
