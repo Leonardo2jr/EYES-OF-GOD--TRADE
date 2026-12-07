@@ -4993,7 +4993,7 @@
                 btn.style.display = 'block';
             });
             const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-            if (isIOS) btn.style.display = 'block';
+            btn.style.display = 'block';
             btn.addEventListener('click', async () => {
                 if (deferredPrompt) {
                     deferredPrompt.prompt();
