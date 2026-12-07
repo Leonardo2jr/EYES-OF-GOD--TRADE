@@ -155,6 +155,13 @@
             border: 1px solid rgba(255,255,255,.10);
         }
         .meet-tile video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+        .meet-tile video.meet-ultra-filter {
+            filter: contrast(1.14) saturate(1.28) brightness(1.07) hue-rotate(-4deg);
+            transform: scaleX(-1);
+        }
+        .meet-tile video.meet-ultra-remote {
+            filter: contrast(1.14) saturate(1.28) brightness(1.07) hue-rotate(-4deg);
+        }
         .meet-control {
             width: 3.25rem; height: 3.25rem; border-radius: 9999px;
             display: inline-flex; align-items: center; justify-content: center;
@@ -1218,7 +1225,8 @@
             <section class="flex-1 min-w-0 overflow-y-auto p-3 sm:p-4">
                 <div id="meetVideoGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 auto-rows-fr">
                     <div id="localMeetTile" class="meet-tile min-h-[240px] sm:min-h-[300px]">
-                        <video id="meetStageVideo" autoplay playsinline muted class="hidden"></video>
+                        <video id="meetStageVideo" autoplay playsinline muted class="hidden meet-ultra-filter"></video>
+                        <div id="meetUltraBadge" class="hidden absolute left-3 top-3 px-2.5 py-1 rounded-full bg-black/70 border border-gold/50 text-[10px] font-mono font-black text-gold-light">ULTRA 4K • FILTRO PRO</div>
                         <div id="meetStagePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
                             <div id="localMeetAvatar" class="w-20 h-20 rounded-full bg-gradient-to-br from-[#F3E5AB] to-[#AA8220] text-obsidian text-2xl font-black flex items-center justify-center shadow-lg">ADM</div>
                             <div>
@@ -1444,6 +1452,9 @@
         let meetSpeakingTimer = null;
         let meetMicBusy = false;
         let meetToastTimer = null;
+        let meetFilterCanvas = null;
+        let meetFilterStream = null;
+        let meetFilterRaf = null;
         let publicChatMessages = [];
         let publicChatSeenIds = new Set();
         let publicChatUnread = 0;
@@ -3681,10 +3692,56 @@
             connectToHostPeer();
         }
 
+        function filteredMeetCamStream() {
+            if (!meetCamStream || !meetCamStream.getVideoTracks().length) return null;
+            try {
+                if (!meetFilterCanvas) {
+                    meetFilterCanvas = document.createElement('canvas');
+                    meetFilterCanvas.width = 1920;
+                    meetFilterCanvas.height = 1080;
+                    const sourceVideo = document.createElement('video');
+                    sourceVideo.autoplay = true;
+                    sourceVideo.playsInline = true;
+                    sourceVideo.muted = true;
+                    meetFilterCanvas._sourceVideo = sourceVideo;
+                    const ctx = meetFilterCanvas.getContext('2d');
+                    const draw = () => {
+                        const v = meetFilterCanvas._sourceVideo;
+                        if (v && v.readyState >= 2 && v.videoWidth) {
+                            const cw = meetFilterCanvas.width, ch = meetFilterCanvas.height;
+                            const scale = Math.max(cw / v.videoWidth, ch / v.videoHeight);
+                            const w = v.videoWidth * scale, h = v.videoHeight * scale;
+                            ctx.filter = 'contrast(1.14) saturate(1.28) brightness(1.07) hue-rotate(-4deg)';
+                            ctx.save();
+                            ctx.translate(cw, 0);
+                            ctx.scale(-1, 1);
+                            ctx.drawImage(v, (cw - w) / 2, (ch - h) / 2, w, h);
+                            ctx.restore();
+                        }
+                        meetFilterRaf = requestAnimationFrame(draw);
+                    };
+                    draw();
+                    meetFilterStream = meetFilterCanvas.captureStream(30);
+                }
+                const sourceVideo = meetFilterCanvas._sourceVideo;
+                if (sourceVideo.srcObject !== meetCamStream) {
+                    sourceVideo.srcObject = meetCamStream;
+                    sourceVideo.play().catch(() => {});
+                }
+                return meetFilterStream;
+            } catch (e) {
+                return null;
+            }
+        }
+
         function localMeetStream() {
             const tracks = [];
-            const videoSource = meetScreenStream || meetCamStream;
-            if (videoSource) tracks.push(...videoSource.getVideoTracks());
+            if (meetScreenStream) tracks.push(...meetScreenStream.getVideoTracks());
+            else {
+                const filtered = filteredMeetCamStream();
+                if (filtered) tracks.push(...filtered.getVideoTracks());
+                else if (meetCamStream) tracks.push(...meetCamStream.getVideoTracks());
+            }
             if (meetCamStream) tracks.push(...meetCamStream.getAudioTracks());
             else if (meetScreenStream) tracks.push(...meetScreenStream.getAudioTracks());
             return new MediaStream(tracks);
@@ -3771,7 +3828,7 @@
                 const hasVideo = stream && stream.getVideoTracks().some(t => t.readyState === 'live');
                 if (hasVideo) {
                     if (!tile.querySelector('video')) {
-                        tile.innerHTML = `<video autoplay playsinline></video>
+                        tile.innerHTML = `<video autoplay playsinline class="meet-ultra-remote"></video>
                             <div class="absolute left-3 bottom-3 px-2.5 py-1 rounded-lg bg-black/65 border border-white/10 text-[11px] font-bold text-white">${escapeHtml(m.name)}${m.isAdm ? ' • ADM' : ''}${m.hand ? ' ✋' : ''}</div>`;
                     }
                     const video = tile.querySelector('video');
@@ -3816,6 +3873,7 @@
                 micBadge.className = 'absolute right-3 bottom-3 w-8 h-8 rounded-full flex items-center justify-center text-xs ' + (meetMicMuted ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300' : 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300');
                 micBadge.innerHTML = `<i class="fa-solid ${meetMicMuted ? 'fa-microphone-slash' : 'fa-microphone'}"></i>`;
             }
+            document.getElementById('meetUltraBadge')?.classList.toggle('hidden', !(meetCamStream && meetCamStream.getVideoTracks().length));
             const handEl = document.getElementById('localMeetHand');
             if (handEl) handEl.classList.toggle('hidden', !meetHandRaised);
             const micLabel = document.getElementById('micBtnLabel');
@@ -3924,7 +3982,7 @@
                     return;
                 }
                 const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: meetCamFacing, width: { ideal: 1280 }, height: { ideal: 720 } },
+                    video: { facingMode: meetCamFacing, width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 30, max: 60 } },
                     audio: false
                 });
                 const audioTracks = meetCamStream ? meetCamStream.getAudioTracks() : [];
