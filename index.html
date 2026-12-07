@@ -307,9 +307,10 @@
                     </label>
                     <div id="receiptStatus" class="hidden text-xs font-bold text-amber-300"></div>
                 </div>
-                <button type="button" onclick="enterAsVisitor()" class="w-full min-h-[44px] rounded-xl bg-transparent border border-white/15 text-slate-300 text-xs font-bold cursor-pointer hover:bg-white/5">
-                    Continuar como visitante por enquanto
-                </button>
+                <div class="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-center text-[11px] leading-relaxed text-slate-400">
+                    🔒 Acesso liberado para <span class="text-white font-bold">ADM</span> ou <span class="text-gold font-bold">assinante com Pix confirmado</span>.<br>
+                    Pagou? Cole o comprovante acima que o acesso abre na hora por 30 ou 90 dias neste aparelho.
+                </div>
             </div>
         </div>
     </div>
@@ -2289,6 +2290,13 @@
                 .sort((a, b) => Number(b.isOnlineNow) - Number(a.isOnlineNow) || Number(b.isAdm) - Number(a.isAdm) || String(a.name).localeCompare(String(b.name), 'pt-BR'));
         }
 
+        function hasValidSubscription() {
+            try {
+                const sub = JSON.parse(localStorage.getItem('duo_trader_subscription_v1') || 'null');
+                return !!(sub && Number(sub.until) > Date.now());
+            } catch (e) { return false; }
+        }
+
         function setupEntryGate() {
             loadSignalResults();
             const nameInput = document.getElementById('gateNameInput');
@@ -2299,6 +2307,15 @@
             if (meetInviteFromLink) {
                 const pending = document.getElementById('gatePendingText');
                 if (pending) pending.textContent = 'Você foi convidado para o DUO Live Meet. ADM digita o código; convidado entra pelo X.';
+            }
+            if (!meetInviteFromLink && hasValidSubscription()) {
+                try {
+                    const sub = JSON.parse(localStorage.getItem('duo_trader_subscription_v1') || 'null');
+                    if (sub && sub.name) currentMemberName = String(sub.name).slice(0, 40);
+                } catch (e) {}
+                leaderUnlocked = false;
+                if (!currentMemberName) currentMemberName = 'Assinante DUO TRADER';
+                finishSiteEntry();
             }
         }
 
@@ -2540,10 +2557,23 @@
         }
 
         function enterAsVisitor() {
+            // Entrada gratuita fechada: só ADM (código), assinante com Pix válido neste aparelho,
+            // ou convidado do Meet pelo link do ADM entram.
+            if (!meetInviteFromLink && !hasValidSubscription()) {
+                showGateView('assinante');
+                const status = document.getElementById('receiptStatus');
+                if (status) {
+                    status.classList.remove('hidden');
+                    status.textContent = 'Acesso só para ADM ou assinante. Escolha o plano, pague o Pix e cole o comprovante para liberar.';
+                }
+                return;
+            }
             const nameInput = document.getElementById('gateNameInput');
             if (!hasEnteredSite) {
                 leaderUnlocked = false;
-                currentMemberName = (nameInput?.value || '').trim().slice(0, 40) || ('Visitante ' + getPresenceId().slice(-4).toUpperCase());
+                let savedSubName = '';
+                try { savedSubName = (JSON.parse(localStorage.getItem('duo_trader_subscription_v1') || 'null') || {}).name || ''; } catch (e) {}
+                currentMemberName = (nameInput?.value || '').trim().slice(0, 40) || savedSubName || ('Visitante ' + getPresenceId().slice(-4).toUpperCase());
             }
             pendingAdmAction = null;
             finishSiteEntry();
