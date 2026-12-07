@@ -271,7 +271,7 @@
                     <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Sinais e análises DUO TRADER</li>
                     <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Chat público com a comunidade</li>
                     <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Portal XAU/USD e ativos VIP</li>
-                    <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Pagamento por Pix ou cartão pelo site</li>
+                    <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Pagamento por Pix pelo site</li>
                 </ul>
                 <div class="grid sm:grid-cols-2 gap-2">
                     <input type="text" id="subscriberNameInput" maxlength="40" autocomplete="name" placeholder="Seu nome"
@@ -285,7 +285,16 @@
                 <button type="button" onclick="startSubscriptionCheckout()" class="w-full min-h-[52px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition">
                     <i class="fa-solid fa-lock mr-1.5"></i> Assinar pelo site
                 </button>
-                <p class="text-center text-[11px] text-slate-500">Checkout seguro Pix/cartão. O acesso libera após a confirmação do pagamento.</p>
+                <p class="text-center text-[11px] text-slate-500">Pagamento Pix direto para o Nubank do ADM. O acesso libera após a confirmação.</p>
+                <div id="pixPaymentPanel" class="hidden rounded-2xl bg-[#101018] border border-emerald-400/35 p-4 text-center space-y-3">
+                    <div class="text-xs font-black uppercase tracking-wider text-emerald-300">Pague com Pix • <span id="pixAmountLabel">R$ 59,90</span></div>
+                    <img id="pixQrImage" alt="QR Code Pix" class="mx-auto w-52 h-52 rounded-2xl bg-white p-2">
+                    <textarea id="pixCodeText" readonly rows="3" class="w-full bg-[#07070b] border border-white/15 rounded-xl px-3 py-2 text-[11px] font-mono text-slate-300 break-all"></textarea>
+                    <button type="button" onclick="copyPixCode()" class="w-full min-h-[48px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-black uppercase cursor-pointer">
+                        <i class="fa-solid fa-copy mr-1.5"></i> Copiar código Pix
+                    </button>
+                    <p class="text-[11px] leading-relaxed text-slate-400">Abra o app do seu banco, escolha <b class="text-white">Pix copia e cola</b> ou escaneie o QR Code. Depois de pagar, avise o ADM com seu nome e WhatsApp para liberar o acesso.</p>
+                </div>
                 <button type="button" onclick="enterAsVisitor()" class="w-full min-h-[44px] rounded-xl bg-transparent border border-white/15 text-slate-300 text-xs font-bold cursor-pointer hover:bg-white/5">
                     Continuar como visitante por enquanto
                 </button>
@@ -1332,7 +1341,10 @@
         const BACKEND_PUBLIC_CHAT_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-public-chat';
         const BACKEND_RESULTS_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-signal-results';
         // Links de checkout (Mercado Pago/Hubla) entram aqui quando a conta de cobrança estiver pronta.
-        const SUBSCRIPTION_CHECKOUT_LINKS = { mensal: '', trimestral: '' };
+        const SUBSCRIPTION_PIX = {
+            mensal: { amount: 'R$ 59,90', code: '00020126580014BR.GOV.BCB.PIX013611a30a57-130f-45ba-9e9b-3bbdb74edd1e520400005303986540559.905802BR5925Leonardo Alves de Oliveir6009SAO PAULO62140510KU0yxRwRf6630449D8', qr: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQMAAADwb+ipAAAABlBMVEUGBgj///85dKGPAAADPUlEQVR42u1d0WokMQwT9///7KObxJJzfTgKBQW0pXQ2O+lDVNuybE9RP30hO7MzO39/J9br6+Lr/eca+6PP2vr9Z/Xc/Qc/fWXn7+3E+WNYCJ73+OB6fVDj7pytLZ7LIrFgOza57LPXDpjn7uBpjycOrtXwLmD3RQMbPN+wzzpL1fhiG+YGOfb5TvyEgsjAuVBeTKgSPx/AE/S0//EVfmuOJ1MXcb9VUPusbZ9ye87WOX4SMqE9Ej4xHHLwNI+fbYUdUMUmJVcp3p+zdfW3tL0N7OGyBXpZTUU/CzlbWzw7zTzgNptt76ssF8HTmw9R+ildlAi6edAJr8HTG892sy3HE8mpEtER52yt85WNXxNcRRGSw7TUkLN1jp/fVMTQ8h6qZu4ZPL31oft7Rk1WRlvjDZ7W+SdEaW9eKyyXvOncFDy980+qfSXlTgx9gdwp+pA3np2PsIwN1rNr1MsO2Dlbd35bnZ9A6mQnhRkLsU9nPkSRQPtORr9J60NNh3O2vvbZqWddJGmsqdQbPI357dGE6FkndB1lkfzzBfscvWDtWGmplPlkU87WOX7W3Vd9ud+23tQ/n7DP2Uut7WGskaX++Uy+MnTb+kdqoLYb+3xAT4BAqRK8EiaZdEHyT/P4OaqgIg2VCghz0iV4OsdPziIB2gcvnngOugRPb/vsyUDBb04MAixsR7+1z1fYTgIJn1SPaqi7sU9nfYj98TrhWzqCVCVvEz/9/a0ESw5/EkEtfCf/dLfPi/SwMFajyq0/g6evfQJT7Js+9ipvn+aTnK2zfUKID620ZhKDkgb5nK01ntDHm0hKKk3zlOpjn+78tnvhVVGQZyZofE0/mLc+hFFZ0SY+zJkW2nDw9Pa3c2Z3zJNxFgn0tomf3vknyHhU0mUSCplEi37r7m+1B176+Tpfmflp8k9vPFvjU+qj/UOzJXfvytn64qkTgzXj5M11o9++oA9RGpLpJHkMI4YJx9/a559SAtWHJMg8xLTV4GmMp4bO2Vwtw4N8UlHi5xt4qtyOwW9Lhu4zX/YUngyl15xvyaBS8HwgfkpTCemRkqBRQQue7vx2PIC6bicshdDUV57IP/MfE7IzO812/gX1bHcpPbaGLAAAAABJRU5ErkJggg==' },
+            trimestral: { amount: 'R$ 149,90', code: '00020126580014BR.GOV.BCB.PIX013611a30a57-130f-45ba-9e9b-3bbdb74edd1e5204000053039865406149.905802BR5925Leonardo Alves de Oliveir6009SAO PAULO62140510Pdc8gX10F66304A161', qr: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQMAAADwb+ipAAAABlBMVEUGBgj///85dKGPAAADNUlEQVR42u1d0UoEQQwL/v8/V3C3TTr6IIKQgdwdx3k748PENm3arqi/PpCd2Zmd/78Tz+P5Cc/reX5d7N//9bWs/sBfH9n5fzvRfwyN1QMcYXwuPLiu1TlbWzwxJvmi2baKopniteZ3dfC0x/OxShTGEjEOudrjBs977LNqHO7wpNhnwx08r+DPiXZ2EDS02lQa/jTHk5b4m2fiW3M8Nelp94s6rPH1xbI8Z+vMn2jMSKbbgBvnWZuzNebPSUlGQ+iQlinLLAl/mvNn60I4VAPqCC+QfAuevvyJ5V4bTVEV2lTb+QZPdzxFFhIuxSkQ68qcrS2eSpkS9IyOK5Jf+POK+FakveZL7CyGnjn8eQGerQjJS+S9EeS5Knha55+0UhH9hj/1m+Sf/vlKaSxLZV5KZiywhD/d46GaMhmDI+lRgLYnTJ00eHrHQyyx1MGmqBXcNvA5W1t/ywyFiYrUySgzQJpPcrbO+hA1P6lqs0WMYW348wJ/Sx2hSyyofQnU55Ov2Me3SyyoXWFR4UiCpuBpna8A2tg3OaemMmxOSHzrna+U9IIdpCmYH30LOVvj/HOyTEkx9Vt1yOHPG/Cs2nUVJqNHQ3Xs0z9fkc9H29BqBVu7crbO8a1o8SU9CrupL/rtJfqQNJ2oZ11RkTZexz6t9YS3gM0oSPu/oGMrdMvB0zge2pICcOQw0CGlTlNztr7+Vhv6IKOCpT1D45ljn+7xbYk3hTQPlQTA7BtL/mnOn6Pv6bDDwZ9Y9dDgaY0nDg+7Bxx2p1gTbM7WWk8ovVcCs9LRi5RFK/OC5vlKyah98dOURLHy0/hbb/tUptx6Le+ZUPoe+7TXE85xei28AIroa705W+f8U/yu1Fqkj/PbMGjO1hbPWkTK+0lJay72LWvCn+Z6AoMe6Ij9jylM9ARvPLerZXirVlurOBo8vfGsWh2bapRa8kT6Ey6Jh6A4cgzpqK9k/vOSfKWO0FaIktHv6hkLnsZ4Qjv3IIHRXhD+vAvPxabSMgQKfpx0CZ7+ePJOCZ2FcmobogsGzxv4U3Xco7sEev+axEN3xLeQUZXaPZx6M7jGNWdrnn/mPyZkZ3aa7fwEEhqNEwa7XTwAAAAASUVORK5CYII=' }
+        };
         let selectedSubscriptionPlan = 'mensal';
         const STORAGE_USERS_KEY = 'duo_trader_saved_users_v1';
         const STORAGE_SESSION_KEY = 'duo_trader_active_session_v1';
@@ -2331,12 +2343,32 @@
                     name, whatsapp, email, plan: selectedSubscriptionPlan, at: Date.now()
                 }));
             } catch (e) {}
-            const link = SUBSCRIPTION_CHECKOUT_LINKS[selectedSubscriptionPlan];
-            if (link) {
-                window.open(link, '_blank', 'noopener');
-                show('Checkout aberto em outra aba. Após pagar, seu acesso será liberado.');
-            } else {
-                show('Pagamento pelo site em ativação: o ADM ainda vai conectar o checkout Pix/cartão.');
+            const pix = SUBSCRIPTION_PIX[selectedSubscriptionPlan];
+            const panel = document.getElementById('pixPaymentPanel');
+            const qr = document.getElementById('pixQrImage');
+            const codeText = document.getElementById('pixCodeText');
+            const amount = document.getElementById('pixAmountLabel');
+            if (qr) qr.src = pix.qr;
+            if (codeText) codeText.value = pix.code;
+            if (amount) amount.textContent = pix.amount;
+            panel?.classList.remove('hidden');
+            show('QR Code Pix gerado para ' + name + '. Pague e avise o ADM para liberar.');
+            panel?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        async function copyPixCode() {
+            const codeText = document.getElementById('pixCodeText');
+            const feedback = document.getElementById('subscriptionFeedback');
+            if (!codeText || !codeText.value) return;
+            try {
+                await navigator.clipboard.writeText(codeText.value);
+            } catch (e) {
+                codeText.select();
+                document.execCommand('copy');
+            }
+            if (feedback) {
+                feedback.textContent = 'Código Pix copiado. Cole no app do seu banco para pagar.';
+                feedback.classList.remove('hidden');
             }
         }
 
