@@ -153,6 +153,14 @@
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
+        #llChartsGrid iframe,
+        #duoTradingViewContainer iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            min-height: inherit;
+            border: 0;
+        }
         .meet-tile {
             position: relative;
             min-height: 180px;
@@ -1280,7 +1288,7 @@
                 <div id="meetVideoGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 auto-rows-fr">
                     <div id="localMeetTile" class="meet-tile min-h-[240px] sm:min-h-[300px]">
                         <video id="meetStageVideo" autoplay playsinline muted class="hidden meet-ultra-filter"></video>
-                        <div id="meetUltraBadge" class="hidden absolute left-3 top-3 px-2.5 py-1 rounded-full bg-black/70 border border-gold/50 text-[10px] font-mono font-black text-gold-light">ULTRA 4K • FILTRO PRO</div>
+                        <div id="meetUltraBadge" class="hidden absolute left-3 top-3 px-2.5 py-1 rounded-full bg-black/70 border border-gold/50 text-[10px] font-mono font-black text-gold-light">HD FLUIDO • FILTRO PRO</div>
                         <div id="meetStagePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
                             <div id="localMeetAvatar" class="w-20 h-20 rounded-full bg-gradient-to-br from-[#F3E5AB] to-[#AA8220] text-obsidian text-2xl font-black flex items-center justify-center shadow-lg">ADM</div>
                             <div>
@@ -1460,19 +1468,19 @@
         let currentGrid = '2x2';
         let selectedSlotIndex = 0;
         let gridSymbols = [
-            'XAU/USD',
+            'OANDA:XAUUSD',
             'FX:EURUSD',
             'BINANCE:BTCUSDT',
             'FX:GBPUSD',
             'FX:USDJPY',
             'NASDAQ:AAPL',
-            'XAU/USD',
+            'OANDA:XAUUSD',
             'FX:EURUSD',
             'BINANCE:BTCUSDT',
             'FX:GBPUSD',
             'FX:USDJPY',
             'NASDAQ:AAPL',
-            'XAU/USD',
+            'OANDA:XAUUSD',
             'FX:EURUSD',
             'BINANCE:BTCUSDT',
             'FX:GBPUSD'
@@ -1523,9 +1531,6 @@
         let meetSpeakingTimer = null;
         let meetMicBusy = false;
         let meetToastTimer = null;
-        let meetFilterCanvas = null;
-        let meetFilterStream = null;
-        let meetFilterRaf = null;
         let meetRecorder = null;
         let meetRecordChunks = [];
         let meetRecordStartedAt = 0;
@@ -3281,7 +3286,7 @@
             const minHeightClass = currentGrid === '1x1' ? 'min-h-[420px] sm:min-h-[500px]' : (currentGrid === '4x4' ? 'min-h-[240px] sm:min-h-[210px]' : 'min-h-[300px] sm:min-h-[260px]');
 
             for (let i = 0; i < count; i++) {
-                const sym = gridSymbols[i] || 'XAU/USD';
+                const sym = gridSymbols[i] || 'OANDA:XAUUSD';
                 const isSelected = i === selectedSlotIndex;
                 const widgetContainerId = `tv_slot_widget_${i}_${Date.now()}`;
 
@@ -3313,32 +3318,53 @@
             renderGridSlots();
         }
 
-        function createTradingViewWidget(containerId, symbol, interval = '15') {
-            if (typeof TradingView === 'undefined' || !TradingView.widget) {
-                const el = document.getElementById(containerId);
-                if (el) {
-                    el.innerHTML = `<div class="h-full flex items-center justify-center text-xs font-mono text-slate-400 p-4">${escapeHtml(symbol)} • Gráfico em modo local</div>`;
-                }
-                return;
-            }
+        function normalizeTradingViewSymbol(symbol) {
+            const raw = String(symbol || 'XAU/USD').trim().toUpperCase();
+            const map = {
+                'XAU/USD': 'OANDA:XAUUSD',
+                'XAUUSD': 'OANDA:XAUUSD',
+                'EUR/USD': 'FX:EURUSD',
+                'GBP/USD': 'FX:GBPUSD',
+                'USD/JPY': 'FX:USDJPY',
+                'BTC/USD': 'BINANCE:BTCUSDT',
+                'ETH/USD': 'BINANCE:ETHUSDT',
+                'SOL/USD': 'BINANCE:SOLUSDT'
+            };
+            if (map[raw]) return map[raw];
+            if (raw.includes(':')) return raw;
+            return 'FX:' + raw.replace('/', '');
+        }
 
-            try {
-                new TradingView.widget({
-                    autosize: true,
-                    symbol: symbol,
-                    interval: interval,
-                    timezone: 'America/Sao_Paulo',
-                    theme: 'dark',
-                    style: '1',
-                    locale: 'br',
-                    toolbar_bg: '#0c0c12',
-                    enable_publishing: false,
-                    allow_symbol_change: true,
-                    container_id: containerId
-                });
-            } catch (e) {
-                console.warn('Erro ao inicializar TradingView:', e);
-            }
+        function createTradingViewWidget(containerId, symbol, interval = '15', eager = false) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            const tvSymbol = normalizeTradingViewSymbol(symbol);
+            const params = new URLSearchParams({
+                symbol: tvSymbol,
+                interval: String(interval || '15'),
+                theme: 'dark',
+                style: '1',
+                locale: 'br',
+                timezone: 'America/Sao_Paulo',
+                allow_symbol_change: '1',
+                autosize: '1',
+                hide_side_toolbar: '0',
+                save_image: '0',
+                toolbar_bg: '#0c0c12'
+            });
+            el.innerHTML = '';
+            const iframe = document.createElement('iframe');
+            iframe.src = 'https://www.tradingview.com/widgetembed/?' + params.toString();
+            iframe.title = 'Gráfico TradingView ' + tvSymbol;
+            iframe.loading = eager ? 'eager' : 'lazy';
+            iframe.allowFullscreen = true;
+            iframe.setAttribute('allow', 'fullscreen');
+            iframe.style.display = 'block';
+            iframe.style.width = '100%';
+            iframe.style.height = '100%';
+            iframe.style.minHeight = 'inherit';
+            iframe.style.border = '0';
+            el.appendChild(iframe);
         }
 
         // =====================================================================
@@ -3353,7 +3379,7 @@
             if (!container) return;
             const uniqueId = 'duo_tv_chart_' + Date.now();
             container.innerHTML = `<div id="${uniqueId}" class="w-full h-full min-h-[340px] sm:min-h-[410px]"></div>`;
-            createTradingViewWidget(uniqueId, symbol, '15');
+            createTradingViewWidget(uniqueId, symbol, '15', true);
         }
 
         function changeDuoSymbol(symbol) {
@@ -4289,55 +4315,38 @@
             connectToHostPeer();
         }
 
-        function filteredMeetCamStream() {
-            if (!meetCamStream || !meetCamStream.getVideoTracks().length) return null;
-            try {
-                if (!meetFilterCanvas) {
-                    meetFilterCanvas = document.createElement('canvas');
-                    meetFilterCanvas.width = 1920;
-                    meetFilterCanvas.height = 1080;
-                    const sourceVideo = document.createElement('video');
-                    sourceVideo.autoplay = true;
-                    sourceVideo.playsInline = true;
-                    sourceVideo.muted = true;
-                    meetFilterCanvas._sourceVideo = sourceVideo;
-                    const ctx = meetFilterCanvas.getContext('2d');
-                    const draw = () => {
-                        const v = meetFilterCanvas._sourceVideo;
-                        if (v && v.readyState >= 2 && v.videoWidth) {
-                            const cw = meetFilterCanvas.width, ch = meetFilterCanvas.height;
-                            const scale = Math.max(cw / v.videoWidth, ch / v.videoHeight);
-                            const w = v.videoWidth * scale, h = v.videoHeight * scale;
-                            ctx.filter = 'contrast(1.14) saturate(1.28) brightness(1.07) hue-rotate(-4deg)';
-                            ctx.save();
-                            ctx.translate(cw, 0);
-                            ctx.scale(-1, 1);
-                            ctx.drawImage(v, (cw - w) / 2, (ch - h) / 2, w, h);
-                            ctx.restore();
-                        }
-                        meetFilterRaf = requestAnimationFrame(draw);
-                    };
-                    draw();
-                    meetFilterStream = meetFilterCanvas.captureStream(30);
-                }
-                const sourceVideo = meetFilterCanvas._sourceVideo;
-                if (sourceVideo.srcObject !== meetCamStream) {
-                    sourceVideo.srcObject = meetCamStream;
-                    sourceVideo.play().catch(() => {});
-                }
-                return meetFilterStream;
-            } catch (e) {
-                return null;
-            }
+        function tuneMeetCallSenders(call) {
+            const apply = () => {
+                try {
+                    const pc = call && call.peerConnection;
+                    if (!pc || !pc.getSenders) return;
+                    pc.getSenders().forEach(sender => {
+                        if (!sender.track || sender.track.kind !== 'video') return;
+                        try { sender.track.contentHint = 'motion'; } catch (e) {}
+                        try {
+                            const params = sender.getParameters ? sender.getParameters() : {};
+                            if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+                            params.encodings[0].maxBitrate = 1200000;
+                            params.encodings[0].maxFramerate = 30;
+                            try { params.degradationPreference = 'maintain-framerate'; } catch (e) {}
+                            if (sender.setParameters) sender.setParameters(params).catch(() => {});
+                        } catch (e) {}
+                    });
+                } catch (e) {}
+            };
+            apply();
+            setTimeout(apply, 600);
+            setTimeout(apply, 2000);
         }
 
         function localMeetStream() {
             const tracks = [];
             if (meetScreenStream) tracks.push(...meetScreenStream.getVideoTracks());
-            else {
-                const filtered = filteredMeetCamStream();
-                if (filtered) tracks.push(...filtered.getVideoTracks());
-                else if (meetCamStream) tracks.push(...meetCamStream.getVideoTracks());
+            else if (meetCamStream) {
+                meetCamStream.getVideoTracks().forEach(track => {
+                    try { track.contentHint = 'motion'; } catch (e) {}
+                    tracks.push(track);
+                });
             }
             if (meetCamStream) tracks.push(...meetCamStream.getAudioTracks());
             else if (meetScreenStream) tracks.push(...meetScreenStream.getAudioTracks());
@@ -4347,6 +4356,7 @@
         function registerMeetCall(call) {
             const remotePeerId = call.peer;
             meetCalls.set(remotePeerId, call);
+            tuneMeetCallSenders(call);
             call.on('stream', stream => {
                 meetRemoteStreams.set(remotePeerId, stream);
                 syncMeetVideoGrid();
@@ -4578,10 +4588,19 @@
                     appendMeetChat('Sistema', 'Câmera indisponível neste dispositivo.');
                     return;
                 }
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: meetCamFacing, width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 30, max: 60 } },
-                    audio: false
-                });
+                let stream;
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: meetCamFacing, width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 30, max: 30 } },
+                        audio: false
+                    });
+                } catch (constraintErr) {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: meetCamFacing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } },
+                        audio: false
+                    });
+                }
+                stream.getVideoTracks().forEach(track => { try { track.contentHint = 'motion'; } catch (e) {} });
                 const audioTracks = meetCamStream ? meetCamStream.getAudioTracks() : [];
                 meetCamStream = new MediaStream([...stream.getVideoTracks(), ...audioTracks]);
                 if (!meetScreenStream) showLocalMeetStream(meetCamStream);
