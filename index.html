@@ -1049,15 +1049,11 @@
                     <div class="font-black text-white uppercase tracking-wide text-sm">Chat Público</div>
                     <div class="text-[11px] text-slate-400 truncate">
                         <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 pulse-dot mr-1"></span>
-                        <span id="publicChatOnlineCount">1 online</span> • todos os membros
+                        <span id="publicChatOnlineCount">1 online</span> • todos os membros • mensagens salvas
                     </div>
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" id="publicChatClearBtn" onclick="clearPublicChat()" title="Limpar chat (ADM)"
-                        class="hidden w-10 h-10 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 cursor-pointer items-center justify-center">
-                    <i class="fa-solid fa-trash"></i>
-                </button>
                 <button type="button" onclick="togglePublicChat(false)" aria-label="Fechar chat público"
                         class="w-10 h-10 rounded-xl bg-[#1a1a24] hover:bg-[#262635] border border-white/15 text-white cursor-pointer flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
@@ -1541,6 +1537,8 @@
         let publicChatMessages = [];
         let publicChatSeenIds = new Set();
         let publicChatUnread = 0;
+        let publicChatHistoryLoading = false;
+        const PUBLIC_CHAT_STORAGE_KEY = 'duo_trader_public_chat_v1';
         let signalResults = [];
         let signalResultSeenIds = new Set();
         let hostDataConnections = new Map();
@@ -2141,7 +2139,7 @@
                 renderMeetParticipants();
                 syncMeetVideoGrid();
                 maybeCallMeetPeers();
-            } else if ((data.type === 'public-chat' || data.type === 'public-chat-delete' || data.type === 'public-chat-clear') && data.chat) {
+            } else if (data.type === 'public-chat' && data.chat) {
                 receivePublicChatEvent(data.chat);
                 if (presencePeerIsHost) {
                     hostDataConnections.forEach(conn => {
@@ -2747,6 +2745,8 @@
                 chatFab.classList.remove('hidden');
                 chatFab.classList.add('flex');
             }
+            loadPublicChatLocal();
+            loadPublicChatHistory();
             connectBackend();
             initPresencePeer();
             publishPresence('ONLINE');
@@ -2876,12 +2876,9 @@
             const open = typeof force === 'boolean' ? force : panel.classList.contains('hidden');
             panel.classList.toggle('hidden', !open);
             panel.classList.toggle('flex', open);
-            const clearBtn = document.getElementById('publicChatClearBtn');
-            if (clearBtn) {
-                clearBtn.classList.toggle('hidden', !leaderUnlocked);
-                clearBtn.classList.toggle('flex', leaderUnlocked);
-            }
             if (open) {
+                loadPublicChatLocal();
+                loadPublicChatHistory();
                 publicChatUnread = 0;
                 syncPublicChatUnread();
                 renderPublicChat();
@@ -2904,7 +2901,7 @@
                 box.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center gap-2 p-6">
                     <div class="w-14 h-14 rounded-2xl bg-gold/15 border border-gold/35 text-gold flex items-center justify-center text-xl"><i class="fa-solid fa-comments"></i></div>
                     <div class="font-black text-white">Chat público DUO TRADER</div>
-                    <p class="text-xs text-slate-400 max-w-[260px]">Mande a primeira mensagem para todos os membros online.</p>
+                    <p class="text-xs text-slate-400 max-w-[260px]">As mensagens ficam salvas. Mande a primeira para todos os membros.</p>
                 </div>`;
                 return;
             }
@@ -2919,7 +2916,6 @@
                                 <span class="text-[11px] font-black ${chat.isAdm ? 'text-gold' : 'text-slate-200'}">${escapeHtml(chat.name || 'Membro')}</span>
                                 ${chat.isAdm ? '<span class="px-1.5 py-px rounded bg-gold/15 border border-gold/40 text-[9px] font-mono font-black text-gold">ADM</span>' : ''}
                                 <span class="text-[10px] font-mono text-slate-500">${escapeHtml(when)}</span>
-                                ${leaderUnlocked ? `<button type="button" onclick="deletePublicChatMessage('${escapeHtml(chat.id)}')" aria-label="Apagar mensagem" class="text-rose-300/70 hover:text-rose-300 text-[10px] cursor-pointer"><i class="fa-solid fa-trash"></i></button>` : ''}
                             </div>
                             <div class="mt-0.5 px-3 py-2 rounded-2xl ${own ? 'rounded-tr-md bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian font-semibold' : 'rounded-tl-md bg-[#14141d] border border-white/10 text-slate-100'} text-sm break-words [overflow-wrap:anywhere]">${escapeHtml(chat.text)}</div>
                         </div>
@@ -2929,41 +2925,114 @@
             box.scrollTop = box.scrollHeight;
         }
 
+        function normalizePublicChatMessage(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+            if (raw.kind === 'delete' || raw.kind === 'clear') return null;
+            const id = String(raw.id || '').trim();
+            const text = String(raw.text ?? raw.message ?? '').trim().slice(0, 500);
+            if (!id || !text) return null;
+            const time = Number(raw.time || (raw.created_at ? Date.parse(raw.created_at) : 0)) || Date.now();
+            return {
+                id,
+                senderId: raw.senderId || '',
+                name: String(raw.name || 'Membro').slice(0, 80),
+                isAdm: Boolean(raw.isAdm ?? raw.is_admin),
+                text,
+                time
+            };
+        }
+
+        function persistPublicChatLocal() {
+            try {
+                localStorage.setItem(PUBLIC_CHAT_STORAGE_KEY, JSON.stringify(publicChatMessages.slice(-500)));
+            } catch (e) {}
+        }
+
+        function mergePublicChatMessages(list) {
+            if (!Array.isArray(list)) return 0;
+            const byId = new Map(publicChatMessages.map(m => [m.id, m]));
+            let added = 0;
+            list.forEach(raw => {
+                const chat = normalizePublicChatMessage(raw);
+                if (!chat) return;
+                const existing = byId.get(chat.id);
+                if (existing) {
+                    byId.set(chat.id, { ...chat, senderId: existing.senderId || chat.senderId });
+                } else {
+                    byId.set(chat.id, chat);
+                    added += 1;
+                }
+                publicChatSeenIds.add(chat.id);
+            });
+            publicChatMessages = Array.from(byId.values())
+                .sort((a, b) => Number(a.time || 0) - Number(b.time || 0))
+                .slice(-500);
+            persistPublicChatLocal();
+            return added;
+        }
+
+        function loadPublicChatLocal() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(PUBLIC_CHAT_STORAGE_KEY) || '[]');
+                mergePublicChatMessages(saved);
+            } catch (e) {}
+            renderPublicChat();
+        }
+
+        async function loadPublicChatHistory() {
+            if (publicChatHistoryLoading) return;
+            publicChatHistoryLoading = true;
+            try {
+                const rows = await supabaseRpc('list_public_chat_messages', { p_limit: 500 });
+                if (Array.isArray(rows)) {
+                    mergePublicChatMessages(rows.slice().reverse());
+                    renderPublicChat();
+                }
+            } catch (e) {
+                console.warn('Histórico do chat público ainda indisponível:', e);
+            } finally {
+                publicChatHistoryLoading = false;
+            }
+        }
+
+        async function savePublicChatMessage(chat) {
+            try {
+                await supabaseRpc('post_public_chat_message', {
+                    p_id: chat.id,
+                    p_name: chat.name,
+                    p_message: chat.text,
+                    p_is_admin: Boolean(chat.isAdm),
+                    p_created_at: new Date(chat.time).toISOString()
+                });
+            } catch (e) {
+                console.warn('Não foi possível salvar a mensagem do chat público:', e);
+            }
+        }
+
         function receivePublicChatEvent(chat) {
             if (!chat || typeof chat !== 'object') return;
-            if (chat.kind === 'delete' && chat.id) {
-                publicChatMessages = publicChatMessages.filter(m => m.id !== chat.id);
-                renderPublicChat();
-                return;
-            }
-            if (chat.kind === 'clear') {
-                publicChatMessages = [];
-                renderPublicChat();
-                return;
-            }
-            if (!chat.id || !chat.text || publicChatSeenIds.has(chat.id)) return;
-            publicChatSeenIds.add(chat.id);
-            publicChatMessages.push(chat);
-            publicChatMessages.sort((a, b) => Number(a.time || 0) - Number(b.time || 0));
-            if (publicChatMessages.length > 120) publicChatMessages = publicChatMessages.slice(-120);
+            if (chat.kind === 'delete' || chat.kind === 'clear') return;
+            const normalized = normalizePublicChatMessage(chat);
+            if (!normalized || publicChatSeenIds.has(normalized.id)) return;
+            mergePublicChatMessages([normalized]);
             const panel = document.getElementById('publicChatPanel');
             const panelOpen = panel && !panel.classList.contains('hidden');
-            if (!panelOpen && chat.senderId !== getPresenceId() && Number(chat.time || 0) > Date.now() - 20000) {
+            if (!panelOpen && normalized.senderId !== getPresenceId() && Number(normalized.time || 0) > Date.now() - 20000) {
                 publicChatUnread += 1;
                 syncPublicChatUnread();
             }
             renderPublicChat();
         }
 
-        function broadcastPublicChatEvent(chat, type = 'public-chat') {
+        function broadcastPublicChatEvent(chat) {
             if (presencePeerIsHost) {
                 hostDataConnections.forEach(conn => {
                     if (conn.open) {
-                        try { conn.send({ type, chat }); } catch (e) {}
+                        try { conn.send({ type: 'public-chat', chat }); } catch (e) {}
                     }
                 });
             } else if (hostConnection && hostConnection.open) {
-                try { hostConnection.send({ type, chat }); } catch (e) {}
+                try { hostConnection.send({ type: 'public-chat', chat }); } catch (e) {}
             }
             backendPublish(BACKEND_PUBLIC_CHAT_TOPIC, chat).catch(() => {});
         }
@@ -2984,20 +3053,7 @@
             input.value = '';
             receivePublicChatEvent(chat);
             broadcastPublicChatEvent(chat);
-        }
-
-        function deletePublicChatMessage(id) {
-            if (!leaderUnlocked) return;
-            const event = { kind: 'delete', id, time: Date.now() };
-            receivePublicChatEvent(event);
-            broadcastPublicChatEvent(event, 'public-chat-delete');
-        }
-
-        function clearPublicChat() {
-            if (!leaderUnlocked) return;
-            const event = { kind: 'clear', id: 'clear_' + Date.now().toString(36), time: Date.now() };
-            receivePublicChatEvent(event);
-            broadcastPublicChatEvent(event, 'public-chat-clear');
+            savePublicChatMessage(chat);
         }
 
         function insertPublicChatEmoji(emoji) {
