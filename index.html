@@ -12,7 +12,6 @@
     <script src="https://s3.tradingview.com/tv.js"></script>
 
     <!-- Backend em tempo real (presença/chat) e vídeo do Meet -->
-    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
     <!-- FontAwesome & Google Fonts -->
@@ -1101,7 +1100,8 @@
         const SENHA_ADM_OFICIAL = '1477';
         const BACKEND_NAMESPACE = 'b9a9c95fb6e57718c588e4e6';
         const MEET_INVITE_TOKEN = 'XxvGZz_2sX4n_KqjSc5wZg-2';
-        const BACKEND_BROKERS = ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081'];
+        const BACKEND_PRESENCE_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-presence';
+        const BACKEND_CHAT_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-meet-chat';
         const STORAGE_USERS_KEY = 'duo_trader_saved_users_v1';
         const STORAGE_SESSION_KEY = 'duo_trader_active_session_v1';
         const STORAGE_MGMT_KEY = 'duo_trader_mgmt_state_v1';
@@ -1690,8 +1690,16 @@
             return (parts.slice(0, 2).map(x => x[0]).join('') || '?').toUpperCase();
         }
 
-        function presenceTopic(id) {
-            return `duo-trader/${BACKEND_NAMESPACE}/presence/${id}`;
+        function backendPublish(topic, payload) {
+            return fetch('https://ntfy.sh/' + topic, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                body: typeof payload === 'string' ? payload : JSON.stringify(payload),
+                keepalive: true
+            }).then(response => {
+                if (!response.ok) throw new Error('backend ' + response.status);
+                return response;
+            });
         }
 
         function currentPresencePayload(status = 'ONLINE') {
@@ -1716,8 +1724,8 @@
         function publishPresence(status = 'ONLINE') {
             const payload = currentPresencePayload(status);
             presenceMap.set(payload.id, payload);
-            if (backendClient && backendConnected) {
-                backendClient.publish(presenceTopic(payload.id), JSON.stringify(payload), { qos: 1, retain: true });
+            if (hasEnteredSite) {
+                backendPublish(BACKEND_PRESENCE_TOPIC, payload).catch(() => setBackendStatus('Reconectando ao backend...', false));
             }
             renderSavedUsersList();
             renderMeetParticipants();
@@ -1735,75 +1743,50 @@
         }
 
         function connectBackend() {
-            if (backendClient || typeof mqtt === 'undefined') {
-                if (typeof mqtt === 'undefined') setBackendStatus('Backend indisponível neste navegador', false);
+            if (backendClient) return;
+            if (typeof EventSource === 'undefined') {
+                setBackendStatus('Backend indisponível neste navegador', false);
                 return;
             }
-            const broker = BACKEND_BROKERS[backendBrokerIndex % BACKEND_BROKERS.length];
-            const offlinePayload = currentPresencePayload('OFFLINE');
             setBackendStatus('Conectando ao backend...', false);
-            backendClient = mqtt.connect(broker, {
-                clientId: 'duo_' + getPresenceId() + '_' + Math.random().toString(36).slice(2, 7),
-                clean: true,
-                connectTimeout: 8000,
-                reconnectPeriod: 4000,
-                keepalive: 30,
-                will: {
-                    topic: presenceTopic(getPresenceId()),
-                    payload: JSON.stringify(offlinePayload),
-                    qos: 1,
-                    retain: true
-                }
-            });
-            backendClient.on('connect', () => {
+            const source = new EventSource(
+                'https://ntfy.sh/' + BACKEND_PRESENCE_TOPIC + ',' + BACKEND_CHAT_TOPIC + '/sse?since=10m'
+            );
+            backendClient = source;
+            source.onopen = () => {
                 setBackendStatus('Backend online em tempo real', true);
-                backendClient.subscribe([
-                    `duo-trader/${BACKEND_NAMESPACE}/presence/+`,
-                    `duo-trader/${BACKEND_NAMESPACE}/meet/chat`
-                ], { qos: 1 });
                 publishPresence('ONLINE');
-            });
-            backendClient.on('message', (topic, message) => {
-                const text = message.toString();
-                if (topic.endsWith('/meet/chat')) {
-                    try {
-                        const chat = JSON.parse(text);
-                        if (chat && chat.id && !meetChatSeenIds.has(chat.id)) {
-                            meetChatSeenIds.add(chat.id);
-                            appendMeetChat(chat.name || 'Membro', chat.text || '', chat.time);
-                        }
-                    } catch (e) { /* ignora mensagem inválida */ }
+            };
+            source.onerror = () => setBackendStatus('Reconectando ao backend...', false);
+            source.onmessage = event => {
+                let envelope;
+                try { envelope = JSON.parse(event.data); } catch (e) { return; }
+                if (!envelope || envelope.event !== 'message' || !envelope.message) return;
+                let payload;
+                try { payload = JSON.parse(envelope.message); } catch (e) { return; }
+                if (envelope.topic === BACKEND_CHAT_TOPIC) {
+                    if (payload && payload.id && !meetChatSeenIds.has(payload.id)) {
+                        meetChatSeenIds.add(payload.id);
+                        appendMeetChat(payload.name || 'Membro', payload.text || '', payload.time);
+                    }
                     return;
                 }
-                if (!text) {
-                    const id = topic.split('/').pop();
-                    presenceMap.delete(id);
-                } else {
-                    try {
-                        const member = JSON.parse(text);
-                        if (member && member.id) presenceMap.set(member.id, member);
-                    } catch (e) { /* ignora presença inválida */ }
+                if (payload && payload.id) {
+                    if (payload.removed) presenceMap.delete(payload.id);
+                    else {
+                        const existing = presenceMap.get(payload.id);
+                        if (!existing || Number(payload.lastSeen || 0) >= Number(existing.lastSeen || 0)) {
+                            presenceMap.set(payload.id, payload);
+                        }
+                    }
                 }
                 renderSavedUsersList();
                 renderMeetParticipants();
                 syncMeetVideoGrid();
                 maybeCallMeetPeers();
-            });
-            backendClient.on('reconnect', () => setBackendStatus('Reconectando ao backend...', false));
-            backendClient.on('offline', () => setBackendStatus('Backend offline, reconectando...', false));
-            backendClient.on('error', () => {
-                setBackendStatus('Backend reconectando...', false);
-                if (!backendConnected && Date.now() - backendLastSwitchAt > 10000) {
-                    backendLastSwitchAt = Date.now();
-                    backendBrokerIndex += 1;
-                    const old = backendClient;
-                    backendClient = null;
-                    try { old.end(true); } catch (e) {}
-                    setTimeout(connectBackend, 1200);
-                }
-            });
+            };
             clearInterval(presenceHeartbeatInterval);
-            presenceHeartbeatInterval = setInterval(() => publishPresence('ONLINE'), 15000);
+            presenceHeartbeatInterval = setInterval(() => publishPresence('ONLINE'), 20000);
             clearInterval(presenceStaleInterval);
             presenceStaleInterval = setInterval(() => {
                 renderSavedUsersList();
@@ -1816,7 +1799,7 @@
             const now = Date.now();
             return Array.from(presenceMap.values())
                 .filter(m => m && m.id && (now - Number(m.lastSeen || 0)) < 7 * 24 * 60 * 60 * 1000)
-                .map(m => ({ ...m, isOnlineNow: m.status === 'ONLINE' && (now - Number(m.lastSeen || 0)) < 45000 }))
+                .map(m => ({ ...m, isOnlineNow: m.status === 'ONLINE' && (now - Number(m.lastSeen || 0)) < 55000 }))
                 .sort((a, b) => Number(b.isOnlineNow) - Number(a.isOnlineNow) || Number(b.isAdm) - Number(a.isAdm) || String(a.name).localeCompare(String(b.name), 'pt-BR'));
         }
 
@@ -1901,15 +1884,16 @@
         function removePresenceRecord(id) {
             if (!leaderUnlocked || id === getPresenceId()) return;
             presenceMap.delete(id);
-            if (backendClient && backendConnected) {
-                backendClient.publish(presenceTopic(id), '', { qos: 1, retain: true });
-            }
+            backendPublish(BACKEND_PRESENCE_TOPIC, { id, removed: true, status: 'OFFLINE', lastSeen: Date.now() }).catch(() => {});
             renderSavedUsersList();
         }
 
         window.addEventListener('pagehide', () => {
-            if (hasEnteredSite && backendClient && backendConnected) {
-                backendClient.publish(presenceTopic(getPresenceId()), JSON.stringify(currentPresencePayload('OFFLINE')), { qos: 1, retain: true });
+            if (hasEnteredSite && navigator.sendBeacon) {
+                navigator.sendBeacon(
+                    'https://ntfy.sh/' + BACKEND_PRESENCE_TOPIC,
+                    new Blob([JSON.stringify(currentPresencePayload('OFFLINE'))], { type: 'text/plain;charset=UTF-8' })
+                );
             }
         });
 
@@ -3220,8 +3204,13 @@
                 time: Date.now()
             };
             input.value = '';
-            if (backendClient && backendConnected) {
-                backendClient.publish(`duo-trader/${BACKEND_NAMESPACE}/meet/chat`, JSON.stringify(chat), { qos: 1, retain: false });
+            if (backendConnected) {
+                backendPublish(BACKEND_CHAT_TOPIC, chat).catch(() => {
+                    if (!meetChatSeenIds.has(chat.id)) {
+                        meetChatSeenIds.add(chat.id);
+                        appendMeetChat(chat.name, chat.text, chat.time);
+                    }
+                });
             } else {
                 meetChatSeenIds.add(chat.id);
                 appendMeetChat(chat.name, chat.text, chat.time);
