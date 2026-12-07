@@ -2565,7 +2565,7 @@
                 pending.textContent = action === 'members'
                     ? 'Membros é exclusivo do ADM. Digite o código para ver quem está online.'
                     : action === 'meet'
-                        ? 'O Meet é exclusivo do ADM. Digite o código para entrar na sala.'
+                        ? 'O Meet é para ADM e assinantes. Assine na aba Assinante ou digite o código ADM.'
                         : 'Digite o código de administrador para liberar Membros e Meet.';
             }
             if (feedback) feedback.classList.add('hidden');
@@ -2598,7 +2598,7 @@
             const action = pendingAdmAction;
             pendingAdmAction = null;
             if (leaderUnlocked && action === 'members') openLiderMembrosModal();
-            else if (leaderUnlocked && action === 'meet') openFullScreenMeet();
+            else if (action === 'meet' && (leaderUnlocked || hasValidSubscription())) openFullScreenMeet();
             else if (!leaderUnlocked && meetInviteFromLink) openFullScreenMeet();
         }
 
@@ -4059,7 +4059,7 @@
         }
 
         function openFullScreenMeet() {
-            if (!leaderUnlocked && !meetInviteFromLink) {
+            if (!leaderUnlocked && !meetInviteFromLink && !hasValidSubscription()) {
                 showAdmGate('meet');
                 return;
             }
@@ -4069,7 +4069,7 @@
                 meetModal.style.setProperty('--meet-wallpaper', 'url("' + DUO_TRADER_MAIN_IMAGE + '")');
             }
             const roleBadge = document.getElementById('meetRoleBadge');
-            if (roleBadge) roleBadge.textContent = leaderUnlocked ? 'ADM' : 'CONVIDADO';
+            if (roleBadge) roleBadge.textContent = leaderUnlocked ? 'ADM' : (hasValidSubscription() ? 'ASSINANTE' : 'CONVIDADO');
             const inviteBtn = document.getElementById('btnCopyMeetInvite');
             if (inviteBtn) inviteBtn.classList.toggle('hidden', !leaderUnlocked);
             const recBtn=document.getElementById('btnRecordMeet'); if(recBtn){recBtn.classList.toggle('hidden',!leaderUnlocked); recBtn.style.display=leaderUnlocked?'inline-flex':'none';}
