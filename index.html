@@ -4,15 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>DUO TRADER XAU/USD | Portal Oficial & L&L-TraderPro</title>
+    <meta name="description" content="DUO TRADER: sinais, análises XAU/USD, grade multigráfico, chat da comunidade e Meet ao vivo. Informar, analisar, operar e evoluir.">
+    <meta name="theme-color" content="#060608">
+    <meta property="og:title" content="DUO TRADER XAU/USD">
+    <meta property="og:description" content="Sinais, análises e comunidade de trading. Informar • Analisar • Operar • Evoluir.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://s3.tradingview.com">
+    <link rel="dns-prefetch" href="https://unpkg.com">
+    <link rel="dns-prefetch" href="https://ntfy.sh">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- TradingView Widget Script -->
-    <script src="https://s3.tradingview.com/tv.js"></script>
+    <script defer src="https://s3.tradingview.com/tv.js"></script>
 
     <!-- Backend em tempo real (presença/chat) e vídeo do Meet -->
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
     <!-- FontAwesome & Google Fonts -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -591,6 +603,57 @@
                     </div>
                 </div>
             </main>
+            <!-- Histórico de resultados + avisos legais -->
+            <section class="px-2 sm:px-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-2.5">
+                <div class="glass-card rounded-2xl p-3 sm:p-4 border border-gold/30">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-white"><i class="fa-solid fa-chart-line text-gold mr-1.5"></i>Histórico de Resultados</h3>
+                            <p class="text-[11px] text-slate-400">Resultados registrados pelo ADM. Resultado passado não garante resultado futuro.</p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 text-center">
+                            <div class="rounded-xl bg-[#0c0c13] border border-white/10 px-2.5 py-1.5">
+                                <div class="text-[9px] font-mono text-slate-500 uppercase">Hoje</div>
+                                <div id="signalStatsToday" class="text-xs font-black text-white">0W • 0L</div>
+                            </div>
+                            <div class="rounded-xl bg-[#0c0c13] border border-white/10 px-2.5 py-1.5">
+                                <div class="text-[9px] font-mono text-slate-500 uppercase">Mês</div>
+                                <div id="signalStatsMonth" class="text-xs font-black text-white">0W • 0L</div>
+                            </div>
+                            <div class="rounded-xl bg-[#0c0c13] border border-gold/30 px-2.5 py-1.5">
+                                <div class="text-[9px] font-mono text-slate-500 uppercase">Taxa WIN</div>
+                                <div id="signalStatsRate" class="text-xs font-black text-gold">—</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="signalResultsList" class="mt-2.5 space-y-1.5 text-xs"></div>
+                    <form id="signalResultAdmForm" onsubmit="registerSignalResult(event)" class="hidden mt-3 pt-3 border-t border-gold/20 grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        <select id="resultAssetInput" class="min-h-[44px] bg-[#07070b] border border-white/15 rounded-xl px-2 text-sm text-white">
+                            <option>XAU/USD</option><option>EUR/USD</option><option>BTC/USD</option><option>GBP/USD</option><option>USD/JPY</option>
+                        </select>
+                        <select id="resultSideInput" class="min-h-[44px] bg-[#07070b] border border-white/15 rounded-xl px-2 text-sm text-white">
+                            <option>COMPRA</option><option>VENDA</option>
+                        </select>
+                        <select id="resultOutcomeInput" class="min-h-[44px] bg-[#07070b] border border-white/15 rounded-xl px-2 text-sm text-white">
+                            <option value="WIN">WIN</option><option value="LOSS">LOSS</option>
+                        </select>
+                        <input type="number" id="resultPipsInput" step="0.1" placeholder="Pips (opcional)" class="min-h-[44px] bg-[#07070b] border border-white/15 rounded-xl px-3 text-sm text-white placeholder-slate-500">
+                        <button type="submit" class="col-span-2 sm:col-span-1 min-h-[44px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer">Registrar</button>
+                    </form>
+                </div>
+                <footer class="rounded-2xl bg-[#0a0a0f] border border-white/10 p-3.5 text-center space-y-2">
+                    <p class="text-[11px] leading-relaxed text-slate-400">
+                        <span class="font-black text-amber-300">Aviso de risco:</span> o DUO TRADER é conteúdo educativo e informativo, não é recomendação de investimento.
+                        Forex, ouro e cripto envolvem risco alto e você pode perder o capital investido. Nunca opere dinheiro que não pode perder.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-2 text-[11px] font-bold">
+                        <button type="button" onclick="openLegalModal('termos')" class="px-3 py-2 rounded-lg bg-[#15151f] border border-white/10 text-slate-200 cursor-pointer">Termos de Uso</button>
+                        <button type="button" onclick="openLegalModal('privacidade')" class="px-3 py-2 rounded-lg bg-[#15151f] border border-white/10 text-slate-200 cursor-pointer">Privacidade</button>
+                        <button type="button" onclick="openLegalModal('reembolso')" class="px-3 py-2 rounded-lg bg-[#15151f] border border-white/10 text-slate-200 cursor-pointer">Reembolso</button>
+                    </div>
+                    <p class="text-[10px] font-mono text-slate-600">DUO TRADER • Informar • Analisar • Operar • Evoluir</p>
+                </footer>
+            </section>
         </div>
 
         <!-- ================================================================= -->
@@ -878,6 +941,17 @@
             </main>
         </div>
 
+    </div>
+
+    <!-- Termos / Privacidade / Reembolso -->
+    <div id="legalModal" class="hidden fixed inset-0 z-[115] bg-black/85 backdrop-blur-md items-center justify-center p-3">
+        <div class="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-3xl bg-[#0a0a0f] border border-gold/40 shadow-2xl">
+            <div class="sticky top-0 px-5 py-4 bg-[#0d0d13] border-b border-gold/25 flex items-center justify-between gap-3">
+                <h3 id="legalModalTitle" class="font-black uppercase tracking-wide text-white text-sm">Termos de Uso</h3>
+                <button type="button" onclick="closeLegalModal()" aria-label="Fechar" class="w-10 h-10 rounded-xl bg-[#1a1a24] border border-white/15 text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="legalModalBody" class="px-5 py-4 text-sm leading-relaxed text-slate-300 space-y-3"></div>
+        </div>
     </div>
 
     <!-- Chat público (todos os membros logados) -->
@@ -1197,6 +1271,7 @@
         const BACKEND_PRESENCE_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-presence';
         const BACKEND_CHAT_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-meet-chat';
         const BACKEND_PUBLIC_CHAT_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-public-chat';
+        const BACKEND_RESULTS_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-signal-results';
         // Links de checkout (Mercado Pago/Hubla) entram aqui quando a conta de cobrança estiver pronta.
         const SUBSCRIPTION_CHECKOUT_LINKS = { mensal: '', trimestral: '' };
         let selectedSubscriptionPlan = 'mensal';
@@ -1289,6 +1364,8 @@
         let publicChatMessages = [];
         let publicChatSeenIds = new Set();
         let publicChatUnread = 0;
+        let signalResults = [];
+        let signalResultSeenIds = new Set();
         let hostDataConnections = new Map();
         let hostConnection = null;
         let hostRetryInterval = null;
@@ -1896,6 +1973,15 @@
                         }
                     });
                 }
+            } else if (data.type === 'signal-result' && data.result) {
+                receiveSignalResult(data.result);
+                if (presencePeerIsHost) {
+                    hostDataConnections.forEach(conn => {
+                        if (conn.open) {
+                            try { conn.send(data); } catch (e) {}
+                        }
+                    });
+                }
             } else if (data.type === 'chat' && data.chat && data.chat.id) {
                 if (!meetChatSeenIds.has(data.chat.id)) {
                     meetChatSeenIds.add(data.chat.id);
@@ -2026,7 +2112,7 @@
             }
             setBackendStatus('Conectando ao backend...', false);
             const source = new EventSource(
-                'https://ntfy.sh/' + BACKEND_PRESENCE_TOPIC + ',' + BACKEND_CHAT_TOPIC + ',' + BACKEND_PUBLIC_CHAT_TOPIC + '/sse?since=12h'
+                'https://ntfy.sh/' + BACKEND_PRESENCE_TOPIC + ',' + BACKEND_CHAT_TOPIC + ',' + BACKEND_PUBLIC_CHAT_TOPIC + ',' + BACKEND_RESULTS_TOPIC + '/sse?since=30d'
             );
             backendClient = source;
             source.onopen = () => {
@@ -2040,6 +2126,10 @@
                 if (!envelope || envelope.event !== 'message' || !envelope.message) return;
                 let payload;
                 try { payload = JSON.parse(envelope.message); } catch (e) { return; }
+                if (envelope.topic === BACKEND_RESULTS_TOPIC) {
+                    receiveSignalResult(payload);
+                    return;
+                }
                 if (envelope.topic === BACKEND_PUBLIC_CHAT_TOPIC) {
                     receivePublicChatEvent(payload);
                     return;
@@ -2084,6 +2174,7 @@
         }
 
         function setupEntryGate() {
+            loadSignalResults();
             const nameInput = document.getElementById('gateNameInput');
             try {
                 const savedName = localStorage.getItem('duo_trader_member_name_v1') || '';
@@ -2435,6 +2526,129 @@
             if (!input) return;
             input.value = (input.value + emoji).slice(0, 500);
             input.focus();
+        }
+
+
+        function loadSignalResults() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('duo_trader_signal_results_v1') || '[]');
+                if (Array.isArray(saved)) {
+                    saved.forEach(r => { if (r && r.id) signalResultSeenIds.add(r.id); });
+                    signalResults = saved.slice(-200);
+                }
+            } catch (e) {}
+            renderSignalResults();
+        }
+
+        function receiveSignalResult(result) {
+            if (!result || !result.id || signalResultSeenIds.has(result.id)) return;
+            if (result.outcome !== 'WIN' && result.outcome !== 'LOSS') return;
+            signalResultSeenIds.add(result.id);
+            signalResults.push(result);
+            signalResults.sort((a, b) => Number(a.time || 0) - Number(b.time || 0));
+            if (signalResults.length > 200) signalResults = signalResults.slice(-200);
+            try { localStorage.setItem('duo_trader_signal_results_v1', JSON.stringify(signalResults)); } catch (e) {}
+            renderSignalResults();
+        }
+
+        function renderSignalResults() {
+            const list = document.getElementById('signalResultsList');
+            const now = new Date();
+            const sameDay = t => { const d = new Date(t); return d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); };
+            const sameMonth = t => { const d = new Date(t); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); };
+            const count = items => ({
+                win: items.filter(r => r.outcome === 'WIN').length,
+                loss: items.filter(r => r.outcome === 'LOSS').length
+            });
+            const today = count(signalResults.filter(r => sameDay(r.time)));
+            const monthItems = signalResults.filter(r => sameMonth(r.time));
+            const month = count(monthItems);
+            const todayEl = document.getElementById('signalStatsToday');
+            const monthEl = document.getElementById('signalStatsMonth');
+            const rateEl = document.getElementById('signalStatsRate');
+            if (todayEl) todayEl.textContent = today.win + 'W • ' + today.loss + 'L';
+            if (monthEl) monthEl.textContent = month.win + 'W • ' + month.loss + 'L';
+            if (rateEl) rateEl.textContent = monthItems.length ? Math.round(month.win / monthItems.length * 100) + '%' : '—';
+            if (!list) return;
+            if (!signalResults.length) {
+                list.innerHTML = '<p class="text-center text-slate-500 py-3">Nenhum resultado registrado ainda. O ADM registra WIN/LOSS aqui para todo mundo acompanhar.</p>';
+                return;
+            }
+            list.innerHTML = signalResults.slice(-10).reverse().map(r => {
+                const when = new Date(r.time).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+                const win = r.outcome === 'WIN';
+                return `<div class="flex items-center justify-between gap-2 rounded-xl bg-[#0c0c13] border border-white/10 px-3 py-2">
+                    <span class="font-mono text-slate-400">${escapeHtml(when)}</span>
+                    <span class="font-black text-white">${escapeHtml(r.asset || '')}</span>
+                    <span class="${r.side === 'COMPRA' ? 'text-emerald-300' : 'text-rose-300'} font-bold">${escapeHtml(r.side || '')}</span>
+                    ${r.pips ? `<span class="font-mono text-slate-400">${escapeHtml(String(r.pips))} pips</span>` : ''}
+                    <span class="px-2 py-0.5 rounded font-black ${win ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/40' : 'bg-rose-500/15 text-rose-300 border border-rose-400/40'}">${win ? 'WIN' : 'LOSS'}</span>
+                </div>`;
+            }).join('');
+        }
+
+        function registerSignalResult(event) {
+            event.preventDefault();
+            if (!leaderUnlocked) return;
+            const pipsValue = document.getElementById('resultPipsInput')?.value;
+            const result = {
+                id: 'res_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9),
+                asset: document.getElementById('resultAssetInput')?.value || 'XAU/USD',
+                side: document.getElementById('resultSideInput')?.value || 'COMPRA',
+                outcome: document.getElementById('resultOutcomeInput')?.value || 'WIN',
+                pips: pipsValue === '' ? null : Number(pipsValue),
+                time: Date.now()
+            };
+            receiveSignalResult(result);
+            if (presencePeerIsHost) {
+                hostDataConnections.forEach(conn => {
+                    if (conn.open) {
+                        try { conn.send({ type: 'signal-result', result }); } catch (e) {}
+                    }
+                });
+            }
+            backendPublish(BACKEND_RESULTS_TOPIC, result).catch(() => {});
+            const pipsInput = document.getElementById('resultPipsInput');
+            if (pipsInput) pipsInput.value = '';
+        }
+
+        const LEGAL_TEXTS = {
+            termos: {
+                title: 'Termos de Uso',
+                body: `<p>O DUO TRADER oferece conteúdo educativo e informativo sobre mercado financeiro, incluindo sinais, análises, comunidade e lives.</p>
+                <p>Nada aqui é recomendação de investimento, promessa de lucro ou garantia de resultado. Cada pessoa é responsável pelas próprias decisões e operações.</p>
+                <p>A assinatura é pessoal e intransferível. Compartilhar acesso, revender sinais ou tentar burlar o controle de acesso pode causar bloqueio da conta sem reembolso do período usado.</p>
+                <p>Operar forex, ouro, índices e criptomoedas envolve risco alto de perda, inclusive total do capital. Opere apenas com dinheiro que você pode perder.</p>`
+            },
+            privacidade: {
+                title: 'Privacidade',
+                body: `<p>Coletamos apenas os dados necessários para o acesso e a assinatura: nome, e-mail e WhatsApp informados no cadastro, além do status do pagamento e da data de vencimento.</p>
+                <p>Esses dados são usados para liberar o acesso, avisar sobre vencimento e dar suporte. Não vendemos seus dados para terceiros.</p>
+                <p>Você pode pedir a exclusão dos seus dados a qualquer momento pelo suporte, respeitadas as obrigações legais de guarda de registros de pagamento.</p>`
+            },
+            reembolso: {
+                title: 'Reembolso e Cancelamento',
+                body: `<p>Você pode cancelar a renovação da assinatura a qualquer momento e continua com acesso até o fim do período já pago.</p>
+                <p>Compras feitas pela internet têm direito de arrependimento em até 7 dias corridos, conforme o Código de Defesa do Consumidor, com reembolso pelo mesmo meio de pagamento.</p>
+                <p>Após esse prazo, o período já iniciado não é reembolsado proporcionalmente, salvo erro de cobrança comprovado.</p>`
+            }
+        };
+
+        function openLegalModal(kind) {
+            const modal = document.getElementById('legalModal');
+            const content = LEGAL_TEXTS[kind] || LEGAL_TEXTS.termos;
+            const title = document.getElementById('legalModalTitle');
+            const body = document.getElementById('legalModalBody');
+            if (title) title.textContent = content.title;
+            if (body) body.innerHTML = content.body;
+            modal?.classList.remove('hidden');
+            modal?.classList.add('flex');
+        }
+
+        function closeLegalModal() {
+            const modal = document.getElementById('legalModal');
+            modal?.classList.add('hidden');
+            modal?.classList.remove('flex');
         }
 
         function escapeHtml(str) {
@@ -3273,6 +3487,8 @@
             const unlockedControls = document.getElementById('leaderUnlockedControls');
             const btnText = document.getElementById('leaderPanelBtnText');
 
+            document.getElementById('signalResultAdmForm')?.classList.toggle('hidden', !leaderUnlocked);
+            document.getElementById('signalResultAdmForm')?.classList.toggle('grid', leaderUnlocked);
             if (leaderUnlocked) {
                 unlockForm?.classList.add('hidden');
                 unlockedControls?.classList.remove('hidden');
