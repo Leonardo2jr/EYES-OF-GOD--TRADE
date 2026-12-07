@@ -1213,6 +1213,10 @@
                     <p class="text-[11px] text-slate-400 font-mono truncate"><span id="meetBackendStatus">Backend conectando...</span> • <span id="meetDurationTimer">00:00:00</span></p>
                 </div>
             </div>
+            <a href="https://leonardo2jr.github.io/EYES-OF-GOD--TRADE/" target="_blank" rel="noopener"
+               class="shrink-0 min-h-[44px] px-3 rounded-xl bg-[#171722] border border-white/15 text-xs font-extrabold text-slate-200 flex items-center gap-2">
+                <i class="fa-brands fa-chrome text-gold"></i><span class="hidden sm:inline">Abrir no Chrome</span>
+            </a>
             <button type="button" id="btnCopyMeetInvite" onclick="copyMeetInviteLink()"
                     class="shrink-0 min-h-[44px] px-3 sm:px-4 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/40 text-xs font-extrabold text-gold flex items-center gap-2 cursor-pointer transition">
                 <i class="fa-solid fa-link"></i><span class="hidden sm:inline">Copiar convite</span><span class="sm:hidden">Convite</span>
@@ -3992,6 +3996,7 @@
                 publishPresence('ONLINE');
                 refreshMeetCalls();
             } catch (e) {
+                showMeetToast('Câmera bloqueada: permita a câmera nas permissões do site ou abra no Chrome.');
                 appendMeetChat('Sistema', 'Permissão de câmera negada ou indisponível.');
             }
         }
@@ -4149,7 +4154,7 @@
                 syncMeetControls();
                 const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
                 showMeetToast(denied
-                    ? 'Permissão negada: toque no cadeado/ajustes do navegador e permita o microfone.'
+                    ? 'Microfone bloqueado neste navegador. Toque em Abrir no Chrome e permita o microfone lá.'
                     : 'Não consegui ligar o microfone neste aparelho. Tente no Chrome.');
                 appendMeetChat('Sistema', denied
                     ? 'Permissão de microfone negada. Libere o microfone nas permissões do site e toque de novo.'
