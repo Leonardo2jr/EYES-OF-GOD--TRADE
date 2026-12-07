@@ -115,7 +115,7 @@
             height: 100vh;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.24;
+            opacity: 0.07;
         }
 
         html, body {
@@ -261,13 +261,174 @@
         .duo-bio-panel p{font-size:.93rem;line-height:1.65;margin-top:.7rem;color:#e2e8f0}
         .duo-bio-panel ul{margin-top:.7rem;display:grid;gap:.5rem;font-size:.93rem;line-height:1.5}
         .duo-bio-legal{font-size:.82rem!important;color:#94a3b8!important}
-        @media (prefers-reduced-motion:reduce){.duo-logo-emblem,.duo-hero-tech::after{animation:none}}
+
+        /* ===== Wallpaper imersivo: computador acessando o DUO TRADER ===== */
+        .duo-pc-wallpaper{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 38%,rgba(34,211,238,.13),transparent 42%),radial-gradient(circle at 18% 82%,rgba(212,175,55,.16),transparent 38%),radial-gradient(circle at 86% 76%,rgba(212,175,55,.11),transparent 36%),linear-gradient(180deg,#05070d 0%,#080a12 52%,#030407 100%)}
+        .duo-pc-wallpaper *{box-sizing:border-box}
+        .duo-pc-scene{position:absolute;inset:-4%;perspective:1400px;animation:duoPcSceneDrift 22s ease-in-out infinite alternate;will-change:transform}
+        @keyframes duoPcSceneDrift{from{transform:scale(1.015) translate3d(-.7%,-.4%,0)}to{transform:scale(1.065) translate3d(.7%,.5%,0)}}
+        .duo-pc-room-grid{position:absolute;inset:0;opacity:.34;background:linear-gradient(rgba(34,211,238,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,.05) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(circle at 50% 46%,#000 0%,transparent 76%);animation:duoPcGridMove 16s linear infinite}
+        @keyframes duoPcGridMove{to{background-position:54px 27px,27px 54px}}
+        .duo-pc-orb{position:absolute;border-radius:999px;filter:blur(28px);opacity:.55;animation:duoPcOrbFloat 9s ease-in-out infinite alternate}
+        .duo-pc-orb-gold{width:34vw;height:34vw;left:4%;top:8%;background:rgba(212,175,55,.20)}
+        .duo-pc-orb-cyan{width:30vw;height:30vw;right:2%;top:16%;background:rgba(34,211,238,.16);animation-delay:-4s}
+        @keyframes duoPcOrbFloat{from{transform:translate3d(-2%,-1%,0) scale(.94)}to{transform:translate3d(3%,3%,0) scale(1.08)}}
+        .duo-pc-setup{position:absolute;left:50%;top:49%;width:min(1240px,108vw);transform:translate(-50%,-52%) rotateX(2deg) rotateY(-2.5deg);transform-style:preserve-3d;filter:drop-shadow(0 44px 70px rgba(0,0,0,.78))}
+        .duo-pc-monitor{position:relative;padding:clamp(8px,1.15vw,16px);border-radius:clamp(16px,2vw,28px);background:linear-gradient(145deg,#2a2f3d,#090b11 42%,#1b1f2a 72%,#05060a);border:1px solid rgba(243,229,171,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -18px 34px rgba(0,0,0,.65),0 0 0 1px rgba(34,211,238,.10),0 0 58px rgba(34,211,238,.14),0 0 92px rgba(212,175,55,.16)}
+        .duo-pc-monitor::after{content:"";position:absolute;left:50%;bottom:4px;width:54px;height:4px;border-radius:999px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(243,229,171,.75),transparent);box-shadow:0 0 12px rgba(212,175,55,.55)}
+        .duo-pc-screen{position:relative;aspect-ratio:16/9.35;overflow:hidden;border-radius:clamp(10px,1.35vw,19px);background:radial-gradient(circle at 50% -12%,rgba(212,175,55,.25),transparent 48%),radial-gradient(circle at 8% 105%,rgba(34,211,238,.17),transparent 42%),linear-gradient(180deg,#101522,#070910 68%,#05060a);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 0 0 1px rgba(0,0,0,.65),inset 0 0 70px rgba(34,211,238,.10)}
+        .duo-pc-screen::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.075) 44%,transparent 58%);transform:translateX(-65%);animation:duoPcScreenSheen 8.5s ease-in-out infinite}
+        @keyframes duoPcScreenSheen{0%,58%{transform:translateX(-65%)}88%,100%{transform:translateX(65%)}}
+        .duo-pc-browserbar{height:7.2%;min-height:24px;display:flex;align-items:center;gap:1.1%;padding:0 2.2%;background:rgba(5,7,12,.82);border-bottom:1px solid rgba(212,175,55,.22)}
+        .duo-pc-dot{width:clamp(6px,.72vw,10px);height:clamp(6px,.72vw,10px);border-radius:50%;box-shadow:0 0 9px currentColor}
+        .duo-pc-url{margin-left:1.4%;flex:1;max-width:58%;padding:.42em 1em;border-radius:999px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10);color:#cbd5e1;font-size:clamp(7px,.78vw,12px);letter-spacing:.04em;white-space:nowrap;overflow:hidden}
+        .duo-pc-mini{position:relative;height:92.8%;padding:2.1% 2.6% 2.4%;animation:duoPcMiniScroll 13s ease-in-out infinite alternate}
+        @keyframes duoPcMiniScroll{from{transform:translateY(0)}to{transform:translateY(-1.7%)}}
+        .duo-pc-mini-header{display:flex;align-items:center;justify-content:space-between;gap:2%}
+        .duo-pc-mini-brand{display:flex;align-items:center;gap:.65em;color:#f3e5ab;font-weight:900;letter-spacing:.12em;font-size:clamp(10px,1.55vw,23px);text-shadow:0 0 18px rgba(212,175,55,.42)}
+        .duo-pc-mini-logo{display:grid;place-items:center;width:2em;height:2em;border-radius:.55em;color:#0b0d14;background:linear-gradient(145deg,#f3e5ab,#d4af37 58%,#8c6812);font-size:.62em;letter-spacing:.02em;box-shadow:0 0 20px rgba(212,175,55,.42)}
+        .duo-pc-mini-nav{display:flex;gap:.55em}
+        .duo-pc-mini-nav span{padding:.48em .9em;border-radius:999px;border:1px solid rgba(212,175,55,.34);background:rgba(255,255,255,.045);color:#e2e8f0;font-size:clamp(6px,.72vw,11px);font-weight:800;letter-spacing:.08em}
+        .duo-pc-mini-nav span:last-child{color:#22d3ee;border-color:rgba(34,211,238,.42)}
+        .duo-pc-mini-hero{margin-top:2.2%;text-align:center}
+        .duo-pc-mini-title{font-size:clamp(17px,3.15vw,46px);line-height:1;font-weight:950;letter-spacing:.14em;color:#f3e5ab;text-shadow:0 0 24px rgba(212,175,55,.48)}
+        .duo-pc-mini-sub{margin-top:.55em;color:#a9bdd1;font-size:clamp(6px,.78vw,12px);font-weight:700;letter-spacing:.28em;text-transform:uppercase}
+        .duo-pc-mini-grid{display:grid;grid-template-columns:21% 54% 21%;gap:2%;margin-top:2.6%;height:61%}
+        .duo-pc-mini-panel{position:relative;overflow:hidden;border-radius:14px;border:1px solid rgba(212,175,55,.30);background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.018));box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 14px 30px rgba(0,0,0,.32);padding:7% 8%}
+        .duo-pc-mini-panel h4{margin:0;color:#f3e5ab;font-size:clamp(7px,.82vw,13px);letter-spacing:.13em;text-transform:uppercase}
+        .duo-pc-mini-asset{margin-top:12%;color:#fff;font-size:clamp(10px,1.35vw,21px);font-weight:900;letter-spacing:.05em}
+        .duo-pc-mini-side{display:inline-block;margin-top:8%;padding:.42em .8em;border-radius:8px;font-size:clamp(7px,.78vw,12px);font-weight:950;letter-spacing:.12em}
+        .duo-pc-buy{color:#6ee7b7;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.48)}
+        .duo-pc-sell{color:#fda4af;background:rgba(244,63,94,.16);border:1px solid rgba(251,113,133,.45)}
+        .duo-pc-score{height:6px;margin-top:16%;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.09)}
+        .duo-pc-score i{display:block;height:100%;width:82%;border-radius:inherit;background:linear-gradient(90deg,#22d3ee,#d4af37,#f3e5ab);transform-origin:left;animation:duoPcScore 3.8s ease-in-out infinite alternate}
+        .duo-pc-score-sell i{width:86%;animation-delay:-1.6s}
+        @keyframes duoPcScore{from{transform:scaleX(.72)}to{transform:scaleX(1)}}
+        .duo-pc-mini-lines{margin-top:15%;display:grid;gap:.62em}
+        .duo-pc-mini-lines i{display:block;height:5px;border-radius:999px;background:linear-gradient(90deg,rgba(226,232,240,.34),rgba(226,232,240,.07))}
+        .duo-pc-mini-lines i:nth-child(2){width:78%}.duo-pc-mini-lines i:nth-child(3){width:58%}
+        .duo-pc-chart{padding:4.5% 5%}
+        .duo-pc-chart-head{display:flex;align-items:center;justify-content:space-between;color:#e2e8f0;font-size:clamp(7px,.82vw,13px);font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+        .duo-pc-chart-head b{color:#34d399}
+        .duo-pc-chart-svg{width:100%;height:72%;margin-top:3%;overflow:visible}
+        .duo-pc-chart-line{fill:none;stroke:#22d3ee;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:900;stroke-dashoffset:900;filter:drop-shadow(0 0 7px rgba(34,211,238,.75));animation:duoPcDrawLine 6.5s ease-in-out infinite alternate}
+        .duo-pc-chart-line-gold{stroke:#d4af37;stroke-width:2;opacity:.82;filter:drop-shadow(0 0 6px rgba(212,175,55,.65));animation-delay:-2.4s}
+        @keyframes duoPcDrawLine{to{stroke-dashoffset:0}}
+        .duo-pc-candle{transform-box:fill-box;transform-origin:center bottom;animation:duoPcCandlePulse 2.7s ease-in-out infinite alternate}
+        @keyframes duoPcCandlePulse{from{transform:scaleY(.82)}to{transform:scaleY(1.12)}}
+        .duo-pc-feed{height:15%;overflow:hidden;margin-top:2%;border-top:1px solid rgba(255,255,255,.08);mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+        .duo-pc-feed-track{display:grid;gap:.45em;padding-top:.45em;animation:duoPcFeedMove 7s linear infinite}
+        .duo-pc-feed-track span{display:flex;justify-content:space-between;color:#94a3b8;font-size:clamp(6px,.72vw,11px);font-weight:800;letter-spacing:.08em}
+        .duo-pc-feed-track b{color:#6ee7b7}.duo-pc-feed-track em{color:#fda4af;font-style:normal}
+        @keyframes duoPcFeedMove{to{transform:translateY(-50%)}}
+        .duo-pc-cursor{position:absolute;z-index:8;left:18%;top:72%;width:clamp(15px,1.8vw,27px);height:clamp(21px,2.5vw,38px);background:linear-gradient(145deg,#fff,#cbd5e1);clip-path:polygon(0 0,0 82%,24% 63%,39% 100%,55% 92%,40% 57%,72% 57%);filter:drop-shadow(0 4px 7px rgba(0,0,0,.75)) drop-shadow(0 0 8px rgba(34,211,238,.45));animation:duoPcCursorTour 12s ease-in-out infinite}
+        .duo-pc-cursor::after{content:"";position:absolute;left:-9px;top:-9px;width:22px;height:22px;border:2px solid rgba(243,229,171,.9);border-radius:50%;opacity:0;animation:duoPcCursorClick 12s ease-out infinite}
+        @keyframes duoPcCursorTour{0%,8%{left:16%;top:74%;transform:scale(1)}18%,25%{left:47%;top:25%;transform:scale(.92)}36%,44%{left:76%;top:58%;transform:scale(1)}55%,63%{left:61%;top:78%;transform:scale(.92)}74%,82%{left:28%;top:48%;transform:scale(1)}100%{left:16%;top:74%;transform:scale(1)}}
+        @keyframes duoPcCursorClick{0%,15%,33%,52%,71%,90%{opacity:0;transform:scale(.35)}19%,37%,56%,75%,94%{opacity:.95;transform:scale(1.25)}23%,41%,60%,79%,98%{opacity:0;transform:scale(1.7)}}
+        .duo-pc-stand{width:17%;height:clamp(24px,4vw,58px);margin:-1px auto 0;background:linear-gradient(90deg,#05060a,#252b39 48%,#05060a);clip-path:polygon(24% 0,76% 0,94% 100%,6% 100%);box-shadow:0 18px 30px rgba(0,0,0,.55)}
+        .duo-pc-base{width:34%;height:clamp(8px,1vw,15px);margin:0 auto;border-radius:999px;background:linear-gradient(180deg,#303747,#090b11);border:1px solid rgba(243,229,171,.22);box-shadow:0 14px 28px rgba(0,0,0,.65),0 0 24px rgba(212,175,55,.13)}
+        .duo-pc-desk{position:relative;width:76%;margin:clamp(12px,2vw,28px) auto 0;transform:perspective(700px) rotateX(58deg);transform-origin:center top}
+        .duo-pc-keyboard{height:clamp(48px,7vw,96px);border-radius:18px;border:1px solid rgba(34,211,238,.28);background:repeating-linear-gradient(90deg,rgba(255,255,255,.11) 0 7.2%,rgba(5,7,12,.72) 7.2% 8.2%),repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 19%,rgba(5,7,12,.76) 19% 23%),linear-gradient(145deg,#202635,#070910);box-shadow:0 24px 42px rgba(0,0,0,.72),0 0 30px rgba(34,211,238,.16),inset 0 0 28px rgba(212,175,55,.10);animation:duoPcKeyboardGlow 4.6s ease-in-out infinite alternate}
+        @keyframes duoPcKeyboardGlow{from{filter:brightness(.86)}to{filter:brightness(1.14)}}
+        .duo-pc-mouse{position:absolute;right:-13%;top:12%;width:9%;aspect-ratio:.62;border-radius:48% 48% 44% 44%;background:linear-gradient(145deg,#2b3244,#070910);border:1px solid rgba(243,229,171,.30);box-shadow:0 18px 30px rgba(0,0,0,.68),0 0 24px rgba(212,175,55,.20);animation:duoPcMouseMove 6s ease-in-out infinite alternate}
+        .duo-pc-mouse::before{content:"";position:absolute;left:50%;top:13%;width:3px;height:24%;border-radius:999px;background:#22d3ee;box-shadow:0 0 10px #22d3ee}
+        @keyframes duoPcMouseMove{from{transform:translate3d(-8%,4%,0) rotate(-3deg)}to{transform:translate3d(10%,-5%,0) rotate(4deg)}}
+        .duo-pc-veil{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(3,4,8,.38) 0%,rgba(3,4,8,.60) 58%,rgba(0,0,0,.82) 100%),linear-gradient(180deg,rgba(3,4,8,.58),rgba(3,4,8,.46) 42%,rgba(3,4,8,.72))}
+        @media (max-width:767px){
+            .duo-pc-setup{top:47%;width:142vw;transform:translate(-50%,-52%) rotateX(1deg) rotateY(-1.5deg)}
+            .duo-pc-mini-nav span:nth-child(2){display:none}
+            .duo-pc-mini-grid{grid-template-columns:19% 58% 19%}
+            .duo-pc-desk{width:68%}
+            .duo-pc-veil{background:radial-gradient(circle at 50% 42%,rgba(3,4,8,.44) 0%,rgba(3,4,8,.64) 60%,rgba(0,0,0,.84) 100%),linear-gradient(180deg,rgba(3,4,8,.60),rgba(3,4,8,.50) 42%,rgba(3,4,8,.74))}
+        }
+        @media (prefers-reduced-motion:reduce){.duo-logo-emblem,.duo-hero-tech::after,.duo-pc-scene,.duo-pc-room-grid,.duo-pc-orb,.duo-pc-screen::before,.duo-pc-mini,.duo-pc-score i,.duo-pc-chart-line,.duo-pc-candle,.duo-pc-feed-track,.duo-pc-cursor,.duo-pc-cursor::after,.duo-pc-keyboard,.duo-pc-mouse{animation:none!important}}
     </style>
 </head>
 <body class="min-h-screen bg-obsidian text-slate-100 antialiased selection:bg-gold/30 selection:text-gold-light">
 
-    <!-- Wallpaper de Velas (Candles) em Baixa Opacidade estilo TradingView ao Vivo -->
+    <!-- Wallpaper imersivo: computador acessando e navegando no DUO TRADER -->
     <canvas id="liveCandleWallpaperCanvas" aria-hidden="true"></canvas>
+    <div class="duo-pc-wallpaper" aria-hidden="true">
+        <div class="duo-pc-scene">
+            <div class="duo-pc-room-grid"></div>
+            <div class="duo-pc-orb duo-pc-orb-gold"></div>
+            <div class="duo-pc-orb duo-pc-orb-cyan"></div>
+            <div class="duo-pc-setup">
+                <div class="duo-pc-monitor">
+                    <div class="duo-pc-screen">
+                        <div class="duo-pc-browserbar">
+                            <span class="duo-pc-dot" style="color:#fb7185;background:#fb7185"></span>
+                            <span class="duo-pc-dot" style="color:#facc15;background:#facc15"></span>
+                            <span class="duo-pc-dot" style="color:#34d399;background:#34d399"></span>
+                            <span class="duo-pc-url">leonardo2jr.github.io/EYES-OF-GOD--TRADE</span>
+                        </div>
+                        <div class="duo-pc-mini">
+                            <div class="duo-pc-mini-header">
+                                <div class="duo-pc-mini-brand"><span class="duo-pc-mini-logo">DT</span><span>DUO TRADER</span></div>
+                                <div class="duo-pc-mini-nav"><span>MEMBROS</span><span>GERENCIAMENTO</span><span>MEET</span></div>
+                            </div>
+                            <div class="duo-pc-mini-hero">
+                                <div class="duo-pc-mini-title">DUO TRADER</div>
+                                <div class="duo-pc-mini-sub">Informar • Analisar • Operar • Evoluir</div>
+                            </div>
+                            <div class="duo-pc-mini-grid">
+                                <div class="duo-pc-mini-panel">
+                                    <h4>Sinais Técnicos</h4>
+                                    <div class="duo-pc-mini-asset">SOL/USD</div>
+                                    <span class="duo-pc-mini-side duo-pc-sell">VENDA</span>
+                                    <div class="duo-pc-score duo-pc-score-sell"><i></i></div>
+                                    <div class="duo-pc-mini-lines"><i></i><i></i><i></i></div>
+                                </div>
+                                <div class="duo-pc-mini-panel duo-pc-chart">
+                                    <div class="duo-pc-chart-head"><span>Grade Multigráfico</span><b>XAU/USD • COMPRA</b></div>
+                                    <svg class="duo-pc-chart-svg" viewBox="0 0 640 300" preserveAspectRatio="none" focusable="false">
+                                        <g stroke="rgba(148,163,184,.16)" stroke-width="1">
+                                            <path d="M0 50H640M0 110H640M0 170H640M0 230H640M80 0V300M180 0V300M280 0V300M380 0V300M480 0V300M580 0V300"/>
+                                        </g>
+                                        <g>
+                                            <rect class="duo-pc-candle" x="54" y="178" width="18" height="58" rx="3" fill="#10b981"/>
+                                            <rect class="duo-pc-candle" style="animation-delay:-.5s" x="112" y="150" width="18" height="66" rx="3" fill="#10b981"/>
+                                            <rect class="duo-pc-candle" style="animation-delay:-1s" x="170" y="164" width="18" height="44" rx="3" fill="#f43f5e"/>
+                                            <rect class="duo-pc-candle" style="animation-delay:-1.5s" x="228" y="126" width="18" height="70" rx="3" fill="#10b981"/>
+                                            <rect class="duo-pc-candle" style="animation-delay:-2s" x="286" y="104" width="18" height="62" rx="3" fill="#10b981"/>
+                                            <rect class="duo-pc-candle" style="animation-delay:-.8s" x="344" y="118" width="18" height="42" rx="3" fill="#f43f5e"/>
+                                            <rect class="duo-pc-candle" style="animation-delay:-1.3s" x="402" y="82" width="18" height="68" rx="3" fill="#10b981"/>
+                                            <rect class="duo-pc-candle" style="animation-delay:-1.8s" x="460" y="64" width="18" height="58" rx="3" fill="#10b981"/>
+                                            <rect class="duo-pc-candle" style="animation-delay:-.3s" x="518" y="78" width="18" height="40" rx="3" fill="#f43f5e"/>
+                                            <rect class="duo-pc-candle" style="animation-delay:-2.3s" x="576" y="42" width="18" height="62" rx="3" fill="#10b981"/>
+                                        </g>
+                                        <path class="duo-pc-chart-line duo-pc-chart-line-gold" d="M20 238 C110 214 150 196 225 176 S360 128 445 104 S570 62 625 38"/>
+                                        <path class="duo-pc-chart-line" d="M20 252 C95 232 145 238 205 202 S330 154 410 132 S545 76 625 48"/>
+                                    </svg>
+                                    <div class="duo-pc-feed">
+                                        <div class="duo-pc-feed-track">
+                                            <span>XAU/USD <b>COMPRA</b></span><span>BTC/USD <b>COMPRA</b></span><span>SOL/USD <em>VENDA</em></span><span>ETH/USD <b>AGUARDAR</b></span>
+                                            <span>XAU/USD <b>COMPRA</b></span><span>BTC/USD <b>COMPRA</b></span><span>SOL/USD <em>VENDA</em></span><span>ETH/USD <b>AGUARDAR</b></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="duo-pc-mini-panel">
+                                    <h4>Sinais Técnicos</h4>
+                                    <div class="duo-pc-mini-asset">XAU/USD</div>
+                                    <span class="duo-pc-mini-side duo-pc-buy">COMPRA</span>
+                                    <div class="duo-pc-score"><i></i></div>
+                                    <div class="duo-pc-mini-lines"><i></i><i></i><i></i></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="duo-pc-cursor"></div>
+                    </div>
+                </div>
+                <div class="duo-pc-stand"></div>
+                <div class="duo-pc-base"></div>
+                <div class="duo-pc-desk">
+                    <div class="duo-pc-keyboard"></div>
+                    <div class="duo-pc-mouse"></div>
+                </div>
+            </div>
+        </div>
+        <div class="duo-pc-veil"></div>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- APLICAÇÃO PRINCIPAL (ABRE DIRETO, SEM LOGIN)                         -->
