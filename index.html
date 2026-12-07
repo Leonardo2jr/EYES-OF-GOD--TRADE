@@ -1214,6 +1214,7 @@
 
         <div class="relative flex-1 flex min-h-0 overflow-hidden">
             <div id="meetReactionLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-40"></div>
+            <div id="meetToast" class="hidden absolute left-1/2 top-3 -translate-x-1/2 z-50 max-w-[92%] px-4 py-2.5 rounded-2xl bg-black/85 border border-gold/45 text-white text-xs font-bold text-center shadow-2xl"></div>
             <section class="flex-1 min-w-0 overflow-y-auto p-3 sm:p-4">
                 <div id="meetVideoGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 auto-rows-fr">
                     <div id="localMeetTile" class="meet-tile min-h-[240px] sm:min-h-[300px]">
@@ -1441,6 +1442,8 @@
         let meetCamFacing = 'user';
         let meetAudioContext = null;
         let meetSpeakingTimer = null;
+        let meetMicBusy = false;
+        let meetToastTimer = null;
         let publicChatMessages = [];
         let publicChatSeenIds = new Set();
         let publicChatUnread = 0;
@@ -4022,25 +4025,80 @@
             backendPublish(BACKEND_CHAT_TOPIC, chat).catch(() => {});
         }
 
+        function showMeetToast(message) {
+            const toast = document.getElementById('meetToast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            if (meetToastTimer) clearTimeout(meetToastTimer);
+            meetToastTimer = setTimeout(() => toast.classList.add('hidden'), 4200);
+        }
+
         async function toggleMicMeet() {
-            if (!meetCamStream || !meetCamStream.getAudioTracks().length) {
-                try {
-                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-                    const tracks = [...(meetCamStream ? meetCamStream.getTracks() : []), ...stream.getAudioTracks()];
-                    meetCamStream = new MediaStream(tracks);
-                    meetMicMuted = false;
-                    refreshMeetCalls();
-                } catch (e) {
-                    appendMeetChat('Sistema', 'Permissão de microfone negada ou indisponível.');
-                    return;
-                }
-            } else {
+            if (meetMicBusy) return;
+            const liveAudio = meetCamStream
+                ? meetCamStream.getAudioTracks().filter(t => t.readyState === 'live')
+                : [];
+            if (liveAudio.length) {
                 meetMicMuted = !meetMicMuted;
-                meetCamStream.getAudioTracks().forEach(t => { t.enabled = !meetMicMuted; });
+                liveAudio.forEach(t => { t.enabled = !meetMicMuted; });
+                syncMeetControls();
+                publishPresence('ONLINE');
+                showMeetToast(meetMicMuted ? 'Microfone desligado' : 'Microfone ligado 🎙️');
+                if (!meetMicMuted) startMeetSpeakingMeter();
+                return;
             }
-            syncMeetControls();
-            publishPresence('ONLINE');
-            startMeetSpeakingMeter();
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showMeetToast('Este navegador não liberou o microfone. Abra o site no Chrome e permita o microfone.');
+                appendMeetChat('Sistema', 'Microfone indisponível neste navegador. Abra no Chrome e permita o acesso.');
+                return;
+            }
+            meetMicBusy = true;
+            showMeetToast('Pedindo permissão do microfone...');
+            try {
+                let stream;
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+                        video: false
+                    });
+                } catch (firstError) {
+                    if (firstError && (firstError.name === 'NotAllowedError' || firstError.name === 'SecurityError')) throw firstError;
+                    stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                }
+                const audioTracks = stream.getAudioTracks().filter(t => t.readyState === 'live');
+                if (!audioTracks.length) throw new Error('Sem faixa de áudio');
+                audioTracks.forEach(t => {
+                    t.enabled = true;
+                    t.addEventListener('ended', () => {
+                        meetMicMuted = true;
+                        syncMeetControls();
+                        publishPresence('ONLINE');
+                    });
+                });
+                const videoTracks = meetCamStream
+                    ? meetCamStream.getVideoTracks().filter(t => t.readyState === 'live')
+                    : [];
+                meetCamStream = new MediaStream([...videoTracks, ...audioTracks]);
+                meetMicMuted = false;
+                syncMeetControls();
+                publishPresence('ONLINE');
+                showMeetToast('Microfone ligado 🎙️');
+                refreshMeetCalls();
+                startMeetSpeakingMeter();
+            } catch (e) {
+                meetMicMuted = true;
+                syncMeetControls();
+                const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+                showMeetToast(denied
+                    ? 'Permissão negada: toque no cadeado/ajustes do navegador e permita o microfone.'
+                    : 'Não consegui ligar o microfone neste aparelho. Tente no Chrome.');
+                appendMeetChat('Sistema', denied
+                    ? 'Permissão de microfone negada. Libere o microfone nas permissões do site e toque de novo.'
+                    : 'Microfone indisponível neste aparelho/navegador.');
+            } finally {
+                meetMicBusy = false;
+            }
         }
 
         function startMeetSpeakingMeter() {
