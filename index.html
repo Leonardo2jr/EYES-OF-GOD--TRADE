@@ -286,8 +286,11 @@
                     <input type="tel" id="subscriberWhatsappInput" maxlength="20" autocomplete="tel" placeholder="WhatsApp com DDD"
                            class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
                 </div>
-                <input type="email" id="subscriberEmailInput" maxlength="80" autocomplete="email" placeholder="Seu e-mail"
+                <input type="email" id="subscriberEmailInput" maxlength="80" autocomplete="email" placeholder="Seu e-mail (opcional)"
                        class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
+                <input type="password" id="subscriberPasswordInput" maxlength="64" autocomplete="new-password" placeholder="Crie uma senha (mín. 6 caracteres)"
+                       class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
+                <p class="text-[11px] text-slate-500">Guarde essa senha: com seu WhatsApp + senha você entra em outro aparelho, sem código.</p>
                 <div id="subscriptionFeedback" class="hidden text-xs font-mono text-amber-300 text-center"></div>
                 <button type="button" onclick="startSubscriptionCheckout()" class="w-full min-h-[52px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition">
                     <i class="fa-solid fa-lock mr-1.5"></i> Assinar pelo site
@@ -315,13 +318,15 @@
                     <div id="receiptStatus" class="hidden text-xs font-bold text-amber-300"></div>
                 </div>
                 <div class="rounded-2xl bg-[#101018] border border-gold/35 p-4 space-y-2.5">
-                    <div class="text-center text-xs font-black uppercase tracking-wider text-gold">Já pagou em outro aparelho? Entrar com meu e-mail</div>
-                    <input type="email" id="returnEmailInput" maxlength="80" autocomplete="email" placeholder="E-mail usado na assinatura"
+                    <div class="text-center text-xs font-black uppercase tracking-wider text-gold">Já pagou em outro aparelho? Entrar com WhatsApp + senha</div>
+                    <input type="tel" id="returnWhatsappInput" maxlength="20" autocomplete="tel" placeholder="WhatsApp com DDD usado na assinatura"
                            class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
-                    <button type="button" id="returnEmailBtn" onclick="enterWithSubscriberEmail()" class="w-full min-h-[48px] rounded-xl border border-gold/60 bg-gold/10 hover:bg-gold/20 text-gold text-sm font-black uppercase tracking-wide cursor-pointer transition">
-                        <i class="fa-solid fa-envelope mr-1.5"></i> Entrar com meu e-mail
+                    <input type="password" id="returnPasswordInput" maxlength="64" autocomplete="current-password" placeholder="Sua senha"
+                           class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
+                    <button type="button" id="returnWhatsappBtn" onclick="enterWithSubscriberWhatsapp()" class="w-full min-h-[48px] rounded-xl border border-gold/60 bg-gold/10 hover:bg-gold/20 text-gold text-sm font-black uppercase tracking-wide cursor-pointer transition">
+                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Entrar
                     </button>
-                    <div id="returnEmailFeedback" class="hidden text-xs font-bold text-amber-300 text-center"></div>
+                    <div id="returnWhatsappFeedback" class="hidden text-xs font-bold text-amber-300 text-center"></div>
                 </div>
                 <div class="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-center text-[11px] leading-relaxed text-slate-400">
                     🔒 Acesso liberado para <span class="text-white font-bold">ADM</span> ou <span class="text-gold font-bold">assinante com Pix confirmado</span>.<br>
@@ -2419,6 +2424,8 @@
             if (trimestral) trimestral.className = 'relative ' + (selectedSubscriptionPlan === 'trimestral' ? active : inactive);
         }
 
+        let pendingSubscriberPassword = '';
+
         function normalizeSubscriberEmail(email) {
             return String(email || '').trim().toLowerCase();
         }
@@ -2439,7 +2446,7 @@
                 });
                 const data = await res.json().catch(() => null);
                 if (!res.ok) {
-                    const msg = (data && (data.message || data.hint || data.code)) || ('HTTP ' + res.status);
+                    const msg = (data && [data.code, data.message, data.details, data.hint].filter(Boolean).join(' ')) || ('HTTP ' + res.status);
                     throw new Error(msg);
                 }
                 return data;
@@ -2448,39 +2455,37 @@
             }
         }
 
-        async function enterWithSubscriberEmail() {
-            const feedback = document.getElementById('returnEmailFeedback');
-            const btn = document.getElementById('returnEmailBtn');
-            const email = normalizeSubscriberEmail(document.getElementById('returnEmailInput')?.value);
+        async function enterWithSubscriberWhatsapp() {
+            const feedback = document.getElementById('returnWhatsappFeedback');
+            const btn = document.getElementById('returnWhatsappBtn');
+            const whatsapp = (document.getElementById('returnWhatsappInput')?.value || '').replace(/\D/g, '');
+            const password = document.getElementById('returnPasswordInput')?.value || '';
             const show = (text, ok) => {
                 if (!feedback) return;
                 feedback.textContent = text;
                 feedback.className = 'text-xs font-bold text-center ' + (ok ? 'text-emerald-300' : 'text-amber-300');
                 feedback.classList.remove('hidden');
             };
-            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-                show('Digite um e-mail válido, o mesmo usado na assinatura.');
+            if (whatsapp.length < 10 || password.length < 6) {
+                show('Digite o WhatsApp com DDD e sua senha (mín. 6 caracteres).');
                 return;
             }
             if (btn) btn.disabled = true;
             show('Consultando sua assinatura...');
             try {
-                const data = await supabaseRpc('check_subscriber_by_email', { p_email: email });
+                const data = await supabaseRpc('check_subscriber_by_whatsapp', { p_whatsapp: whatsapp, p_password: password });
                 const row = Array.isArray(data) ? data[0] : data;
-                if (!row) {
-                    show('E-mail não encontrado. Confira se é o mesmo e-mail da assinatura ou assine acima.');
-                    return;
-                }
-                const until = Date.parse(row.expires_at || '');
-                if (row.status !== 'active' || !until || until <= Date.now()) {
-                    show('Assinatura vencida ou inativa para este e-mail. Renove escolhendo um plano acima.');
+                const until = row ? Date.parse(row.expires_at || '') : 0;
+                if (!row || row.status !== 'active' || !until || until <= Date.now()) {
+                    show('Número/senha incorretos ou assinatura vencida/não encontrada. Confira os dados ou renove acima.');
                     return;
                 }
                 const name = String(row.name || '').trim().slice(0, 40) || 'Assinante DUO TRADER';
                 try {
                     localStorage.setItem('duo_trader_subscription_v1', JSON.stringify({
                         plan: row.plan || 'mensal', until, at: Date.now(), name,
-                        email: normalizeSubscriberEmail(row.email || email)
+                        whatsapp: String(row.whatsapp || whatsapp).replace(/\D/g, ''),
+                        email: normalizeSubscriberEmail(row.email || '')
                     }));
                     localStorage.setItem('duo_trader_member_name_v1', name);
                 } catch (e) {}
@@ -2490,33 +2495,50 @@
                 pendingAdmAction = null;
                 setTimeout(finishSiteEntry, 600);
             } catch (e) {
-                console.warn('DUO TRADER: consulta de assinante por e-mail falhou:', e && e.message);
+                console.warn('DUO TRADER: consulta de assinante por WhatsApp falhou:', e && e.message);
                 show('Não consegui consultar agora. Tente de novo em instantes ou avise o ADM.');
             } finally {
                 if (btn) btn.disabled = false;
             }
         }
 
-        function registerSubscriberRemote({ email, name, whatsapp, plan, fingerprint }) {
+        function registerSubscriberRemote({ email, name, whatsapp, plan, fingerprint, password }) {
             const cleanEmail = normalizeSubscriberEmail(email);
-            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)) {
-                console.warn('DUO TRADER: e-mail inválido, assinatura não salva no banco.');
-                return Promise.resolve(null);
-            }
+            const cleanWhatsapp = String(whatsapp || '').replace(/\D/g, '');
             const fp = String(fingerprint || '');
             const safeFingerprint = fp.length >= 20 ? fp : (fp + '-duo-trader-receipt').slice(0, 80);
-            return supabaseRpc('register_subscriber', {
-                p_email: cleanEmail,
+            const base = {
                 p_name: String(name || '').trim() || 'Assinante DUO TRADER',
-                p_whatsapp: String(whatsapp || '').replace(/\D/g, ''),
+                p_whatsapp: cleanWhatsapp,
                 p_plan: plan === 'trimestral' ? 'trimestral' : 'mensal',
                 p_fingerprint: safeFingerprint
+            };
+            return supabaseRpc('register_subscriber_v2', {
+                p_email: cleanEmail,
+                ...base,
+                p_password: String(password || '')
             }).then(data => {
-                console.info('DUO TRADER: assinante salvo no banco para entrada por e-mail.');
+                console.info('DUO TRADER: assinante salvo no banco para entrada por WhatsApp + senha.');
                 return data;
             }).catch(e => {
-                console.warn('DUO TRADER: não foi possível salvar assinante no banco:', e && e.message);
-                return null;
+                const msg = String((e && e.message) || '');
+                const missingFn = /PGRST202|Could not find the function|register_subscriber_v2/i.test(msg);
+                if (!missingFn) {
+                    console.warn('DUO TRADER: não foi possível salvar assinante no banco:', msg);
+                    return null;
+                }
+                const fallbackEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)
+                    ? cleanEmail
+                    : (cleanWhatsapp + '@whatsapp.duo-trader.local');
+                return supabaseRpc('register_subscriber', { p_email: fallbackEmail, ...base })
+                    .then(data => {
+                        console.info('DUO TRADER: assinante salvo via função antiga (fallback).');
+                        return data;
+                    })
+                    .catch(e2 => {
+                        console.warn('DUO TRADER: fallback de salvamento também falhou:', e2 && e2.message);
+                        return null;
+                    });
             });
         }
 
@@ -2525,13 +2547,15 @@
             const name = (document.getElementById('subscriberNameInput')?.value || '').trim();
             const whatsapp = (document.getElementById('subscriberWhatsappInput')?.value || '').replace(/\D/g, '');
             const email = normalizeSubscriberEmail(document.getElementById('subscriberEmailInput')?.value);
+            const password = document.getElementById('subscriberPasswordInput')?.value || '';
             const show = text => {
                 if (feedback) { feedback.textContent = text; feedback.classList.remove('hidden'); }
             };
-            if (!name || whatsapp.length < 10 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-                show('Preencha nome, WhatsApp com DDD e um e-mail válido.');
+            if (!name || whatsapp.length < 10 || password.length < 6 || (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) {
+                show('Preencha nome, WhatsApp com DDD e crie uma senha de pelo menos 6 caracteres. E-mail é opcional.');
                 return;
             }
+            pendingSubscriberPassword = password;
             try {
                 localStorage.setItem('duo_trader_subscriber_lead_v1', JSON.stringify({
                     name, whatsapp, email, plan: selectedSubscriptionPlan, at: Date.now()
@@ -2639,20 +2663,22 @@
                 const subscriberName = (document.getElementById('subscriberNameInput')?.value || '').trim();
                 const subscriberWhatsapp = (document.getElementById('subscriberWhatsappInput')?.value || '').replace(/\D/g, '');
                 const subscriberEmail = normalizeSubscriberEmail(document.getElementById('subscriberEmailInput')?.value);
+                const subscriberPassword = pendingSubscriberPassword || document.getElementById('subscriberPasswordInput')?.value || '';
                 try {
                     localStorage.setItem('duo_trader_used_receipts_v1', JSON.stringify(used.slice(-50)));
                     localStorage.setItem('duo_trader_subscription_v1', JSON.stringify({
                         plan, until, at: Date.now(),
-                        name: subscriberName, email: subscriberEmail,
+                        name: subscriberName, email: subscriberEmail, whatsapp: subscriberWhatsapp,
                         receiptDate: dateLabel, receiptTime: timeMatch ? timeMatch[0] : ''
                     }));
                 } catch (e) {}
-                // Salva no banco (Supabase) para entrar por e-mail em outro aparelho.
+                // Salva no banco (Supabase) para entrar por WhatsApp + senha em outro aparelho.
                 // Não bloqueia a entrada local se a rede ou o SQL ainda não estiver pronto.
                 registerSubscriberRemote({
                     email: subscriberEmail, name: subscriberName,
-                    whatsapp: subscriberWhatsapp, plan, fingerprint
+                    whatsapp: subscriberWhatsapp, plan, fingerprint, password: subscriberPassword
                 });
+                pendingSubscriberPassword = '';
                 showStatus('Comprovante confirmado ✅ Acesso liberado por ' + days + ' dias!', true);
                 leaderUnlocked = false;
                 currentMemberName = subscriberName.slice(0, 40) || 'Assinante DUO TRADER';
