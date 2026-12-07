@@ -314,6 +314,15 @@
                     </label>
                     <div id="receiptStatus" class="hidden text-xs font-bold text-amber-300"></div>
                 </div>
+                <div class="rounded-2xl bg-[#101018] border border-gold/35 p-4 space-y-2.5">
+                    <div class="text-center text-xs font-black uppercase tracking-wider text-gold">Já pagou em outro aparelho? Entrar com meu e-mail</div>
+                    <input type="email" id="returnEmailInput" maxlength="80" autocomplete="email" placeholder="E-mail usado na assinatura"
+                           class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
+                    <button type="button" id="returnEmailBtn" onclick="enterWithSubscriberEmail()" class="w-full min-h-[48px] rounded-xl border border-gold/60 bg-gold/10 hover:bg-gold/20 text-gold text-sm font-black uppercase tracking-wide cursor-pointer transition">
+                        <i class="fa-solid fa-envelope mr-1.5"></i> Entrar com meu e-mail
+                    </button>
+                    <div id="returnEmailFeedback" class="hidden text-xs font-bold text-amber-300 text-center"></div>
+                </div>
                 <div class="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-center text-[11px] leading-relaxed text-slate-400">
                     🔒 Acesso liberado para <span class="text-white font-bold">ADM</span> ou <span class="text-gold font-bold">assinante com Pix confirmado</span>.<br>
                     Pagou? Cole o comprovante acima que o acesso abre na hora por 30 ou 90 dias neste aparelho.
@@ -1382,6 +1391,8 @@
         const BACKEND_PUBLIC_CHAT_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-public-chat';
         const BACKEND_RESULTS_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-signal-results';
         // Links de checkout (Mercado Pago/Hubla) entram aqui quando a conta de cobrança estiver pronta.
+        const SUPABASE_URL = 'https://jahkfzbasojyxytadntc.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_PT1Lx15Zi4VaDG9FBDek8Q_A07NUgRu';
         const SUBSCRIPTION_PIX = {
             mensal: { amount: 'R$ 59,90', code: '00020126580014BR.GOV.BCB.PIX013611a30a57-130f-45ba-9e9b-3bbdb74edd1e520400005303986540559.905802BR5925Leonardo Alves de Oliveir6009SAO PAULO62140510KU0yxRwRf6630449D8', qr: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQMAAADwb+ipAAAABlBMVEUGBgj///85dKGPAAADPUlEQVR42u1d0WokMQwT9///7KObxJJzfTgKBQW0pXQ2O+lDVNuybE9RP30hO7MzO39/J9br6+Lr/eca+6PP2vr9Z/Xc/Qc/fWXn7+3E+WNYCJ73+OB6fVDj7pytLZ7LIrFgOza57LPXDpjn7uBpjycOrtXwLmD3RQMbPN+wzzpL1fhiG+YGOfb5TvyEgsjAuVBeTKgSPx/AE/S0//EVfmuOJ1MXcb9VUPusbZ9ye87WOX4SMqE9Ej4xHHLwNI+fbYUdUMUmJVcp3p+zdfW3tL0N7OGyBXpZTUU/CzlbWzw7zTzgNptt76ssF8HTmw9R+ildlAi6edAJr8HTG892sy3HE8mpEtER52yt85WNXxNcRRGSw7TUkLN1jp/fVMTQ8h6qZu4ZPL31oft7Rk1WRlvjDZ7W+SdEaW9eKyyXvOncFDy980+qfSXlTgx9gdwp+pA3np2PsIwN1rNr1MsO2Dlbd35bnZ9A6mQnhRkLsU9nPkSRQPtORr9J60NNh3O2vvbZqWddJGmsqdQbPI357dGE6FkndB1lkfzzBfscvWDtWGmplPlkU87WOX7W3Vd9ud+23tQ/n7DP2Uut7WGskaX++Uy+MnTb+kdqoLYb+3xAT4BAqRK8EiaZdEHyT/P4OaqgIg2VCghz0iV4OsdPziIB2gcvnngOugRPb/vsyUDBb04MAixsR7+1z1fYTgIJn1SPaqi7sU9nfYj98TrhWzqCVCVvEz/9/a0ESw5/EkEtfCf/dLfPi/SwMFajyq0/g6evfQJT7Js+9ipvn+aTnK2zfUKID620ZhKDkgb5nK01ntDHm0hKKk3zlOpjn+78tnvhVVGQZyZofE0/mLc+hFFZ0SY+zJkW2nDw9Pa3c2Z3zJNxFgn0tomf3vknyHhU0mUSCplEi37r7m+1B176+Tpfmflp8k9vPFvjU+qj/UOzJXfvytn64qkTgzXj5M11o9++oA9RGpLpJHkMI4YJx9/a559SAtWHJMg8xLTV4GmMp4bO2Vwtw4N8UlHi5xt4qtyOwW9Lhu4zX/YUngyl15xvyaBS8HwgfkpTCemRkqBRQQue7vx2PIC6bicshdDUV57IP/MfE7IzO812/gX1bHcpPbaGLAAAAABJRU5ErkJggg==' },
             trimestral: { amount: 'R$ 149,90', code: '00020126580014BR.GOV.BCB.PIX013611a30a57-130f-45ba-9e9b-3bbdb74edd1e5204000053039865406149.905802BR5925Leonardo Alves de Oliveir6009SAO PAULO62140510Pdc8gX10F66304A161', qr: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQMAAADwb+ipAAAABlBMVEUGBgj///85dKGPAAADNUlEQVR42u1d0UoEQQwL/v8/V3C3TTr6IIKQgdwdx3k748PENm3arqi/PpCd2Zmd/78Tz+P5Cc/reX5d7N//9bWs/sBfH9n5fzvRfwyN1QMcYXwuPLiu1TlbWzwxJvmi2baKopniteZ3dfC0x/OxShTGEjEOudrjBs977LNqHO7wpNhnwx08r+DPiXZ2EDS02lQa/jTHk5b4m2fiW3M8Nelp94s6rPH1xbI8Z+vMn2jMSKbbgBvnWZuzNebPSUlGQ+iQlinLLAl/mvNn60I4VAPqCC+QfAuevvyJ5V4bTVEV2lTb+QZPdzxFFhIuxSkQ68qcrS2eSpkS9IyOK5Jf+POK+FakveZL7CyGnjn8eQGerQjJS+S9EeS5Knha55+0UhH9hj/1m+Sf/vlKaSxLZV5KZiywhD/d46GaMhmDI+lRgLYnTJ00eHrHQyyx1MGmqBXcNvA5W1t/ywyFiYrUySgzQJpPcrbO+hA1P6lqs0WMYW348wJ/Sx2hSyyofQnU55Ov2Me3SyyoXWFR4UiCpuBpna8A2tg3OaemMmxOSHzrna+U9IIdpCmYH30LOVvj/HOyTEkx9Vt1yOHPG/Cs2nUVJqNHQ3Xs0z9fkc9H29BqBVu7crbO8a1o8SU9CrupL/rtJfqQNJ2oZ11RkTZexz6t9YS3gM0oSPu/oGMrdMvB0zge2pICcOQw0CGlTlNztr7+Vhv6IKOCpT1D45ljn+7xbYk3hTQPlQTA7BtL/mnOn6Pv6bDDwZ9Y9dDgaY0nDg+7Bxx2p1gTbM7WWk8ovVcCs9LRi5RFK/OC5vlKyah98dOURLHy0/hbb/tUptx6Le+ZUPoe+7TXE85xei28AIroa705W+f8U/yu1Fqkj/PbMGjO1hbPWkTK+0lJay72LWvCn+Z6AoMe6Ij9jylM9ARvPLerZXirVlurOBo8vfGsWh2bapRa8kT6Ey6Jh6A4cgzpqK9k/vOSfKWO0FaIktHv6hkLnsZ4Qjv3IIHRXhD+vAvPxabSMgQKfpx0CZ7+ePJOCZ2FcmobogsGzxv4U3Xco7sEev+axEN3xLeQUZXaPZx6M7jGNWdrnn/mPyZkZ3aa7fwEEhqNEwa7XTwAAAAASUVORK5CYII=' }
@@ -2406,11 +2417,112 @@
             if (trimestral) trimestral.className = 'relative ' + (selectedSubscriptionPlan === 'trimestral' ? active : inactive);
         }
 
+        function normalizeSubscriberEmail(email) {
+            return String(email || '').trim().toLowerCase();
+        }
+
+        async function supabaseRpc(fnName, payload) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 10000);
+            try {
+                const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fnName, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_PUBLISHABLE_KEY,
+                        'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload),
+                    signal: controller.signal
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok) {
+                    const msg = (data && (data.message || data.hint || data.code)) || ('HTTP ' + res.status);
+                    throw new Error(msg);
+                }
+                return data;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function enterWithSubscriberEmail() {
+            const feedback = document.getElementById('returnEmailFeedback');
+            const btn = document.getElementById('returnEmailBtn');
+            const email = normalizeSubscriberEmail(document.getElementById('returnEmailInput')?.value);
+            const show = (text, ok) => {
+                if (!feedback) return;
+                feedback.textContent = text;
+                feedback.className = 'text-xs font-bold text-center ' + (ok ? 'text-emerald-300' : 'text-amber-300');
+                feedback.classList.remove('hidden');
+            };
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+                show('Digite um e-mail válido, o mesmo usado na assinatura.');
+                return;
+            }
+            if (btn) btn.disabled = true;
+            show('Consultando sua assinatura...');
+            try {
+                const data = await supabaseRpc('check_subscriber_by_email', { p_email: email });
+                const row = Array.isArray(data) ? data[0] : data;
+                if (!row) {
+                    show('E-mail não encontrado. Confira se é o mesmo e-mail da assinatura ou assine acima.');
+                    return;
+                }
+                const until = Date.parse(row.expires_at || '');
+                if (row.status !== 'active' || !until || until <= Date.now()) {
+                    show('Assinatura vencida ou inativa para este e-mail. Renove escolhendo um plano acima.');
+                    return;
+                }
+                const name = String(row.name || '').trim().slice(0, 40) || 'Assinante DUO TRADER';
+                try {
+                    localStorage.setItem('duo_trader_subscription_v1', JSON.stringify({
+                        plan: row.plan || 'mensal', until, at: Date.now(), name,
+                        email: normalizeSubscriberEmail(row.email || email)
+                    }));
+                    localStorage.setItem('duo_trader_member_name_v1', name);
+                } catch (e) {}
+                show('Assinatura reconhecida ✅ Liberando seu acesso...', true);
+                leaderUnlocked = false;
+                currentMemberName = name;
+                pendingAdmAction = null;
+                setTimeout(finishSiteEntry, 600);
+            } catch (e) {
+                console.warn('DUO TRADER: consulta de assinante por e-mail falhou:', e && e.message);
+                show('Não consegui consultar agora. Tente de novo em instantes ou avise o ADM.');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function registerSubscriberRemote({ email, name, whatsapp, plan, fingerprint }) {
+            const cleanEmail = normalizeSubscriberEmail(email);
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)) {
+                console.warn('DUO TRADER: e-mail inválido, assinatura não salva no banco.');
+                return Promise.resolve(null);
+            }
+            const fp = String(fingerprint || '');
+            const safeFingerprint = fp.length >= 20 ? fp : (fp + '-duo-trader-receipt').slice(0, 80);
+            return supabaseRpc('register_subscriber', {
+                p_email: cleanEmail,
+                p_name: String(name || '').trim() || 'Assinante DUO TRADER',
+                p_whatsapp: String(whatsapp || '').replace(/\D/g, ''),
+                p_plan: plan === 'trimestral' ? 'trimestral' : 'mensal',
+                p_fingerprint: safeFingerprint
+            }).then(data => {
+                console.info('DUO TRADER: assinante salvo no banco para entrada por e-mail.');
+                return data;
+            }).catch(e => {
+                console.warn('DUO TRADER: não foi possível salvar assinante no banco:', e && e.message);
+                return null;
+            });
+        }
+
         function startSubscriptionCheckout() {
             const feedback = document.getElementById('subscriptionFeedback');
             const name = (document.getElementById('subscriberNameInput')?.value || '').trim();
             const whatsapp = (document.getElementById('subscriberWhatsappInput')?.value || '').replace(/\D/g, '');
-            const email = (document.getElementById('subscriberEmailInput')?.value || '').trim();
+            const email = normalizeSubscriberEmail(document.getElementById('subscriberEmailInput')?.value);
             const show = text => {
                 if (feedback) { feedback.textContent = text; feedback.classList.remove('hidden'); }
             };
@@ -2522,17 +2634,26 @@
                 used.push(fingerprint);
                 const days = plan === 'trimestral' ? 90 : 30;
                 const until = Date.now() + days * 86400000;
+                const subscriberName = (document.getElementById('subscriberNameInput')?.value || '').trim();
+                const subscriberWhatsapp = (document.getElementById('subscriberWhatsappInput')?.value || '').replace(/\D/g, '');
+                const subscriberEmail = normalizeSubscriberEmail(document.getElementById('subscriberEmailInput')?.value);
                 try {
                     localStorage.setItem('duo_trader_used_receipts_v1', JSON.stringify(used.slice(-50)));
                     localStorage.setItem('duo_trader_subscription_v1', JSON.stringify({
                         plan, until, at: Date.now(),
-                        name: (document.getElementById('subscriberNameInput')?.value || '').trim(),
+                        name: subscriberName, email: subscriberEmail,
                         receiptDate: dateLabel, receiptTime: timeMatch ? timeMatch[0] : ''
                     }));
                 } catch (e) {}
+                // Salva no banco (Supabase) para entrar por e-mail em outro aparelho.
+                // Não bloqueia a entrada local se a rede ou o SQL ainda não estiver pronto.
+                registerSubscriberRemote({
+                    email: subscriberEmail, name: subscriberName,
+                    whatsapp: subscriberWhatsapp, plan, fingerprint
+                });
                 showStatus('Comprovante confirmado ✅ Acesso liberado por ' + days + ' dias!', true);
                 leaderUnlocked = false;
-                currentMemberName = (document.getElementById('subscriberNameInput')?.value || '').trim().slice(0, 40) || 'Assinante DUO TRADER';
+                currentMemberName = subscriberName.slice(0, 40) || 'Assinante DUO TRADER';
                 pendingAdmAction = null;
                 setTimeout(finishSiteEntry, 900);
             } catch (e) {
