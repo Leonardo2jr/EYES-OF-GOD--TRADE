@@ -5147,6 +5147,11 @@
                 btn.style.display = 'block';
             });
             const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+            const isMobileUA = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent);
+            const isDesktop = () => !isMobileUA && (window.innerWidth >= 1024 || /windows|macintosh|linux/i.test(navigator.userAgent));
+            const updateInstallLabel = () => { btn.textContent = isDesktop() ? '💻 Baixar para PC' : '📲 Instalar app'; };
+            updateInstallLabel();
+            window.addEventListener('resize', updateInstallLabel);
             btn.style.display = 'block';
             btn.addEventListener('click', async () => {
                 if (deferredPrompt) {
@@ -5154,6 +5159,17 @@
                     await deferredPrompt.userChoice.catch(() => null);
                     deferredPrompt = null;
                     btn.style.display = 'none';
+                } else if (isDesktop()) {
+                    const shortcut = '[InternetShortcut]\r\nURL=https://leonardo2jr.github.io/EYES-OF-GOD--TRADE/\r\n';
+                    const blobUrl = URL.createObjectURL(new Blob([shortcut], { type: 'application/octet-stream' }));
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = 'DUO-TRADER.url';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+                    alert('Baixei o atalho DUO-TRADER.url (não é .exe): mova ele para a Área de Trabalho e clique para abrir.\n\nPara instalar como aplicativo no PC: no Chrome/Edge, abra o menu ⋮ > "Instalar DUO TRADER" ou Apps > "Instalar este site como aplicativo".');
                 } else if (isIOS) {
                     alert('Para instalar: toque em Compartilhar e depois em "Adicionar à Tela de Início".');
                 } else {

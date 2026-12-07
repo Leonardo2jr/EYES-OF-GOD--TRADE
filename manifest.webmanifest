@@ -1,1 +1,32 @@
-{"background_color":"#060608","description":"Sinais, análises XAU/USD, grade multigráfico, chat da comunidade e Meet ao vivo.","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icon.svg","type":"image/svg+xml"},{"purpose":"maskable","sizes":"any","src":"icon.svg","type":"image/svg+xml"}],"lang":"pt-BR","name":"DUO TRADER","orientation":"portrait","scope":"./","short_name":"DUO TRADER","start_url":"./index.html","theme_color":"#060608"}
+{
+  "background_color": "#060608",
+  "description": "Sinais, análises XAU/USD, grade multigráfico, chat da comunidade e Meet ao vivo.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "DUO TRADER",
+  "orientation": "any",
+  "scope": "./",
+  "short_name": "DUO TRADER",
+  "start_url": "./index.html",
+  "theme_color": "#060608"
+}
