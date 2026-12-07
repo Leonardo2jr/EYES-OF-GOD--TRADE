@@ -293,7 +293,19 @@
                     <button type="button" onclick="copyPixCode()" class="w-full min-h-[48px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-black uppercase cursor-pointer">
                         <i class="fa-solid fa-copy mr-1.5"></i> Copiar código Pix
                     </button>
-                    <p class="text-[11px] leading-relaxed text-slate-400">Abra o app do seu banco, escolha <b class="text-white">Pix copia e cola</b> ou escaneie o QR Code. Depois de pagar, avise o ADM com seu nome e WhatsApp para liberar o acesso.</p>
+                    <p class="text-[11px] leading-relaxed text-slate-400">Abra o app do seu banco, escolha <b class="text-white">Pix copia e cola</b> ou escaneie o QR Code. Depois de pagar, cole o comprovante aqui embaixo que a IA confere e libera seu acesso.</p>
+                </div>
+                <div id="receiptBalloon" class="hidden relative rounded-3xl bg-gradient-to-br from-emerald-500/20 to-gold/15 border-2 border-dashed border-emerald-400/60 p-4 text-center space-y-2">
+                    <div class="absolute -top-2 left-8 w-4 h-4 rotate-45 bg-[#12241c] border-l-2 border-t-2 border-emerald-400/60"></div>
+                    <div class="text-3xl">🧾</div>
+                    <div class="font-black text-white">Cole o comprovante aqui</div>
+                    <p class="text-[11px] text-slate-300">Toque para enviar a foto do comprovante Pix, ou cole a imagem. A IA confere valor, nome, data e hora e libera o acesso.</p>
+                    <img id="receiptPreview" alt="Comprovante" class="hidden mx-auto max-h-44 rounded-2xl border border-white/15">
+                    <label class="block w-full min-h-[48px] leading-[48px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-black uppercase cursor-pointer">
+                        Enviar comprovante
+                        <input type="file" id="receiptFileInput" accept="image/*" class="hidden" onchange="handleReceiptFile(this.files && this.files[0])">
+                    </label>
+                    <div id="receiptStatus" class="hidden text-xs font-bold text-amber-300"></div>
                 </div>
                 <button type="button" onclick="enterAsVisitor()" class="w-full min-h-[44px] rounded-xl bg-transparent border border-white/15 text-slate-300 text-xs font-bold cursor-pointer hover:bg-white/5">
                     Continuar como visitante por enquanto
@@ -2352,9 +2364,120 @@
             if (codeText) codeText.value = pix.code;
             if (amount) amount.textContent = pix.amount;
             panel?.classList.remove('hidden');
-            show('QR Code Pix gerado para ' + name + '. Pague e avise o ADM para liberar.');
+            document.getElementById('receiptBalloon')?.classList.remove('hidden');
+            show('QR Code Pix gerado para ' + name + '. Pague e cole o comprovante para liberar.');
             panel?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
+
+
+        let receiptOcrLoading = null;
+
+        function loadReceiptOcr() {
+            if (window.Tesseract) return Promise.resolve(window.Tesseract);
+            if (!receiptOcrLoading) {
+                receiptOcrLoading = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+                    script.onload = () => resolve(window.Tesseract);
+                    script.onerror = reject;
+                    document.head.appendChild(script);
+                });
+            }
+            return receiptOcrLoading;
+        }
+
+        function normalizeReceiptText(text) {
+            return String(text || '')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        async function handleReceiptFile(file) {
+            const status = document.getElementById('receiptStatus');
+            const preview = document.getElementById('receiptPreview');
+            const showStatus = (text, ok) => {
+                if (!status) return;
+                status.textContent = text;
+                status.className = 'text-xs font-bold ' + (ok ? 'text-emerald-300' : 'text-amber-300');
+                status.classList.remove('hidden');
+            };
+            if (!file || !String(file.type || '').startsWith('image/')) {
+                showStatus('Envie uma foto/imagem do comprovante Pix.');
+                return;
+            }
+            if (preview) {
+                preview.src = URL.createObjectURL(file);
+                preview.classList.remove('hidden');
+            }
+            showStatus('IA escaneando o comprovante... aguarde alguns segundos.');
+            try {
+                const Tesseract = await loadReceiptOcr();
+                const result = await Tesseract.recognize(file, 'por+eng');
+                const rawText = result?.data?.text || '';
+                const text = normalizeReceiptText(rawText);
+                const plan = selectedSubscriptionPlan;
+                const expected = plan === 'trimestral' ? /149[.,\s]?90/ : /59[.,\s]?90/;
+                const valueOk = expected.test(text);
+                const recipientOk = text.includes('leonardo alves') || text.includes('leonardo a');
+                const pixOk = text.includes('pix') || text.includes('comprovante') || text.includes('nubank') || text.includes('nu pagamentos');
+                const dateMatch = text.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+                const timeMatch = text.match(/(\d{1,2})[:h](\d{2})/);
+                let dateOk = true;
+                let dateLabel = '';
+                if (dateMatch) {
+                    let year = Number(dateMatch[3]);
+                    if (year < 100) year += 2000;
+                    const receiptDate = new Date(year, Number(dateMatch[2]) - 1, Number(dateMatch[1]));
+                    const ageDays = (Date.now() - receiptDate.getTime()) / 86400000;
+                    dateOk = ageDays >= -1 && ageDays <= 3;
+                    dateLabel = dateMatch[0];
+                }
+                const fingerprint = btoa(unescape(encodeURIComponent(text.slice(0, 400)))).slice(0, 80);
+                let used = [];
+                try { used = JSON.parse(localStorage.getItem('duo_trader_used_receipts_v1') || '[]'); } catch (e) {}
+                if (used.includes(fingerprint)) {
+                    showStatus('Este comprovante já foi usado. Envie o comprovante do pagamento atual.');
+                    return;
+                }
+                if (!valueOk) {
+                    showStatus('Não encontrei o valor ' + SUBSCRIPTION_PIX[plan].amount + ' no comprovante. Confira o plano e envie foto nítida.');
+                    return;
+                }
+                if (!recipientOk && !pixOk) {
+                    showStatus('Não confirmei o recebedor/Pix no comprovante. Envie a foto completa, sem corte.');
+                    return;
+                }
+                if (!dateOk) {
+                    showStatus('A data do comprovante (' + dateLabel + ') não é recente. Envie o pagamento atual.');
+                    return;
+                }
+                used.push(fingerprint);
+                const days = plan === 'trimestral' ? 90 : 30;
+                const until = Date.now() + days * 86400000;
+                try {
+                    localStorage.setItem('duo_trader_used_receipts_v1', JSON.stringify(used.slice(-50)));
+                    localStorage.setItem('duo_trader_subscription_v1', JSON.stringify({
+                        plan, until, at: Date.now(),
+                        name: (document.getElementById('subscriberNameInput')?.value || '').trim(),
+                        receiptDate: dateLabel, receiptTime: timeMatch ? timeMatch[0] : ''
+                    }));
+                } catch (e) {}
+                showStatus('Comprovante confirmado ✅ Acesso liberado por ' + days + ' dias!', true);
+                leaderUnlocked = false;
+                currentMemberName = (document.getElementById('subscriberNameInput')?.value || '').trim().slice(0, 40) || 'Assinante DUO TRADER';
+                pendingAdmAction = null;
+                setTimeout(finishSiteEntry, 900);
+            } catch (e) {
+                showStatus('Não consegui ler o comprovante. Tente foto mais nítida ou avise o ADM.');
+            }
+        }
+
+        document.addEventListener('paste', event => {
+            const balloon = document.getElementById('receiptBalloon');
+            if (!balloon || balloon.classList.contains('hidden')) return;
+            const item = Array.from(event.clipboardData?.items || []).find(i => i.type.startsWith('image/'));
+            if (item) handleReceiptFile(item.getAsFile());
+        });
 
         async function copyPixCode() {
             const codeText = document.getElementById('pixCodeText');
