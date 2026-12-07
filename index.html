@@ -1188,6 +1188,12 @@
         let meetCallAttempts = new Map();
         let meetHandRaised = false;
         let meetChatSeenIds = new Set();
+        let hostDataConnections = new Map();
+        let hostConnection = null;
+        let hostRetryInterval = null;
+        let ntfyConnected = false;
+        let peerBackendConnected = false;
+        let presencePeerIsHost = false;
         const meetInviteFromLink = new URLSearchParams(window.location.search).get('meet') === MEET_INVITE_TOKEN;
 
         let duoAiActive = false;
@@ -1715,7 +1721,7 @@
                 hand: status === 'ONLINE' && inMeet && meetHandRaised,
                 mic: status === 'ONLINE' && inMeet && !meetMicMuted,
                 cam: status === 'ONLINE' && inMeet && Boolean(meetCamStream || meetScreenStream),
-                peerId: 'duo-trader-' + getPresenceId(),
+                peerId: leaderUnlocked ? 'duo-trader-host-' + BACKEND_NAMESPACE : 'duo-trader-' + getPresenceId(),
                 enteredAt: window.__duoEnteredAt || Date.now(),
                 lastSeen: Date.now()
             };
@@ -1725,21 +1731,181 @@
             const payload = currentPresencePayload(status);
             presenceMap.set(payload.id, payload);
             if (hasEnteredSite) {
-                backendPublish(BACKEND_PRESENCE_TOPIC, payload).catch(() => setBackendStatus('Reconectando ao backend...', false));
+                backendPublish(BACKEND_PRESENCE_TOPIC, payload).catch(() => {});
+                if (presencePeerIsHost) broadcastRoster();
+                else if (hostConnection && hostConnection.open) {
+                    try { hostConnection.send({ type: 'presence', payload }); } catch (e) {}
+                }
             }
             renderSavedUsersList();
             renderMeetParticipants();
             syncMeetVideoGrid();
         }
 
-        function setBackendStatus(text, connected) {
-            backendConnected = Boolean(connected);
+        function refreshBackendStatus() {
+            const connected = ntfyConnected || peerBackendConnected;
+            backendConnected = connected;
+            const text = connected ? 'Backend online em tempo real' : 'Reconectando ao backend...';
             const label = document.getElementById('backendStatusText');
             const dot = document.getElementById('backendStatusDot');
             const meetLabel = document.getElementById('meetBackendStatus');
             if (label) label.textContent = text;
             if (meetLabel) meetLabel.textContent = text;
             if (dot) dot.className = 'w-2 h-2 rounded-full ' + (connected ? 'bg-emerald-400 pulse-dot' : 'bg-amber-400');
+        }
+
+        function setBackendStatus(text, connected) {
+            ntfyConnected = Boolean(connected);
+            refreshBackendStatus();
+        }
+
+        function broadcastRoster() {
+            if (!presencePeerIsHost) return;
+            const members = onlineMembers();
+            hostDataConnections.forEach(conn => {
+                if (conn.open) {
+                    try { conn.send({ type: 'roster', members }); } catch (e) {}
+                }
+            });
+        }
+
+        function handleBackendData(data) {
+            if (!data || typeof data !== 'object') return;
+            if (data.type === 'presence' && data.payload && data.payload.id) {
+                presenceMap.set(data.payload.id, data.payload);
+                renderSavedUsersList();
+                renderMeetParticipants();
+                syncMeetVideoGrid();
+                maybeCallMeetPeers();
+                broadcastRoster();
+            } else if (data.type === 'roster' && Array.isArray(data.members)) {
+                const self = presenceMap.get(getPresenceId());
+                presenceMap = new Map(data.members.filter(m => m && m.id).map(m => [m.id, m]));
+                if (self) presenceMap.set(self.id, self);
+                renderSavedUsersList();
+                renderMeetParticipants();
+                syncMeetVideoGrid();
+                maybeCallMeetPeers();
+            } else if (data.type === 'chat' && data.chat && data.chat.id) {
+                if (!meetChatSeenIds.has(data.chat.id)) {
+                    meetChatSeenIds.add(data.chat.id);
+                    appendMeetChat(data.chat.name || 'Membro', data.chat.text || '', data.chat.time);
+                }
+                if (presencePeerIsHost) {
+                    hostDataConnections.forEach(conn => {
+                        if (conn.open) {
+                            try { conn.send(data); } catch (e) {}
+                        }
+                    });
+                }
+            }
+        }
+
+        function connectToHostPeer() {
+            if (!meetPeer || !meetPeer.open || presencePeerIsHost) return;
+            if (hostConnection && (hostConnection.open || hostConnection.peerConnection?.connectionState === 'connecting')) return;
+            try {
+                const conn = meetPeer.connect('duo-trader-host-' + BACKEND_NAMESPACE, { reliable: true });
+                hostConnection = conn;
+                setTimeout(() => {
+                    if (hostConnection === conn && !conn.open) {
+                        try { conn.close(); } catch (e) {}
+                        hostConnection = null;
+                    }
+                }, 8000);
+                conn.on('open', () => {
+                    peerBackendConnected = true;
+                    refreshBackendStatus();
+                    try { conn.send({ type: 'presence', payload: currentPresencePayload('ONLINE') }); } catch (e) {}
+                });
+                conn.on('data', handleBackendData);
+                conn.on('close', () => {
+                    if (hostConnection === conn) hostConnection = null;
+                    peerBackendConnected = false;
+                    refreshBackendStatus();
+                });
+                conn.on('error', () => {
+                    if (hostConnection === conn) hostConnection = null;
+                    peerBackendConnected = false;
+                    refreshBackendStatus();
+                });
+            } catch (e) {}
+        }
+
+        function initPresencePeer() {
+            if (typeof Peer === 'undefined') return;
+            if (meetPeer && !meetPeer.destroyed) {
+                connectToHostPeer();
+                return;
+            }
+            const wantedId = leaderUnlocked
+                ? 'duo-trader-host-' + BACKEND_NAMESPACE
+                : 'duo-trader-' + getPresenceId();
+            presencePeerIsHost = leaderUnlocked;
+            try {
+                meetPeer = new Peer(wantedId, { debug: 0 });
+            } catch (e) {
+                meetPeer = null;
+                return;
+            }
+            meetPeer.on('open', () => {
+                meetPeerReady = true;
+                if (presencePeerIsHost) {
+                    peerBackendConnected = true;
+                    refreshBackendStatus();
+                    broadcastRoster();
+                } else {
+                    connectToHostPeer();
+                }
+                maybeCallMeetPeers();
+            });
+            meetPeer.on('connection', conn => {
+                if (presencePeerIsHost) {
+                    hostDataConnections.set(conn.peer, conn);
+                    conn.on('open', () => {
+                        try { conn.send({ type: 'roster', members: onlineMembers() }); } catch (e) {}
+                    });
+                    conn.on('data', handleBackendData);
+                    conn.on('close', () => hostDataConnections.delete(conn.peer));
+                    conn.on('error', () => hostDataConnections.delete(conn.peer));
+                } else {
+                    conn.on('data', handleBackendData);
+                }
+            });
+            meetPeer.on('call', call => {
+                const inMeet = !document.getElementById('fullScreenMeetModal')?.classList.contains('hidden');
+                if (!inMeet) { try { call.close(); } catch (e) {} return; }
+                call.answer(localMeetStream());
+                registerMeetCall(call);
+            });
+            meetPeer.on('error', error => {
+                if (error && error.type !== 'unavailable-id') return;
+                meetPeerReady = false;
+                if (presencePeerIsHost && error && error.type === 'unavailable-id') {
+                    // Outro ADM já é o host: entra como membro conectado a ele.
+                    try { meetPeer.destroy(); } catch (e) {}
+                    meetPeer = null;
+                    presencePeerIsHost = false;
+                    const wasAdm = leaderUnlocked;
+                    leaderUnlocked = false;
+                    initPresencePeer();
+                    leaderUnlocked = wasAdm;
+                }
+            });
+            clearInterval(hostRetryInterval);
+            hostRetryInterval = setInterval(connectToHostPeer, 12000);
+        }
+
+        function resetPresencePeerForRole() {
+            hostDataConnections.forEach(conn => { try { conn.close(); } catch (e) {} });
+            hostDataConnections.clear();
+            if (hostConnection) { try { hostConnection.close(); } catch (e) {} hostConnection = null; }
+            if (meetPeer) { try { meetPeer.destroy(); } catch (e) {} meetPeer = null; }
+            meetPeerReady = false;
+            peerBackendConnected = false;
+            presencePeerIsHost = false;
+            refreshBackendStatus();
+            if (hasEnteredSite) initPresencePeer();
         }
 
         function connectBackend() {
@@ -1843,6 +2009,7 @@
                 status: 'ONLINE'
             });
             connectBackend();
+            initPresencePeer();
             publishPresence('ONLINE');
             syncLeaderPanelUI();
             const action = pendingAdmAction;
@@ -2763,6 +2930,7 @@
                 msg.textContent = 'Acesso ADM liberado.';
             }
             syncLeaderPanelUI();
+            resetPresencePeerForRole();
             publishPresence('ONLINE');
             renderSavedUsersList();
         }
@@ -2773,6 +2941,7 @@
             closeLiderMembrosModal();
             syncLeaderPanelUI();
             updateSessionBadgeUI({ nome: currentMemberName || 'Visitante', isAdm: false, status: 'ONLINE' });
+            resetPresencePeerForRole();
             publishPresence('ONLINE');
             renderSavedUsersList();
         }
@@ -2867,23 +3036,8 @@
         }
 
         function initMeetPeer() {
-            if (meetPeer || typeof Peer === 'undefined') return;
-            try {
-                meetPeer = new Peer('duo-trader-' + getPresenceId(), { debug: 0 });
-                meetPeer.on('open', () => {
-                    meetPeerReady = true;
-                    maybeCallMeetPeers();
-                });
-                meetPeer.on('call', call => {
-                    const inMeet = !document.getElementById('fullScreenMeetModal')?.classList.contains('hidden');
-                    if (!inMeet) { try { call.close(); } catch (e) {} return; }
-                    call.answer(localMeetStream());
-                    registerMeetCall(call);
-                });
-                meetPeer.on('error', () => { meetPeerReady = false; });
-            } catch (e) {
-                meetPeer = null;
-            }
+            initPresencePeer();
+            connectToHostPeer();
         }
 
         function localMeetStream() {
@@ -3204,7 +3358,13 @@
                 time: Date.now()
             };
             input.value = '';
-            if (backendConnected) {
+            if (presencePeerIsHost || (hostConnection && hostConnection.open)) {
+                handleBackendData({ type: 'chat', chat });
+                if (!presencePeerIsHost) {
+                    try { hostConnection.send({ type: 'chat', chat }); } catch (e) {}
+                }
+                backendPublish(BACKEND_CHAT_TOPIC, chat).catch(() => {});
+            } else if (backendConnected) {
                 backendPublish(BACKEND_CHAT_TOPIC, chat).catch(() => {
                     if (!meetChatSeenIds.has(chat.id)) {
                         meetChatSeenIds.add(chat.id);
