@@ -6,6 +6,13 @@
     <title>DUO TRADER XAU/USD | Portal Oficial & L&L-TraderPro</title>
     <meta name="description" content="DUO TRADER: sinais, análises XAU/USD, grade multigráfico, chat da comunidade e Meet ao vivo. Informar, analisar, operar e evoluir.">
     <meta name="theme-color" content="#060608">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DUO TRADER">
     <meta property="og:title" content="DUO TRADER XAU/USD">
     <meta property="og:description" content="Sinais, análises e comunidade de trading. Informar • Analisar • Operar • Evoluir.">
     <meta property="og:type" content="website">
@@ -4969,6 +4976,38 @@
             resizeCanvas();
             liveCandleRafId = requestAnimationFrame(renderFrame);
         }
+    </script>
+    <button id="installAppBtn" type="button" style="display:none;position:fixed;left:14px;bottom:86px;z-index:9998;background:linear-gradient(135deg,#f5d76e,#d4af37);color:#111;border:0;border-radius:999px;padding:12px 18px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;">📲 Instalar app</button>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+        }
+        (function () {
+            const btn = document.getElementById('installAppBtn');
+            let deferredPrompt = null;
+            const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            if (standalone) return;
+            window.addEventListener('beforeinstallprompt', (event) => {
+                event.preventDefault();
+                deferredPrompt = event;
+                btn.style.display = 'block';
+            });
+            const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+            if (isIOS) btn.style.display = 'block';
+            btn.addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    await deferredPrompt.userChoice.catch(() => null);
+                    deferredPrompt = null;
+                    btn.style.display = 'none';
+                } else if (isIOS) {
+                    alert('Para instalar: toque em Compartilhar e depois em "Adicionar à Tela de Início".');
+                } else {
+                    alert('Para instalar: abra o menu do navegador (⋮) e toque em "Instalar app" ou "Adicionar à tela inicial".');
+                }
+            });
+            window.addEventListener('appinstalled', () => { btn.style.display = 'none'; });
+        })();
     </script>
 </body>
 </html>

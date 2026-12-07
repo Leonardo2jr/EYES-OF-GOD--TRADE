@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#060608"/>
+  <rect x="24" y="24" width="464" height="464" rx="80" fill="none" stroke="#d4af37" stroke-width="10"/>
+  <polyline points="96,360 176,300 240,330 330,210 420,140" fill="none" stroke="#d4af37" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="420,140 372,146 408,182" fill="#d4af37"/>
+  <text x="256" y="452" font-family="Arial, sans-serif" font-size="72" font-weight="bold" fill="#f5d76e" text-anchor="middle">DUO</text>
+</svg>
