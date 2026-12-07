@@ -837,6 +837,57 @@
 
     </div>
 
+    <!-- Chat público (todos os membros logados) -->
+    <button type="button" id="publicChatFab" onclick="togglePublicChat()"
+            class="hidden fixed right-3 sm:right-5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[90] min-h-[52px] pl-4 pr-5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian font-black text-sm shadow-2xl items-center gap-2 cursor-pointer hover:brightness-110 transition">
+        <i class="fa-solid fa-comments"></i>
+        <span>Chat Público</span>
+        <span id="publicChatUnread" class="hidden absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-black items-center justify-center border-2 border-[#060608]">0</span>
+    </button>
+
+    <section id="publicChatPanel" class="hidden fixed right-2 sm:right-5 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[95] w-[min(96vw,410px)] h-[min(82dvh,660px)] flex-col rounded-3xl bg-[#0a0a0f] border border-gold/45 shadow-2xl overflow-hidden">
+        <header class="px-4 py-3 bg-gradient-to-r from-[#171207] via-[#0d0d13] to-[#171207] border-b border-gold/30 flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gold/15 border border-gold/35 text-gold flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-comments"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="font-black text-white uppercase tracking-wide text-sm">Chat Público</div>
+                    <div class="text-[11px] text-slate-400 truncate">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 pulse-dot mr-1"></span>
+                        <span id="publicChatOnlineCount">1 online</span> • todos os membros
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="publicChatClearBtn" onclick="clearPublicChat()" title="Limpar chat (ADM)"
+                        class="hidden w-10 h-10 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 cursor-pointer items-center justify-center">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+                <button type="button" onclick="togglePublicChat(false)" aria-label="Fechar chat público"
+                        class="w-10 h-10 rounded-xl bg-[#1a1a24] hover:bg-[#262635] border border-white/15 text-white cursor-pointer flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </header>
+        <div id="publicChatMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-0 bg-[radial-gradient(circle_at_top,rgba(212,175,55,0.08),transparent_45%),#07070b]"></div>
+        <div class="px-3 pt-2 flex items-center gap-1 shrink-0">
+            <button type="button" onclick="insertPublicChatEmoji('🔥')" class="w-9 h-9 rounded-lg hover:bg-white/5 cursor-pointer">🔥</button>
+            <button type="button" onclick="insertPublicChatEmoji('🚀')" class="w-9 h-9 rounded-lg hover:bg-white/5 cursor-pointer">🚀</button>
+            <button type="button" onclick="insertPublicChatEmoji('📈')" class="w-9 h-9 rounded-lg hover:bg-white/5 cursor-pointer">📈</button>
+            <button type="button" onclick="insertPublicChatEmoji('💰')" class="w-9 h-9 rounded-lg hover:bg-white/5 cursor-pointer">💰</button>
+            <button type="button" onclick="insertPublicChatEmoji('👏')" class="w-9 h-9 rounded-lg hover:bg-white/5 cursor-pointer">👏</button>
+            <span class="ml-auto text-[10px] font-mono text-slate-500">seja respeitoso</span>
+        </div>
+        <form onsubmit="sendPublicChatMessage(event)" class="p-3 pt-1.5 flex gap-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <input type="text" id="publicChatInput" maxlength="500" autocomplete="off" placeholder="Mensagem para todos..."
+                   class="flex-1 min-w-0 min-h-[48px] bg-[#12121b] border border-white/15 focus:border-gold rounded-2xl px-3.5 py-2.5 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none">
+            <button type="submit" aria-label="Enviar mensagem pública" class="w-[48px] min-h-[48px] rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian font-black cursor-pointer hover:brightness-110">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </form>
+    </section>
+
     <!-- ===================================================================== -->
     <!-- MODAL LÍDER / MEMBROS (USUÁRIOS ONLINE/OFFLINE) -->
     <!-- ===================================================================== -->
@@ -1102,6 +1153,7 @@
         const MEET_INVITE_TOKEN = 'XxvGZz_2sX4n_KqjSc5wZg-2';
         const BACKEND_PRESENCE_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-presence';
         const BACKEND_CHAT_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-meet-chat';
+        const BACKEND_PUBLIC_CHAT_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-public-chat';
         const STORAGE_USERS_KEY = 'duo_trader_saved_users_v1';
         const STORAGE_SESSION_KEY = 'duo_trader_active_session_v1';
         const STORAGE_MGMT_KEY = 'duo_trader_mgmt_state_v1';
@@ -1188,6 +1240,9 @@
         let meetCallAttempts = new Map();
         let meetHandRaised = false;
         let meetChatSeenIds = new Set();
+        let publicChatMessages = [];
+        let publicChatSeenIds = new Set();
+        let publicChatUnread = 0;
         let hostDataConnections = new Map();
         let hostConnection = null;
         let hostRetryInterval = null;
@@ -1786,6 +1841,15 @@
                 renderMeetParticipants();
                 syncMeetVideoGrid();
                 maybeCallMeetPeers();
+            } else if ((data.type === 'public-chat' || data.type === 'public-chat-delete' || data.type === 'public-chat-clear') && data.chat) {
+                receivePublicChatEvent(data.chat);
+                if (presencePeerIsHost) {
+                    hostDataConnections.forEach(conn => {
+                        if (conn.open) {
+                            try { conn.send(data); } catch (e) {}
+                        }
+                    });
+                }
             } else if (data.type === 'chat' && data.chat && data.chat.id) {
                 if (!meetChatSeenIds.has(data.chat.id)) {
                     meetChatSeenIds.add(data.chat.id);
@@ -1916,7 +1980,7 @@
             }
             setBackendStatus('Conectando ao backend...', false);
             const source = new EventSource(
-                'https://ntfy.sh/' + BACKEND_PRESENCE_TOPIC + ',' + BACKEND_CHAT_TOPIC + '/sse?since=10m'
+                'https://ntfy.sh/' + BACKEND_PRESENCE_TOPIC + ',' + BACKEND_CHAT_TOPIC + ',' + BACKEND_PUBLIC_CHAT_TOPIC + '/sse?since=12h'
             );
             backendClient = source;
             source.onopen = () => {
@@ -1930,6 +1994,10 @@
                 if (!envelope || envelope.event !== 'message' || !envelope.message) return;
                 let payload;
                 try { payload = JSON.parse(envelope.message); } catch (e) { return; }
+                if (envelope.topic === BACKEND_PUBLIC_CHAT_TOPIC) {
+                    receivePublicChatEvent(payload);
+                    return;
+                }
                 if (envelope.topic === BACKEND_CHAT_TOPIC) {
                     if (payload && payload.id && !meetChatSeenIds.has(payload.id)) {
                         meetChatSeenIds.add(payload.id);
@@ -2008,6 +2076,11 @@
                 isAdm: leaderUnlocked,
                 status: 'ONLINE'
             });
+            const chatFab = document.getElementById('publicChatFab');
+            if (chatFab) {
+                chatFab.classList.remove('hidden');
+                chatFab.classList.add('flex');
+            }
             connectBackend();
             initPresencePeer();
             publishPresence('ONLINE');
@@ -2077,6 +2150,8 @@
             if (onlineEl) onlineEl.textContent = String(online.length);
             if (meetEl) meetEl.textContent = String(inMeet.length);
             if (badgeEl) badgeEl.textContent = String(online.length);
+            const publicOnlineEl = document.getElementById('publicChatOnlineCount');
+            if (publicOnlineEl) publicOnlineEl.textContent = online.length + (online.length === 1 ? ' online' : ' online');
             if (!container) return;
             const query = (document.getElementById('membersSearchInput')?.value || '').trim().toLowerCase();
             const visible = query ? members.filter(m => String(m.name || '').toLowerCase().includes(query)) : members;
@@ -2113,6 +2188,144 @@
                         </div>
                     </div>`;
             }).join('');
+        }
+
+
+        function togglePublicChat(force) {
+            const panel = document.getElementById('publicChatPanel');
+            if (!panel) return;
+            const open = typeof force === 'boolean' ? force : panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !open);
+            panel.classList.toggle('flex', open);
+            const clearBtn = document.getElementById('publicChatClearBtn');
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !leaderUnlocked);
+                clearBtn.classList.toggle('flex', leaderUnlocked);
+            }
+            if (open) {
+                publicChatUnread = 0;
+                syncPublicChatUnread();
+                renderPublicChat();
+                setTimeout(() => document.getElementById('publicChatInput')?.focus(), 60);
+            }
+        }
+
+        function syncPublicChatUnread() {
+            const badge = document.getElementById('publicChatUnread');
+            if (!badge) return;
+            badge.textContent = publicChatUnread > 99 ? '99+' : String(publicChatUnread);
+            badge.classList.toggle('hidden', publicChatUnread < 1);
+            badge.classList.toggle('flex', publicChatUnread >= 1);
+        }
+
+        function renderPublicChat() {
+            const box = document.getElementById('publicChatMessages');
+            if (!box) return;
+            if (!publicChatMessages.length) {
+                box.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center gap-2 p-6">
+                    <div class="w-14 h-14 rounded-2xl bg-gold/15 border border-gold/35 text-gold flex items-center justify-center text-xl"><i class="fa-solid fa-comments"></i></div>
+                    <div class="font-black text-white">Chat público DUO TRADER</div>
+                    <p class="text-xs text-slate-400 max-w-[260px]">Mande a primeira mensagem para todos os membros online.</p>
+                </div>`;
+                return;
+            }
+            box.innerHTML = publicChatMessages.map(chat => {
+                const own = chat.senderId === getPresenceId();
+                const when = chat.time ? new Date(chat.time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+                return `<div class="flex ${own ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[86%] flex gap-2 ${own ? 'flex-row-reverse' : ''}">
+                        <div class="w-8 h-8 rounded-full shrink-0 ${chat.isAdm ? 'bg-gradient-to-br from-[#F3E5AB] to-[#AA8220] text-obsidian' : 'bg-[#1b1b26] text-gold border border-gold/30'} font-black text-[10px] flex items-center justify-center">${escapeHtml(memberInitials(chat.name))}</div>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5 ${own ? 'justify-end' : ''}">
+                                <span class="text-[11px] font-black ${chat.isAdm ? 'text-gold' : 'text-slate-200'}">${escapeHtml(chat.name || 'Membro')}</span>
+                                ${chat.isAdm ? '<span class="px-1.5 py-px rounded bg-gold/15 border border-gold/40 text-[9px] font-mono font-black text-gold">ADM</span>' : ''}
+                                <span class="text-[10px] font-mono text-slate-500">${escapeHtml(when)}</span>
+                                ${leaderUnlocked ? `<button type="button" onclick="deletePublicChatMessage('${escapeHtml(chat.id)}')" aria-label="Apagar mensagem" class="text-rose-300/70 hover:text-rose-300 text-[10px] cursor-pointer"><i class="fa-solid fa-trash"></i></button>` : ''}
+                            </div>
+                            <div class="mt-0.5 px-3 py-2 rounded-2xl ${own ? 'rounded-tr-md bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian font-semibold' : 'rounded-tl-md bg-[#14141d] border border-white/10 text-slate-100'} text-sm break-words [overflow-wrap:anywhere]">${escapeHtml(chat.text)}</div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function receivePublicChatEvent(chat) {
+            if (!chat || typeof chat !== 'object') return;
+            if (chat.kind === 'delete' && chat.id) {
+                publicChatMessages = publicChatMessages.filter(m => m.id !== chat.id);
+                renderPublicChat();
+                return;
+            }
+            if (chat.kind === 'clear') {
+                publicChatMessages = [];
+                renderPublicChat();
+                return;
+            }
+            if (!chat.id || !chat.text || publicChatSeenIds.has(chat.id)) return;
+            publicChatSeenIds.add(chat.id);
+            publicChatMessages.push(chat);
+            publicChatMessages.sort((a, b) => Number(a.time || 0) - Number(b.time || 0));
+            if (publicChatMessages.length > 120) publicChatMessages = publicChatMessages.slice(-120);
+            const panel = document.getElementById('publicChatPanel');
+            const panelOpen = panel && !panel.classList.contains('hidden');
+            if (!panelOpen && chat.senderId !== getPresenceId() && Number(chat.time || 0) > Date.now() - 20000) {
+                publicChatUnread += 1;
+                syncPublicChatUnread();
+            }
+            renderPublicChat();
+        }
+
+        function broadcastPublicChatEvent(chat, type = 'public-chat') {
+            if (presencePeerIsHost) {
+                hostDataConnections.forEach(conn => {
+                    if (conn.open) {
+                        try { conn.send({ type, chat }); } catch (e) {}
+                    }
+                });
+            } else if (hostConnection && hostConnection.open) {
+                try { hostConnection.send({ type, chat }); } catch (e) {}
+            }
+            backendPublish(BACKEND_PUBLIC_CHAT_TOPIC, chat).catch(() => {});
+        }
+
+        function sendPublicChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('publicChatInput');
+            const text = (input?.value || '').trim().slice(0, 500);
+            if (!text) return;
+            const chat = {
+                id: 'pub_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9),
+                senderId: getPresenceId(),
+                name: currentMemberName || 'Membro',
+                isAdm: leaderUnlocked,
+                text,
+                time: Date.now()
+            };
+            input.value = '';
+            receivePublicChatEvent(chat);
+            broadcastPublicChatEvent(chat);
+        }
+
+        function deletePublicChatMessage(id) {
+            if (!leaderUnlocked) return;
+            const event = { kind: 'delete', id, time: Date.now() };
+            receivePublicChatEvent(event);
+            broadcastPublicChatEvent(event, 'public-chat-delete');
+        }
+
+        function clearPublicChat() {
+            if (!leaderUnlocked) return;
+            const event = { kind: 'clear', id: 'clear_' + Date.now().toString(36), time: Date.now() };
+            receivePublicChatEvent(event);
+            broadcastPublicChatEvent(event, 'public-chat-clear');
+        }
+
+        function insertPublicChatEmoji(emoji) {
+            const input = document.getElementById('publicChatInput');
+            if (!input) return;
+            input.value = (input.value + emoji).slice(0, 500);
+            input.focus();
         }
 
         function escapeHtml(str) {
