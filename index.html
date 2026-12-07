@@ -1005,6 +1005,11 @@
         </div>
     </div>
 
+    <button type="button" id="aulasFab" onclick="openMeetRecordings()"
+            class="hidden fixed left-3 sm:left-5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[90] min-h-[52px] pl-4 pr-5 rounded-full bg-[#171722] border border-gold/50 text-gold font-black text-sm shadow-2xl items-center gap-2 cursor-pointer hover:bg-[#1f1f2e] transition">
+        <i class="fa-solid fa-folder-open"></i><span>Aulas gravadas</span>
+    </button>
+
     <!-- Chat público (todos os membros logados) -->
     <button type="button" id="publicChatFab" onclick="togglePublicChat()"
             class="hidden fixed right-3 sm:right-5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[90] min-h-[52px] pl-4 pr-5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian font-black text-sm shadow-2xl items-center gap-2 cursor-pointer hover:brightness-110 transition">
@@ -1313,13 +1318,13 @@
             </aside>
         </div>
 
-        <div id="meetRecordingsPanel" class="hidden absolute inset-0 z-[60] bg-black/80 backdrop-blur-sm items-center justify-center p-3">
+        <div id="meetRecordingsPanel" class="hidden fixed inset-0 z-[130] bg-black/80 backdrop-blur-sm items-center justify-center p-3">
             <div class="w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-3xl bg-[#0c0c12] border border-gold/35 p-4 sm:p-5 shadow-2xl">
                 <div class="flex items-center justify-between gap-3 mb-1">
                     <h3 class="text-white font-black text-base">📁 Aulas gravadas</h3>
                     <button type="button" onclick="closeMeetRecordings()" aria-label="Fechar" class="w-11 h-11 rounded-xl bg-[#171722] border border-white/10 text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
                 </div>
-                <p class="text-[11px] text-slate-400 mb-3">Ao parar a gravação, a aula salva aqui automaticamente neste aparelho. Toque em assistir ou baixar para enviar onde quiser.</p>
+                <p class="text-[11px] text-slate-400 mb-3">Todas as aulas gravadas pelo ADM ficam aqui para quem entrou no site. Toque em assistir ou baixar.</p>
                 <video id="meetRecordingPlayer" controls playsinline class="hidden w-full rounded-2xl bg-black mb-3" style="max-height:46dvh"></video>
                 <div id="meetRecordingsList" class="space-y-2"></div>
             </div>
@@ -1506,6 +1511,8 @@
         let meetRecordTimerInterval = null;
         let meetRecordRaf = null;
         let meetRecordAudioCtx = null;
+        let remoteAulas = [];
+        let aulaTransfers = new Map();
         let publicChatMessages = [];
         let publicChatSeenIds = new Set();
         let publicChatUnread = 0;
@@ -2092,7 +2099,7 @@
             });
         }
 
-        function handleBackendData(data) {
+        function handleBackendData(data, conn) {
             if (!data || typeof data !== 'object') return;
             if (data.type === 'presence' && data.payload && data.payload.id) {
                 presenceMap.set(data.payload.id, data.payload);
@@ -2127,6 +2134,21 @@
                         }
                     });
                 }
+            } else if (data.type === 'aulas-list-request' && presencePeerIsHost && conn) {
+                listMeetRecordings().then(items => {
+                    try { conn.send({ type: 'aulas-list', items: items.map(({ blob, ...meta }) => meta) }); } catch (e) {}
+                }).catch(() => {});
+            } else if (data.type === 'aulas-list' && Array.isArray(data.items)) {
+                remoteAulas = data.items;
+                const panel = document.getElementById('meetRecordingsPanel');
+                if (panel && !panel.classList.contains('hidden')) renderMeetRecordings();
+            } else if (data.type === 'aulas-file-request' && presencePeerIsHost && conn && data.id) {
+                sendAulaFile(conn, data.id, data.requestId);
+            } else if (data.type === 'aulas-file-chunk' && data.requestId) {
+                receiveAulaChunk(data);
+            } else if (data.type === 'aulas-file-error' && data.requestId) {
+                const tr = aulaTransfers.get(data.requestId);
+                if (tr) { aulaTransfers.delete(data.requestId); setAulaStatus(tr.id, 'Aula não encontrada no aparelho do ADM.'); }
             } else if (data.type === 'chat' && data.chat && data.chat.id) {
                 receiveMeetChatEvent(data.chat);
                 if (presencePeerIsHost) {
@@ -2156,7 +2178,7 @@
                     refreshBackendStatus();
                     try { conn.send({ type: 'presence', payload: currentPresencePayload('ONLINE') }); } catch (e) {}
                 });
-                conn.on('data', handleBackendData);
+                conn.on('data', d => handleBackendData(d, conn));
                 conn.on('close', () => {
                     if (hostConnection === conn) hostConnection = null;
                     peerBackendConnected = false;
@@ -2203,11 +2225,11 @@
                     conn.on('open', () => {
                         try { conn.send({ type: 'roster', members: onlineMembers() }); } catch (e) {}
                     });
-                    conn.on('data', handleBackendData);
+                    conn.on('data', d => handleBackendData(d, conn));
                     conn.on('close', () => hostDataConnections.delete(conn.peer));
                     conn.on('error', () => hostDataConnections.delete(conn.peer));
                 } else {
-                    conn.on('data', handleBackendData);
+                    conn.on('data', d => handleBackendData(d, conn));
                 }
             });
             meetPeer.on('call', call => {
@@ -2562,6 +2584,8 @@
                 isAdm: leaderUnlocked,
                 status: 'ONLINE'
             });
+            const aulasFab = document.getElementById('aulasFab');
+            if (aulasFab) { aulasFab.classList.remove('hidden'); aulasFab.classList.add('flex'); }
             const chatFab = document.getElementById('publicChatFab');
             if (chatFab) {
                 chatFab.classList.remove('hidden');
@@ -3851,7 +3875,7 @@
         }
         async function toggleMeetRecording() {
             if (!leaderUnlocked) return;
-            if (meetRecorder && meetRecorder.state === 'recording') { meetRecorder.stop(); return; }
+            if (meetRecorder && meetRecorder.state === 'recording') { try { meetRecorder.requestData(); } catch (e) {} setTimeout(() => { try { meetRecorder && meetRecorder.stop(); } catch (e) {} }, 350); return; }
             if (typeof MediaRecorder === 'undefined') { showMeetToast('Este navegador não grava vídeo. Abra no Chrome para gravar a aula.'); return; }
             try {
                 const canvas = document.createElement('canvas'); canvas.width = 1280; canvas.height = 720;
@@ -3890,9 +3914,11 @@
                     meetRecordAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
                     const dest = meetRecordAudioCtx.createMediaStreamDestination();
                     const addAudio = (s) => { if (s && s.getAudioTracks().length) { try { meetRecordAudioCtx.createMediaStreamSource(new MediaStream(s.getAudioTracks())).connect(dest); } catch (e) {} } };
-                    addAudio(meetCamStream); addAudio(meetScreenStream);
-                    meetRemoteStreams.forEach(addAudio);
-                    dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+                    let audioSources = 0;
+                    const addAudioCounted = (s2) => { if (s2 && s2.getAudioTracks().length) audioSources++; addAudio(s2); };
+                    addAudioCounted(meetCamStream); addAudioCounted(meetScreenStream);
+                    meetRemoteStreams.forEach(addAudioCounted);
+                    if (audioSources) dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
                 } catch (e) {}
                 const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
                 meetRecordChunks = [];
@@ -3909,7 +3935,8 @@
                     if (!blob.size) { showMeetToast('Gravação vazia, nada foi salvo.'); return; }
                     try {
                         await saveMeetRecording(blob, duration);
-                        showMeetToast('✅ Aula salva na pasta Aulas gravadas');
+                        showMeetToast('✅ Aula salva na pasta Aulas gravadas para todos');
+                        listMeetRecordings().then(items => { hostDataConnections.forEach(c => { if (c.open) { try { c.send({ type: 'aulas-list', items: items.map(({ blob, ...meta }) => meta) }); } catch (e) {} } }); }).catch(() => {});
                         const panel = document.getElementById('meetRecordingsPanel');
                         if (panel && !panel.classList.contains('hidden')) renderMeetRecordings();
                     } catch (e) { showMeetToast('Não consegui salvar a aula neste aparelho (espaço?).'); }
@@ -3924,35 +3951,92 @@
         async function renderMeetRecordings() {
             const list = document.getElementById('meetRecordingsList');
             if (!list) return;
-            list.innerHTML = '<p class="text-xs text-slate-400">Carregando...</p>';
-            let items = [];
-            try { items = await listMeetRecordings(); } catch (e) {}
-            if (!items.length) { list.innerHTML = '<p class="text-xs text-slate-400">Nenhuma aula gravada ainda. Toque em <b class="text-white">Gravar aula</b> e, ao parar, ela aparece aqui automaticamente.</p>'; return; }
+            let local = [];
+            try { local = await listMeetRecordings(); } catch (e) {}
+            const localIds = new Set(local.map(x => x.id));
+            const remoteOnly = (remoteAulas || []).filter(x => !localIds.has(x.id)).map(x => ({ ...x, remote: true }));
+            const items = [...local, ...remoteOnly].sort((a, b) => b.createdAt - a.createdAt);
+            if (!items.length) {
+                list.innerHTML = leaderUnlocked
+                    ? '<p class="text-xs text-slate-400">Nenhuma aula gravada ainda. Toque em <b class="text-white">Gravar aula</b> no Meet e, ao parar, ela aparece aqui automaticamente para todos.</p>'
+                    : '<p class="text-xs text-slate-400">' + ((hostConnection && hostConnection.open) ? 'Nenhuma aula gravada ainda.' : 'As aulas aparecem aqui quando o ADM estiver online no site. Se você já baixou alguma, ela fica salva neste aparelho.') + '</p>';
+                return;
+            }
             list.innerHTML = items.map(it => `
                 <div class="flex flex-wrap items-center gap-2 rounded-2xl bg-[#12121b] border border-white/10 px-3 py-2.5">
                     <div class="flex-1 min-w-[160px]">
                         <div class="text-xs font-black text-white">${escapeHtml(it.name)}</div>
-                        <div class="text-[11px] text-slate-400">${fmtRecTime(it.durationSec)} • ${(it.size / 1048576).toFixed(1)} MB</div>
+                        <div class="text-[11px] text-slate-400">${fmtRecTime(it.durationSec)} • ${(it.size / 1048576).toFixed(1)} MB${it.remote ? ' • do ADM' : ''}</div>
+                        <div id="aulaStatus-${it.id}" class="text-[11px] text-amber-300 font-bold"></div>
                     </div>
                     <button type="button" onclick="playMeetRecording('${it.id}')" class="min-h-[40px] px-3 rounded-xl bg-gold text-obsidian text-xs font-black cursor-pointer">▶ Assistir</button>
                     <button type="button" onclick="downloadMeetRecording('${it.id}')" class="min-h-[40px] px-3 rounded-xl bg-[#171722] border border-white/15 text-slate-200 text-xs font-black cursor-pointer">Baixar</button>
-                    <button type="button" onclick="deleteMeetRecording('${it.id}')" aria-label="Apagar aula" class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                    ${leaderUnlocked && !it.remote ? `<button type="button" onclick="deleteMeetRecording('${it.id}')" aria-label="Apagar aula" class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 cursor-pointer"><i class="fa-solid fa-trash"></i></button>` : ''}
                 </div>`).join('');
+        }
+        function setAulaStatus(id, text) { const el = document.getElementById('aulaStatus-' + id); if (el) el.textContent = text; }
+        async function sendAulaFile(conn, id, requestId) {
+            try {
+                const it = await getMeetRecording(id);
+                if (!it || !it.blob) { conn.send({ type: 'aulas-file-error', requestId }); return; }
+                const buf = await it.blob.arrayBuffer();
+                const CHUNK = 262144;
+                const total = Math.max(1, Math.ceil(buf.byteLength / CHUNK));
+                for (let i = 0; i < total; i++) {
+                    while (conn.dataChannel && conn.dataChannel.bufferedAmount > 1048576) await new Promise(r => setTimeout(r, 120));
+                    if (!conn.open) return;
+                    conn.send({ type: 'aulas-file-chunk', requestId, id, index: i, total, name: it.name, createdAt: it.createdAt, durationSec: it.durationSec, mime: it.type, data: buf.slice(i * CHUNK, (i + 1) * CHUNK) });
+                }
+            } catch (e) { try { conn.send({ type: 'aulas-file-error', requestId }); } catch (err) {} }
+        }
+        async function receiveAulaChunk(data) {
+            const tr = aulaTransfers.get(data.requestId);
+            if (!tr) return;
+            tr.chunks[data.index] = data.data;
+            tr.received++;
+            setAulaStatus(tr.id, 'Recebendo aula do ADM... ' + Math.round(tr.received / data.total * 100) + '%');
+            if (tr.received < data.total) return;
+            aulaTransfers.delete(data.requestId);
+            const blob = new Blob(tr.chunks, { type: data.mime || 'video/webm' });
+            try {
+                const db = await meetRecordingsDb();
+                const item = { id: data.id, name: data.name, createdAt: data.createdAt, durationSec: data.durationSec, size: blob.size, type: blob.type, blob };
+                await new Promise((resolve, reject) => { const tx = db.transaction('aulas', 'readwrite'); tx.objectStore('aulas').put(item); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+            } catch (e) {}
+            setAulaStatus(tr.id, '');
+            if (tr.action === 'download') triggerAulaDownload(blob, data.name, data.mime);
+            else showAulaPlayer(blob);
+            renderMeetRecordings();
+        }
+        function showAulaPlayer(blob) {
+            const player = document.getElementById('meetRecordingPlayer');
+            if (player) { player.src = URL.createObjectURL(blob); player.classList.remove('hidden'); player.play().catch(() => {}); }
+        }
+        function triggerAulaDownload(blob, name, mime) {
+            const ext = (mime || '').includes('mp4') ? 'mp4' : 'webm';
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = String(name || 'aula').replace(/[^\wÀ-ÿ -]/g, '') + '.' + ext;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }
+        function requestRemoteAula(id, action) {
+            if (!hostConnection || !hostConnection.open) { setAulaStatus(id, 'ADM offline agora. Tente quando ele estiver online no site.'); return; }
+            const requestId = 'req-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+            aulaTransfers.set(requestId, { id, action, chunks: [], received: 0 });
+            setAulaStatus(id, 'Pedindo aula ao ADM...');
+            try { hostConnection.send({ type: 'aulas-file-request', id, requestId }); } catch (e) { setAulaStatus(id, 'Falha ao pedir a aula.'); }
         }
         async function getMeetRecording(id) { return (await listMeetRecordings()).find(x => x.id === id); }
         async function playMeetRecording(id) {
-            const it = await getMeetRecording(id); if (!it) return;
-            const player = document.getElementById('meetRecordingPlayer');
-            if (player) { player.src = URL.createObjectURL(it.blob); player.classList.remove('hidden'); player.play().catch(() => {}); }
+            const it = await getMeetRecording(id);
+            if (!it || !it.blob) { requestRemoteAula(id, 'play'); return; }
+            showAulaPlayer(it.blob);
         }
         async function downloadMeetRecording(id) {
-            const it = await getMeetRecording(id); if (!it) return;
-            const ext = (it.type || '').includes('mp4') ? 'mp4' : 'webm';
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(it.blob);
-            a.download = it.name.replace(/[^\wÀ-ÿ -]/g, '') + '.' + ext;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+            const it = await getMeetRecording(id);
+            if (!it || !it.blob) { requestRemoteAula(id, 'download'); return; }
+            triggerAulaDownload(it.blob, it.name, it.type);
         }
         async function deleteMeetRecording(id) {
             const db = await meetRecordingsDb();
@@ -3960,9 +4044,11 @@
             renderMeetRecordings();
         }
         function openMeetRecordings() {
-            if (!leaderUnlocked) return;
+            const panel0 = document.getElementById('meetRecordingsPanel');
+            if (panel0 && panel0.parentElement !== document.body) document.body.appendChild(panel0);
             const panel = document.getElementById('meetRecordingsPanel');
             if (panel) { panel.classList.remove('hidden'); panel.classList.add('flex'); }
+            if (!leaderUnlocked && hostConnection && hostConnection.open) { try { hostConnection.send({ type: 'aulas-list-request' }); } catch (e) {} }
             renderMeetRecordings();
         }
         function closeMeetRecordings() {
@@ -3988,7 +4074,7 @@
             if (inviteBtn) inviteBtn.classList.toggle('hidden', !leaderUnlocked);
             const recBtn=document.getElementById('btnRecordMeet'); if(recBtn){recBtn.classList.toggle('hidden',!leaderUnlocked); recBtn.style.display=leaderUnlocked?'inline-flex':'none';}
             const recFolderBtn = document.getElementById('btnMeetRecordings');
-            if (recFolderBtn) { recFolderBtn.classList.toggle('hidden', !leaderUnlocked); recFolderBtn.classList.toggle('flex', leaderUnlocked); }
+            if (recFolderBtn) { recFolderBtn.classList.remove('hidden'); recFolderBtn.classList.add('flex'); }
             const avatar = document.getElementById('localMeetAvatar');
             const nameEl = document.getElementById('localMeetName');
             const labelEl = document.getElementById('localMeetLabel');
