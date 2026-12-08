@@ -342,6 +342,24 @@
             .duo-pc-veil{background:radial-gradient(circle at 50% 42%,rgba(3,4,8,.44) 0%,rgba(3,4,8,.64) 60%,rgba(0,0,0,.84) 100%),linear-gradient(180deg,rgba(3,4,8,.60),rgba(3,4,8,.50) 42%,rgba(3,4,8,.74))}
         }
         @media (prefers-reduced-motion:reduce){.duo-logo-emblem,.duo-hero-tech::after,.duo-pc-scene,.duo-pc-room-grid,.duo-pc-orb,.duo-pc-screen::before,.duo-pc-mini,.duo-pc-score i,.duo-pc-chart-line,.duo-pc-candle,.duo-pc-feed-track,.duo-pc-cursor,.duo-pc-cursor::after,.duo-pc-keyboard,.duo-pc-mouse{animation:none!important}}
+
+        /* ===== Central DUO TRADER / Painel ADM / FAQ ===== */
+        .duo-admin-input{width:100%;min-height:46px;background:#07070b;border:1px solid rgba(255,255,255,.15);border-radius:.85rem;padding:.65rem .85rem;color:#fff;font-size:16px;outline:none}
+        .duo-admin-input:focus{border-color:#d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.14)}
+        .duo-admin-label{display:block;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#cbd5e1;margin-bottom:.35rem}
+        .duo-central-tab{min-height:44px;border-radius:.85rem;border:1px solid rgba(212,175,55,.28);background:rgba(255,255,255,.035);color:#e2e8f0;font-size:11px;font-weight:900;letter-spacing:.04em;cursor:pointer;padding:.45rem .25rem}
+        .duo-central-tab.active{background:linear-gradient(92deg,#b8860b,#d4af37 52%,#f3e5ab);color:#111;border-color:rgba(243,229,171,.85);box-shadow:0 8px 22px rgba(212,175,55,.25)}
+        .duo-faq details{border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.025);border-radius:.9rem;overflow:hidden}
+        .duo-faq summary{cursor:pointer;list-style:none;padding:.75rem .9rem;font-size:12px;font-weight:900;color:#f8fafc;display:flex;justify-content:space-between;gap:.75rem;align-items:center}
+        .duo-faq summary::-webkit-details-marker{display:none}
+        .duo-faq summary::after{content:'+';color:#d4af37;font-size:16px;line-height:1}
+        .duo-faq details[open] summary::after{content:'–'}
+        .duo-faq p{padding:0 .9rem .85rem;font-size:12px;line-height:1.55;color:#cbd5e1}
+        .duo-switch{position:relative;width:58px;height:32px;flex:none;border-radius:999px;border:1px solid rgba(212,175,55,.45);background:#171722;cursor:pointer;transition:.2s}
+        .duo-switch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#94a3b8;transition:.2s}
+        .duo-switch.on{background:linear-gradient(92deg,#b8860b,#d4af37,#f3e5ab)}
+        .duo-switch.on::after{left:29px;background:#111}
+        #strongSignalToast{transition:transform .25s ease,opacity .25s ease}
     </style>
 </head>
 <body class="min-h-screen bg-obsidian text-slate-100 antialiased selection:bg-gold/30 selection:text-gold-light">
@@ -491,6 +509,18 @@
                     <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Portal XAU/USD e ativos VIP</li>
                     <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Pagamento por Pix pelo site</li>
                 </ul>
+
+                <div class="duo-faq space-y-2">
+                    <div class="text-center text-xs font-black uppercase tracking-wider text-gold pt-1">Perguntas frequentes</div>
+                    <details><summary>O que está incluso na assinatura?</summary><p>Sinais e análises técnicas, grade multigráfico, chat público da comunidade, Meet ao vivo, aulas gravadas/online quando disponibilizadas, agenda de aulas, calendário econômico e calculadora de risco.</p></details>
+                    <details><summary>Como pago e libero o acesso?</summary><p>Escolha o plano, preencha nome, WhatsApp e crie uma senha. Toque em “Assinar pelo site”, pague o Pix e cole a foto do comprovante. Após a conferência, o acesso libera neste aparelho por 30 ou 90 dias.</p></details>
+                    <details><summary>Consigo entrar em outro aparelho?</summary><p>Sim. Use o bloco “Já pagou em outro aparelho?” com o mesmo WhatsApp e a senha criada na assinatura. Guarde essa senha; não é enviado código.</p></details>
+                    <details><summary>Tem app no celular e no PC?</summary><p>Sim. No celular aparece “Instalar app”; no computador aparece “Baixar para PC” para instalar o DUO TRADER ou criar o atalho na área de trabalho.</p></details>
+                    <details><summary>Como funcionam Meet e aulas gravadas?</summary><p>Assinante válido entra direto no Meet pelo botão MEET. As aulas ficam na pasta “Aulas gravadas”; aulas online disponibilizadas pelo ADM podem ser assistidas a qualquer hora durante a assinatura ativa.</p></details>
+                    <details><summary>Quais são os planos e a renovação?</summary><p>Mensal R$ 59,90 por 30 dias ou trimestral R$ 149,90 por 90 dias, com o mesmo acesso. Para renovar, faça um novo pagamento Pix pelo site antes ou depois do vencimento.</p></details>
+                    <details><summary>Posso cancelar ou pedir reembolso?</summary><p>Você pode não renovar quando quiser. Compras pela internet têm direito de arrependimento em até 7 dias corridos, conforme o Código de Defesa do Consumidor e as regras da página de Reembolso.</p></details>
+                    <details><summary>Vocês garantem lucro?</summary><p>Não. O conteúdo é educacional e informativo, sem promessa de lucro. O mercado financeiro envolve riscos, inclusive perda parcial ou total do capital. Cada pessoa é responsável pelas próprias decisões.</p></details>
+                </div>
                 <div class="grid sm:grid-cols-2 gap-2">
                     <input type="text" id="subscriberNameInput" maxlength="40" autocomplete="name" placeholder="Seu nome"
                            class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
@@ -593,6 +623,13 @@
                             <span>MEET</span>
                         </button>
 
+
+                        <button type="button" id="btnSubscribersAdmOnly" onclick="openSubscribersPanel()"
+                                class="duo-tech-btn hidden px-3 py-1.5 rounded-lg bg-[#15151e] hover:bg-[#1e1e2a] text-gold border border-gold/45 text-[11px] sm:text-xs font-extrabold items-center justify-center gap-1.5 cursor-pointer transition min-h-[42px] px-2 sm:px-3">
+                            <i class="fa-solid fa-user-check text-xs"></i>
+                            <span>Assinantes</span>
+                        </button>
+
                         <button type="button" onclick="openIaXauUsdPortal()"
                                 class="duo-tech-btn duo-tech-btn-gold px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] hover:brightness-110 text-obsidian text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition shadow min-h-[42px] px-2 sm:px-3">
                             <i class="fa-solid fa-bolt text-xs"></i>
@@ -656,6 +693,84 @@
                         <span class="duo-hero-chip inline-flex items-center gap-1.5"><i class="fa-solid fa-bolt text-gold"></i> ATUALIZAÇÃO EM TEMPO REAL</span>
                         <span class="duo-hero-chip inline-flex items-center gap-1.5"><i class="fa-solid fa-handshake-angle text-gold"></i> SUPORTE ESPECIALIZADO</span>
                     </div>
+                </div>
+
+
+                <!-- Central DUO TRADER: Agenda, Calendário, Calculadora e Alertas -->
+                <div id="duoCentralWrap" class="hidden space-y-2">
+                    <div id="duoSubscriptionExpiryBanner" class="hidden rounded-2xl border border-amber-400/45 bg-amber-500/10 px-3.5 py-2.5 text-xs font-bold text-amber-200"></div>
+                    <section id="duoCentral" class="rounded-2xl border border-gold/35 bg-[#0a0d16]/90 backdrop-blur-md shadow-2xl p-3 sm:p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-xs sm:text-sm font-black uppercase tracking-wider text-white"><i class="fa-solid fa-compass text-gold mr-1.5"></i>Central <span class="gold-gradient-text">DUO TRADER</span></h2>
+                            <span class="text-[10px] font-mono text-slate-400">Agenda • mercado • risco • alertas</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Central DUO TRADER">
+                            <button type="button" class="duo-central-tab active" data-central-tab="agenda" onclick="showDuoCentralTab('agenda')">📅 Agenda</button>
+                            <button type="button" class="duo-central-tab" data-central-tab="calendar" onclick="showDuoCentralTab('calendar')">🗓️ Calendário</button>
+                            <button type="button" class="duo-central-tab" data-central-tab="calculator" onclick="showDuoCentralTab('calculator')">🧮 Calculadora</button>
+                            <button type="button" class="duo-central-tab" data-central-tab="alerts" onclick="showDuoCentralTab('alerts')">🔔 Alertas</button>
+                        </div>
+
+                        <div id="duoCentralPanel-agenda" class="duo-central-panel">
+                            <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-[10px] font-black uppercase tracking-widest text-gold">Próxima aula</div>
+                                    <div id="agendaNextTitle" class="mt-1 text-sm font-black text-white">Carregando agenda...</div>
+                                    <div id="agendaNextWhen" class="mt-0.5 text-xs text-slate-300"></div>
+                                    <div id="agendaNextDescription" class="mt-1 text-xs leading-relaxed text-slate-400"></div>
+                                    <div id="agendaUpcomingList" class="mt-2 space-y-1 text-[11px] text-slate-400"></div>
+                                </div>
+                                <div class="shrink-0 text-left sm:text-right space-y-2">
+                                    <div id="agendaCountdown" class="inline-flex px-3 py-1.5 rounded-full bg-gold/10 border border-gold/35 text-[11px] font-mono font-black text-gold-light">--</div>
+                                    <button type="button" onclick="openFullScreenMeet()" class="block w-full sm:w-auto min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer hover:brightness-110"><i class="fa-solid fa-video mr-1.5"></i>Entrar no Meet</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="duoCentralPanel-calendar" class="duo-central-panel hidden">
+                            <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 space-y-3">
+                                <div>
+                                    <div class="text-sm font-black text-white">Calendário econômico • foco no ouro</div>
+                                    <p class="mt-1 text-xs leading-relaxed text-slate-400">Eventos de alto impacto em USD, BRL e EUR. Perto de notícia forte o ouro pode andar rápido e o spread pode abrir: cautela redobrada.</p>
+                                </div>
+                                <div id="economicCalendarWidget" class="min-h-[320px] rounded-2xl overflow-hidden bg-[#0b0e17] border border-white/10 flex items-center justify-center text-xs text-slate-400 p-4 text-center">O calendário carrega ao abrir esta aba.</div>
+                                <p class="text-[11px] text-slate-500">Se o widget não carregar neste navegador, abra o <a class="text-gold font-bold underline" href="https://www.tradingview.com/economic-calendar/" target="_blank" rel="noopener noreferrer">calendário econômico do TradingView</a>.</p>
+                            </div>
+                        </div>
+
+                        <div id="duoCentralPanel-calculator" class="duo-central-panel hidden">
+                            <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 space-y-3">
+                                <div>
+                                    <div class="text-sm font-black text-white">Calculadora de risco</div>
+                                    <p class="mt-1 text-xs leading-relaxed text-slate-400">Premissas: XAU/USD 1 lote = 100 oz; cripto 1 lote = 1 moeda. Confira sempre a especificação da sua corretora antes de operar.</p>
+                                </div>
+                                <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
+                                    <div><label class="duo-admin-label" for="riskBankInput">Banca</label><input id="riskBankInput" class="duo-admin-input" type="text" inputmode="decimal" placeholder="Ex.: 1000"></div>
+                                    <div><label class="duo-admin-label" for="riskCurrencySelect">Moeda</label><select id="riskCurrencySelect" class="duo-admin-input"><option value="US$">US$</option><option value="R$">R$</option></select></div>
+                                    <div><label class="duo-admin-label" for="riskPercentInput">Risco %</label><input id="riskPercentInput" class="duo-admin-input" type="text" inputmode="decimal" placeholder="Ex.: 1"></div>
+                                    <div><label class="duo-admin-label" for="riskAssetSelect">Ativo</label><select id="riskAssetSelect" class="duo-admin-input"><option>XAU/USD</option><option>BTC/USD</option><option>ETH/USD</option><option>SOL/USD</option></select></div>
+                                    <div><label class="duo-admin-label" for="riskEntryInput">Preço de entrada</label><input id="riskEntryInput" class="duo-admin-input" type="text" inputmode="decimal" placeholder="Ex.: 3750.00"></div>
+                                    <div><label class="duo-admin-label" for="riskStopInput">Stop</label><input id="riskStopInput" class="duo-admin-input" type="text" inputmode="decimal" placeholder="Ex.: 3742.00"></div>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="calculateRiskPosition()" class="min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer hover:brightness-110">Calcular lote</button>
+                                    <button type="button" onclick="useCurrentXauSignalInCalculator()" class="min-h-[44px] px-4 rounded-xl border border-gold/45 bg-gold/10 text-gold text-xs font-black uppercase cursor-pointer hover:bg-gold/20">Usar sinal XAU atual</button>
+                                </div>
+                                <div id="riskCalculatorResult" class="hidden rounded-2xl border border-gold/30 bg-gold/[0.06] p-3.5 text-xs leading-relaxed text-slate-200"></div>
+                            </div>
+                        </div>
+
+                        <div id="duoCentralPanel-alerts" class="duo-central-panel hidden">
+                            <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 flex items-start gap-3">
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm font-black text-white">Alerta de sinal forte</div>
+                                    <p class="mt-1 text-xs leading-relaxed text-slate-400">Desligado por padrão. Ao ligar, o site avisa com som curto, aviso na tela e notificação do navegador (se você permitir) somente quando surgir sinal novo válido de COMPRA/VENDA com score 80 ou mais.</p>
+                                    <div id="strongSignalAlertStatus" class="mt-2 text-[11px] font-bold text-slate-400">Alertas desligados neste aparelho.</div>
+                                </div>
+                                <button type="button" id="strongSignalAlertToggle" class="duo-switch" role="switch" aria-checked="false" aria-label="Ativar alerta de sinal forte" onclick="toggleStrongSignalAlerts()"></button>
+                            </div>
+                        </div>
+                    </section>
                 </div>
 
                 <!-- Faixa do Carrossel -->
@@ -1230,6 +1345,17 @@
 
     </div>
 
+
+    <div id="strongSignalToast" class="hidden fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-[140] w-[min(94vw,460px)] -translate-x-1/2 rounded-2xl border border-gold/55 bg-[#0c0c13]/95 backdrop-blur-md shadow-2xl p-3.5 opacity-0 pointer-events-none">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gold/15 border border-gold/40 text-gold flex items-center justify-center shrink-0"><i class="fa-solid fa-bell"></i></div>
+            <div class="min-w-0">
+                <div id="strongSignalToastTitle" class="text-sm font-black text-white">Sinal forte</div>
+                <div id="strongSignalToastBody" class="mt-0.5 text-xs leading-relaxed text-slate-300"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Termos / Privacidade / Reembolso -->
     <div id="legalModal" class="hidden fixed inset-0 z-[115] bg-black/85 backdrop-blur-md items-center justify-center p-3">
         <div class="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-3xl bg-[#0a0a0f] border border-gold/40 shadow-2xl">
@@ -1455,6 +1581,97 @@
     </div>
 </div>
 
+
+<!-- ===================================================================== -->
+<!-- PAINEL ADM: ASSINANTES + AGENDA + AULAS ONLINE (SENHA PRÓPRIA)       -->
+<!-- ===================================================================== -->
+<div id="subscribersPanelModal" class="hidden fixed inset-0 z-[118] bg-black/90 backdrop-blur-md flex items-start sm:items-center justify-center p-2 sm:p-5 overflow-y-auto">
+    <div class="w-full max-w-5xl max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2.5rem)] overflow-y-auto bg-[#0a0a0f] border border-gold/45 rounded-3xl shadow-2xl my-auto">
+        <div class="sticky top-0 z-10 px-4 sm:px-6 py-3.5 bg-[#0d0d13]/95 backdrop-blur-md border-b border-gold/30 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-sm sm:text-base font-black text-white uppercase tracking-wide">Painel ADM • <span class="gold-gradient-text">Assinantes</span></h2>
+                <p class="text-[11px] text-slate-400">Assinantes, agenda de aulas e aulas online 24h</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="adminPanelLockBtn" onclick="lockAdminPanelPassword()" class="hidden min-h-[42px] px-3 rounded-xl bg-[#191924] hover:bg-[#242434] border border-gold/35 text-xs font-extrabold text-gold cursor-pointer"><i class="fa-solid fa-lock mr-1.5"></i>Bloquear painel</button>
+                <button type="button" onclick="closeSubscribersPanel()" aria-label="Fechar painel de assinantes" class="w-11 h-11 rounded-xl bg-[#191924] hover:bg-[#242434] border border-white/15 text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-5">
+            <div id="adminPanelFeedback" class="hidden rounded-2xl border border-amber-400/40 bg-amber-500/10 px-3.5 py-2.5 text-xs font-bold text-amber-200"></div>
+
+            <section id="adminPanelAuth" class="max-w-xl mx-auto rounded-3xl border border-gold/35 bg-white/[0.03] p-4 sm:p-5 space-y-3">
+                <div class="text-center">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-gold/15 border border-gold/40 text-gold flex items-center justify-center text-xl"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3 class="mt-3 text-sm font-black uppercase tracking-wide text-white">Senha do painel</h3>
+                    <p id="adminPanelAuthText" class="mt-1 text-xs leading-relaxed text-slate-400">Verificando configuração do painel...</p>
+                </div>
+                <div id="adminPanelSetupForm" class="hidden space-y-2.5">
+                    <div><label class="duo-admin-label" for="adminSetupCodeInput">Código temporário de primeira configuração</label><input id="adminSetupCodeInput" class="duo-admin-input" type="password" autocomplete="one-time-code" placeholder="Código recebido para configurar"></div>
+                    <div><label class="duo-admin-label" for="adminSetupPasswordInput">Criar senha do painel (mín. 8 caracteres)</label><input id="adminSetupPasswordInput" class="duo-admin-input" type="password" autocomplete="new-password" placeholder="Nova senha do painel"></div>
+                    <div><label class="duo-admin-label" for="adminSetupPasswordConfirmInput">Confirmar senha</label><input id="adminSetupPasswordConfirmInput" class="duo-admin-input" type="password" autocomplete="new-password" placeholder="Repita a senha"></div>
+                    <button type="button" onclick="submitAdminPanelSetup()" class="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase cursor-pointer hover:brightness-110">Configurar e abrir painel</button>
+                </div>
+                <div id="adminPanelLoginForm" class="hidden space-y-2.5">
+                    <div><label class="duo-admin-label" for="adminPanelPasswordInput">Senha do painel</label><input id="adminPanelPasswordInput" class="duo-admin-input" type="password" autocomplete="current-password" placeholder="Digite a senha do painel" onkeydown="if(event.key==='Enter') submitAdminPanelLogin()"></div>
+                    <button type="button" onclick="submitAdminPanelLogin()" class="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase cursor-pointer hover:brightness-110">Abrir painel</button>
+                </div>
+                <p class="text-[11px] leading-relaxed text-slate-500 text-center">A senha fica só na memória desta sessão e é conferida no banco. Ela não é salva neste aparelho.</p>
+            </section>
+
+            <div id="adminPanelContent" class="hidden space-y-6">
+                <section class="space-y-3">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        <div class="rounded-2xl border border-emerald-400/30 bg-emerald-500/[0.07] p-3.5"><div class="text-[10px] font-black uppercase tracking-widest text-emerald-300">Ativos</div><div id="adminStatActive" class="mt-1 text-2xl font-black text-white">0</div></div>
+                        <div class="rounded-2xl border border-amber-400/30 bg-amber-500/[0.07] p-3.5"><div class="text-[10px] font-black uppercase tracking-widest text-amber-300">Vencendo em 7 dias</div><div id="adminStatExpiring" class="mt-1 text-2xl font-black text-white">0</div></div>
+                        <div class="rounded-2xl border border-rose-400/30 bg-rose-500/[0.07] p-3.5"><div class="text-[10px] font-black uppercase tracking-widest text-rose-300">Vencidos / bloqueados</div><div id="adminStatExpired" class="mt-1 text-2xl font-black text-white">0</div></div>
+                        <div class="rounded-2xl border border-gold/35 bg-gold/[0.07] p-3.5"><div class="text-[10px] font-black uppercase tracking-widest text-gold">Receita estimada dos ativos</div><div id="adminStatRevenue" class="mt-1 text-xl sm:text-2xl font-black text-white">R$ 0,00</div></div>
+                    </div>
+                    <div class="flex flex-col md:flex-row gap-2.5">
+                        <input id="adminSubscriberSearch" class="duo-admin-input md:flex-1" type="search" placeholder="Buscar por nome, WhatsApp ou e-mail" oninput="renderAdminSubscribers()">
+                        <div class="grid grid-cols-4 gap-1.5 md:w-[420px]">
+                            <button type="button" class="duo-central-tab active" data-subscriber-filter="all" onclick="setAdminSubscriberFilter('all')">Todos</button>
+                            <button type="button" class="duo-central-tab" data-subscriber-filter="active" onclick="setAdminSubscriberFilter('active')">Ativos</button>
+                            <button type="button" class="duo-central-tab" data-subscriber-filter="expiring" onclick="setAdminSubscriberFilter('expiring')">Vencendo</button>
+                            <button type="button" class="duo-central-tab" data-subscriber-filter="expired" onclick="setAdminSubscriberFilter('expired')">Vencidos</button>
+                        </div>
+                    </div>
+                    <div id="adminSubscribersList" class="space-y-2"></div>
+                </section>
+
+                <section class="rounded-3xl border border-white/10 bg-white/[0.025] p-4 sm:p-5 space-y-3">
+                    <div>
+                        <h3 class="text-sm font-black uppercase tracking-wide text-white"><i class="fa-solid fa-calendar-days text-gold mr-1.5"></i>Agenda de aulas</h3>
+                        <p class="mt-1 text-xs text-slate-400">Cadastre a próxima aula ao vivo. O horário é de Brasília e aparece na Central DUO TRADER.</p>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-2.5">
+                        <div><label class="duo-admin-label" for="adminClassTitleInput">Título</label><input id="adminClassTitleInput" class="duo-admin-input" type="text" maxlength="160" placeholder="Ex.: Aula XAU/USD ao vivo"></div>
+                        <div><label class="duo-admin-label" for="adminClassStartsInput">Data e hora (Brasília)</label><input id="adminClassStartsInput" class="duo-admin-input" type="datetime-local"></div>
+                        <div><label class="duo-admin-label" for="adminClassDescriptionInput">Descrição</label><input id="adminClassDescriptionInput" class="duo-admin-input" type="text" maxlength="1000" placeholder="Tema da aula (opcional)"></div>
+                    </div>
+                    <button type="button" onclick="saveAdminClass()" class="min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer hover:brightness-110">Salvar aula na agenda</button>
+                    <div id="adminClassesList" class="space-y-2"></div>
+                </section>
+
+                <section class="rounded-3xl border border-white/10 bg-white/[0.025] p-4 sm:p-5 space-y-3">
+                    <div>
+                        <h3 class="text-sm font-black uppercase tracking-wide text-white"><i class="fa-solid fa-cloud-arrow-up text-gold mr-1.5"></i>Aulas online 24h</h3>
+                        <p class="mt-1 text-xs leading-relaxed text-slate-400">Cole o link da aula. Recomendado: vídeo do YouTube como <b class="text-slate-200">não listado</b> (também aceita Vimeo, Drive ou outro link http/https). O link só é entregue a assinante ativo ou com a senha deste painel.</p>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-2.5">
+                        <div><label class="duo-admin-label" for="adminLessonTitleInput">Título</label><input id="adminLessonTitleInput" class="duo-admin-input" type="text" maxlength="180" placeholder="Ex.: Gestão de risco no ouro"></div>
+                        <div><label class="duo-admin-label" for="adminLessonUrlInput">Link da aula</label><input id="adminLessonUrlInput" class="duo-admin-input" type="url" maxlength="2048" placeholder="https://..."></div>
+                        <div><label class="duo-admin-label" for="adminLessonDescriptionInput">Descrição</label><input id="adminLessonDescriptionInput" class="duo-admin-input" type="text" maxlength="1000" placeholder="Resumo (opcional)"></div>
+                    </div>
+                    <button type="button" onclick="addAdminOnlineLesson()" class="min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer hover:brightness-110">Adicionar aula online</button>
+                    <div id="adminOnlineLessonsList" class="space-y-2"></div>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- ===================================================================== -->
 <!-- TELA CHEIA: SALA LIVE MEET ILIMITADA (SEM NOMES PRÉ-CARREGADOS)       -->
 <!-- ===================================================================== -->
@@ -1560,6 +1777,27 @@
                 </div>
                 <p class="text-[11px] text-slate-400 mb-3">Todas as aulas gravadas pelo ADM ficam aqui para quem entrou no site. Toque em assistir ou baixar.</p>
                 <video id="meetRecordingPlayer" controls playsinline class="hidden w-full rounded-2xl bg-black mb-3" style="max-height:46dvh"></video>
+
+                <section class="mb-4 rounded-3xl border border-gold/35 bg-gold/[0.045] p-3.5 sm:p-4 space-y-3">
+                    <div>
+                        <h4 class="text-white font-black text-sm">☁️ Aulas online 24h</h4>
+                        <p class="mt-1 text-[11px] leading-relaxed text-slate-400">Aulas disponibilizadas pelo ADM para assinantes ativos assistirem a qualquer hora.</p>
+                    </div>
+                    <div id="onlineLessonEmbedWrap" class="hidden overflow-hidden rounded-2xl bg-black border border-white/10">
+                        <iframe id="onlineLessonPlayer" title="Aula online DUO TRADER" class="w-full aspect-video" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                    </div>
+                    <div id="onlineLessonsAuth" class="hidden rounded-2xl border border-white/10 bg-[#101018] p-3.5 space-y-2.5">
+                        <div class="text-xs font-black uppercase tracking-wider text-gold text-center">Liberar aulas online neste aparelho</div>
+                        <p class="text-[11px] leading-relaxed text-slate-400 text-center">Digite o WhatsApp e a senha da assinatura uma vez. A senha não fica salva; o aparelho guarda só um token de acesso válido enquanto a assinatura estiver ativa.</p>
+                        <input type="tel" id="onlineLessonsWhatsappInput" maxlength="20" autocomplete="tel" placeholder="WhatsApp com DDD" class="duo-admin-input">
+                        <input type="password" id="onlineLessonsPasswordInput" maxlength="64" autocomplete="current-password" placeholder="Senha da assinatura" class="duo-admin-input" onkeydown="if(event.key==='Enter') unlockOnlineLessons()">
+                        <button type="button" onclick="unlockOnlineLessons()" class="w-full min-h-[46px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer hover:brightness-110">Liberar aulas online</button>
+                        <button type="button" id="onlineLessonsAdminUnlockBtn" onclick="openSubscribersPanel()" class="hidden w-full min-h-[42px] rounded-xl border border-gold/45 bg-gold/10 text-gold text-xs font-black uppercase cursor-pointer">ADM: desbloquear com senha do painel</button>
+                    </div>
+                    <div id="onlineLessonsFeedback" class="hidden text-xs font-bold text-amber-300"></div>
+                    <div id="onlineLessonsList" class="space-y-2"></div>
+                </section>
+                <h4 class="text-white font-black text-sm mb-2">📁 Aulas gravadas neste aparelho / do ADM</h4>
                 <div id="meetRecordingsList" class="space-y-2"></div>
             </div>
         </div>
@@ -1991,6 +2229,7 @@
                     try { const a = await analyzeAsset(cfg); lastTechnicalAnalyses.set(cfg.asset, a); return a; }
                     catch (e) { console.warn('Dados técnicos indisponíveis', cfg.asset, e); return unavailableAnalysis(cfg); }
                 }));
+                results.forEach(analysis => maybeStrongSignalAlert(analysis));
                 const ranked = [...results].sort((a, b) => (b.valid - a.valid) || (b.score - a.score));
                 leftSignalFeed = registerValidSignalHistory(ranked[0], leftSignalFeed);
                 rightSignalFeed = registerValidSignalHistory(ranked[1], rightSignalFeed);
@@ -2636,6 +2875,872 @@
             }
         }
 
+        // =====================================================================
+        // PAINEL ADM + AGENDA + AULAS ONLINE + CENTRAL (CALENDÁRIO/RISCO/ALERTAS)
+        // Senha do painel e senha do assinante nunca vão para localStorage.
+        // =====================================================================
+        let adminPanelPassword = '';
+        let adminSubscribersCache = [];
+        let adminSubscriberFilter = 'all';
+        let adminClassesCache = [];
+        let adminOnlineLessonsCache = [];
+        let upcomingClassesCache = [];
+        let agendaCountdownTimer = null;
+        let onlineLessonsCache = [];
+        let economicCalendarLoaded = false;
+        let strongSignalAudioCtx = null;
+        let strongSignalToastTimer = null;
+
+        function getLocalSubscription() {
+            try { return JSON.parse(localStorage.getItem('duo_trader_subscription_v1') || 'null'); }
+            catch (e) { return null; }
+        }
+        function patchLocalSubscription(patch) {
+            try {
+                const current = getLocalSubscription() || {};
+                const next = { ...current, ...patch };
+                localStorage.setItem('duo_trader_subscription_v1', JSON.stringify(next));
+                return next;
+            } catch (e) { return null; }
+        }
+        function duoRpcFriendlyError(error, fallback) {
+            const msg = String((error && error.message) || error || '');
+            if (/PGRST202|Could not find the function|schema cache/i.test(msg)) {
+                return 'Este recurso ainda não foi ativado no banco. Rode o SQL 05 no Supabase e tente de novo.';
+            }
+            if (/invalid admin password|access denied|invalid subscriber credentials|subscription inactive/i.test(msg)) {
+                return 'Acesso negado. Confira os dados e se a assinatura está ativa.';
+            }
+            if (/invalid setup code/i.test(msg)) return 'Código temporário incorreto.';
+            if (/already configured/i.test(msg)) return 'O painel já foi configurado. Entre com a senha do painel.';
+            if (/panel password/i.test(msg)) return 'A senha do painel precisa ter pelo menos 8 caracteres.';
+            if (/invalid url/i.test(msg)) return 'Link inválido. Use um endereço começando com http:// ou https://.';
+            return fallback || 'Não consegui concluir agora. Tente de novo em instantes.';
+        }
+        function formatDateTimeSP(value) {
+            const d = new Date(value);
+            if (!Number.isFinite(d.getTime())) return '';
+            return d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+        function formatDateSP(value) {
+            const d = new Date(value);
+            if (!Number.isFinite(d.getTime())) return '';
+            return d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+        function formatMoneyBRL(value) {
+            return Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+        function subscriberDaysRemaining(expiresAt) {
+            const until = Date.parse(expiresAt || '');
+            if (!Number.isFinite(until)) return null;
+            return Math.ceil((until - Date.now()) / 86400000);
+        }
+        function subscriberIsActive(row) {
+            return row && row.status === 'active' && Date.parse(row.expires_at || '') > Date.now();
+        }
+        function updateAdminOnlyUi() {
+            const btn = document.getElementById('btnSubscribersAdmOnly');
+            if (btn) {
+                btn.classList.toggle('hidden', !leaderUnlocked);
+                btn.classList.toggle('flex', leaderUnlocked);
+            }
+            const wrap = document.getElementById('duoCentralWrap');
+            if (wrap) wrap.classList.toggle('hidden', !hasEnteredSite);
+            refreshSubscriptionExpiryBanner();
+        }
+        function refreshSubscriptionExpiryBanner() {
+            const banner = document.getElementById('duoSubscriptionExpiryBanner');
+            if (!banner) return;
+            if (!hasEnteredSite || leaderUnlocked) { banner.classList.add('hidden'); return; }
+            const sub = getLocalSubscription();
+            const until = Number(sub && sub.until);
+            if (!until) { banner.classList.add('hidden'); return; }
+            const days = Math.ceil((until - Date.now()) / 86400000);
+            if (days > 7) { banner.classList.add('hidden'); return; }
+            banner.classList.remove('hidden');
+            if (days <= 0) {
+                banner.textContent = '⚠️ Sua assinatura venceu em ' + formatDateSP(until) + '. Renove pelo Pix no site para continuar com acesso completo.';
+            } else if (days === 1) {
+                banner.textContent = '⏰ Sua assinatura vence amanhã (' + formatDateSP(until) + '). Renove pelo Pix para não perder o acesso.';
+            } else {
+                banner.textContent = '⏰ Sua assinatura vence em ' + days + ' dias (' + formatDateSP(until) + '). Renove pelo Pix para não perder o acesso.';
+            }
+        }
+
+        async function issueSubscriberAccessToken(whatsapp, password, patchLocal = true) {
+            const data = await supabaseRpc('issue_subscriber_access_token', {
+                p_whatsapp: String(whatsapp || '').replace(/\D/g, ''),
+                p_password: String(password || '')
+            });
+            const row = Array.isArray(data) ? data[0] : data;
+            if (!row || !row.access_token) throw new Error('token not issued');
+            if (patchLocal) {
+                const patch = {
+                    accessToken: row.access_token,
+                    whatsapp: String(whatsapp || '').replace(/\D/g, '')
+                };
+                const current = getLocalSubscription();
+                const tokenUntil = Date.parse(row.expires_at || '');
+                if ((!current || !current.until) && Number.isFinite(tokenUntil)) {
+                    patch.until = tokenUntil;
+                    patch.plan = row.plan || 'mensal';
+                    patch.name = row.name || (current && current.name) || 'Assinante DUO TRADER';
+                    patch.at = Date.now();
+                }
+                patchLocalSubscription(patch);
+            }
+            return row;
+        }
+
+        // ----- Central DUO TRADER -----
+        function showDuoCentralTab(tab) {
+            document.querySelectorAll('[data-central-tab]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.centralTab === tab);
+            });
+            document.querySelectorAll('.duo-central-panel').forEach(panel => panel.classList.add('hidden'));
+            document.getElementById('duoCentralPanel-' + tab)?.classList.remove('hidden');
+            if (tab === 'calendar') loadEconomicCalendarWidget();
+            if (tab === 'agenda') updateAgendaCountdown();
+        }
+        function loadEconomicCalendarWidget() {
+            if (economicCalendarLoaded) return;
+            const box = document.getElementById('economicCalendarWidget');
+            if (!box) return;
+            economicCalendarLoaded = true;
+            box.innerHTML = '';
+            box.classList.remove('flex', 'items-center', 'justify-center', 'text-center', 'p-4');
+            const container = document.createElement('div');
+            container.className = 'tradingview-widget-container';
+            container.style.width = '100%';
+            container.style.height = '520px';
+            const widget = document.createElement('div');
+            widget.className = 'tradingview-widget-container__widget';
+            widget.style.width = '100%';
+            widget.style.height = '100%';
+            container.appendChild(widget);
+            const script = document.createElement('script');
+            script.type = 'text/javascript';
+            script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-events.js';
+            script.async = true;
+            script.textContent = JSON.stringify({
+                colorTheme: 'dark',
+                isTransparent: true,
+                width: '100%',
+                height: '100%',
+                locale: 'br',
+                importanceFilter: '1',
+                currencyFilter: 'USD,BRL,EUR'
+            });
+            script.onerror = () => {
+                box.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">Não consegui carregar o calendário aqui. Use o link do TradingView abaixo.</div>';
+            };
+            container.appendChild(script);
+            box.appendChild(container);
+        }
+        function parseLocaleNumber(value) {
+            let text = String(value || '').trim().replace(/\s+/g, '');
+            if (!text) return NaN;
+            if (text.includes(',') && text.includes('.')) {
+                text = text.replace(/\./g, '').replace(',', '.');
+            } else if (text.includes(',')) {
+                text = text.replace(',', '.');
+            }
+            return Number(text);
+        }
+        function formatCalculatorNumber(value, digits = 4) {
+            return Number(value).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+        }
+        function calculateRiskPosition() {
+            const result = document.getElementById('riskCalculatorResult');
+            const bank = parseLocaleNumber(document.getElementById('riskBankInput')?.value);
+            const currency = document.getElementById('riskCurrencySelect')?.value || 'US$';
+            const riskPercent = parseLocaleNumber(document.getElementById('riskPercentInput')?.value);
+            const asset = document.getElementById('riskAssetSelect')?.value || 'XAU/USD';
+            const entry = parseLocaleNumber(document.getElementById('riskEntryInput')?.value);
+            const stop = parseLocaleNumber(document.getElementById('riskStopInput')?.value);
+            const show = html => {
+                if (!result) return;
+                result.innerHTML = html;
+                result.classList.remove('hidden');
+            };
+            if (![bank, riskPercent, entry, stop].every(Number.isFinite) || bank <= 0 || riskPercent <= 0 || entry <= 0 || stop <= 0) {
+                show('<b class="text-amber-300">Confira os números:</b> banca, risco %, entrada e stop precisam ser maiores que zero. Use ponto ou vírgula decimal.');
+                return;
+            }
+            if (riskPercent > 100) {
+                show('<b class="text-amber-300">Risco inválido:</b> o percentual não pode passar de 100%. Para gestão saudável, muita gente usa 0,5% a 2% por operação.');
+                return;
+            }
+            const distance = Math.abs(entry - stop);
+            if (!distance) {
+                show('<b class="text-amber-300">Stop inválido:</b> o stop precisa ser diferente do preço de entrada.');
+                return;
+            }
+            const contractSize = asset === 'XAU/USD' ? 100 : 1;
+            const riskAmount = bank * riskPercent / 100;
+            const lots = riskAmount / (distance * contractSize);
+            const units = lots * contractSize;
+            const unitLabel = asset === 'XAU/USD' ? 'oz' : asset.split('/')[0];
+            const warning = riskPercent > 5
+                ? '<div class="mt-2 text-amber-300 font-bold">⚠️ Risco acima de 5% da banca é agressivo. Considere reduzir.</div>'
+                : '';
+            show(
+                '<div class="grid grid-cols-2 gap-2">' +
+                '<div><div class="text-[10px] font-black uppercase tracking-widest text-gold">Valor em risco</div><div class="text-base font-black text-white">' + escapeHtml(currency) + ' ' + formatCalculatorNumber(riskAmount, 2) + '</div></div>' +
+                '<div><div class="text-[10px] font-black uppercase tracking-widest text-gold">Distância do stop</div><div class="text-base font-black text-white">' + formatCalculatorNumber(distance, asset === 'SOL/USD' ? 4 : 2) + '</div></div>' +
+                '<div><div class="text-[10px] font-black uppercase tracking-widest text-gold">Lote sugerido</div><div class="text-base font-black text-emerald-300">' + formatCalculatorNumber(lots, 4) + ' lote(s)</div></div>' +
+                '<div><div class="text-[10px] font-black uppercase tracking-widest text-gold">Quantidade</div><div class="text-base font-black text-white">' + formatCalculatorNumber(units, 4) + ' ' + escapeHtml(unitLabel) + '</div></div>' +
+                '</div>' +
+                '<div class="mt-2 text-slate-400">Fórmula: lote = (' + escapeHtml(currency) + ' ' + formatCalculatorNumber(riskAmount, 2) + ') ÷ (' + formatCalculatorNumber(distance, 4) + ' × ' + contractSize + '). Se o stop for atingido, a perda estimada é o valor em risco, sem contar spread, taxas e slippage.</div>' + warning
+            );
+        }
+        function useCurrentXauSignalInCalculator() {
+            const result = document.getElementById('riskCalculatorResult');
+            const analysis = lastXauTechnicalAnalysis;
+            if (!analysis || !analysis.valid || !Number.isFinite(analysis.entry) || !Number.isFinite(analysis.stop)) {
+                if (result) {
+                    result.innerHTML = '<b class="text-amber-300">Sem sinal XAU válido agora.</b> Quando houver COMPRA/VENDA com confluência, este botão preenche entrada e stop. Por enquanto, preencha manualmente.';
+                    result.classList.remove('hidden');
+                }
+                return;
+            }
+            const asset = document.getElementById('riskAssetSelect');
+            const entry = document.getElementById('riskEntryInput');
+            const stop = document.getElementById('riskStopInput');
+            if (asset) asset.value = 'XAU/USD';
+            if (entry) entry.value = Number(analysis.entry).toFixed(2);
+            if (stop) stop.value = Number(analysis.stop).toFixed(2);
+            if (result) {
+                result.innerHTML = 'Entrada e stop do sinal XAU atual (' + escapeHtml(analysis.side) + ', score ' + escapeHtml(String(analysis.score)) + '/100) preenchidos. Informe banca e risco % e toque em <b class="text-white">Calcular lote</b>.';
+                result.classList.remove('hidden');
+            }
+        }
+
+        // ----- Alerta de sinal forte -----
+        function strongSignalAlertsEnabled() {
+            try { return localStorage.getItem('duo_trader_strong_signal_alerts_v1') === '1'; }
+            catch (e) { return false; }
+        }
+        function initStrongSignalAlertsUi() {
+            const enabled = strongSignalAlertsEnabled();
+            const toggle = document.getElementById('strongSignalAlertToggle');
+            const status = document.getElementById('strongSignalAlertStatus');
+            if (toggle) {
+                toggle.classList.toggle('on', enabled);
+                toggle.setAttribute('aria-checked', enabled ? 'true' : 'false');
+            }
+            if (status) {
+                status.textContent = enabled
+                    ? 'Alertas ligados neste aparelho para sinal novo válido com score 80+. O som libera após o primeiro toque na tela.'
+                    : 'Alertas desligados neste aparelho.';
+            }
+            if (enabled) {
+                const unlock = () => { ensureStrongSignalAudio(); };
+                window.addEventListener('pointerdown', unlock, { once: true });
+            }
+        }
+        function ensureStrongSignalAudio() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                if (!strongSignalAudioCtx) strongSignalAudioCtx = new AudioCtx();
+                if (strongSignalAudioCtx.state === 'suspended') strongSignalAudioCtx.resume().catch(() => {});
+                return strongSignalAudioCtx;
+            } catch (e) { return null; }
+        }
+        function playStrongSignalSound() {
+            const ctx = ensureStrongSignalAudio();
+            if (!ctx) return;
+            try {
+                [880, 1174.66].forEach((freq, index) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const start = ctx.currentTime + index * 0.16;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.0001, start);
+                    gain.gain.exponentialRampToValueAtTime(0.16, start + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.14);
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.16);
+                });
+            } catch (e) {}
+        }
+        async function toggleStrongSignalAlerts() {
+            const next = !strongSignalAlertsEnabled();
+            try { localStorage.setItem('duo_trader_strong_signal_alerts_v1', next ? '1' : '0'); } catch (e) {}
+            if (next) {
+                ensureStrongSignalAudio();
+                if ('Notification' in window && Notification.permission === 'default') {
+                    try { await Notification.requestPermission(); } catch (e) {}
+                }
+            }
+            initStrongSignalAlertsUi();
+            const status = document.getElementById('strongSignalAlertStatus');
+            if (status && next) {
+                const permission = ('Notification' in window) ? Notification.permission : 'unsupported';
+                status.textContent = permission === 'granted'
+                    ? 'Alertas ligados: som, aviso na tela e notificação do navegador para score 80+.'
+                    : 'Alertas ligados com som e aviso na tela. A notificação do navegador não foi permitida neste aparelho.';
+            }
+        }
+        function showStrongSignalToast(analysis) {
+            const toast = document.getElementById('strongSignalToast');
+            const title = document.getElementById('strongSignalToastTitle');
+            const body = document.getElementById('strongSignalToastBody');
+            if (!toast || !title || !body) return;
+            title.textContent = '🔔 Sinal forte: ' + analysis.side + ' ' + analysis.asset;
+            body.textContent = 'Score ' + analysis.score + '/100 • Ref ' + formatPrice(analysis.price) + ' • Stop ' + formatPrice(analysis.stop) + '. Confira a leitura completa antes de decidir.';
+            toast.classList.remove('hidden');
+            requestAnimationFrame(() => { toast.style.opacity = '1'; });
+            clearTimeout(strongSignalToastTimer);
+            strongSignalToastTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.classList.add('hidden'), 280);
+            }, 8000);
+        }
+        function maybeStrongSignalAlert(analysis) {
+            if (!hasEnteredSite || !strongSignalAlertsEnabled()) return;
+            if (!analysis || !analysis.valid || analysis.stale || analysis.score < 80) return;
+            if (analysis.side !== 'COMPRA' && analysis.side !== 'VENDA') return;
+            const bucket = Math.floor(Date.now() / (15 * 60 * 1000));
+            const key = analysis.asset + '|' + analysis.side + '|' + bucket;
+            let state = { keys: [], lastAt: 0 };
+            try { state = JSON.parse(localStorage.getItem('duo_trader_strong_alert_state_v1') || '{"keys":[],"lastAt":0}'); } catch (e) {}
+            const keys = Array.isArray(state.keys) ? state.keys.filter(k => {
+                const b = Number(String(k).split('|').at(-1));
+                return Number.isFinite(b) && b >= bucket - 4;
+            }) : [];
+            if (keys.includes(key)) return;
+            if (Date.now() - Number(state.lastAt || 0) < 5 * 60 * 1000) return;
+            keys.push(key);
+            try {
+                localStorage.setItem('duo_trader_strong_alert_state_v1', JSON.stringify({ keys: keys.slice(-30), lastAt: Date.now() }));
+            } catch (e) {}
+            playStrongSignalSound();
+            showStrongSignalToast(analysis);
+            try {
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification('DUO TRADER • Sinal forte ' + analysis.side + ' ' + analysis.asset, {
+                        body: 'Score ' + analysis.score + '/100. Confira a leitura completa no site. Sem promessa de lucro.',
+                        tag: 'duo-strong-' + key
+                    });
+                }
+            } catch (e) {}
+        }
+
+        // ----- Agenda pública -----
+        async function loadUpcomingClasses() {
+            try {
+                const data = await supabaseRpc('list_upcoming_classes', {});
+                upcomingClassesCache = Array.isArray(data) ? data : [];
+            } catch (e) {
+                upcomingClassesCache = [];
+                const title = document.getElementById('agendaNextTitle');
+                const when = document.getElementById('agendaNextWhen');
+                const desc = document.getElementById('agendaNextDescription');
+                if (title) title.textContent = 'Agenda indisponível no momento';
+                if (when) when.textContent = '';
+                if (desc) desc.textContent = 'Assim que o ADM cadastrar a próxima aula, ela aparece aqui.';
+                const list = document.getElementById('agendaUpcomingList');
+                if (list) list.innerHTML = '';
+                const countdown = document.getElementById('agendaCountdown');
+                if (countdown) countdown.textContent = 'sem aula agendada';
+                return;
+            }
+            renderAgendaCard();
+        }
+        function renderAgendaCard() {
+            const title = document.getElementById('agendaNextTitle');
+            const when = document.getElementById('agendaNextWhen');
+            const desc = document.getElementById('agendaNextDescription');
+            const list = document.getElementById('agendaUpcomingList');
+            const next = upcomingClassesCache[0];
+            if (!next) {
+                if (title) title.textContent = 'Nenhuma aula agendada ainda';
+                if (when) when.textContent = 'Fique de olho: o ADM publica a próxima aula aqui.';
+                if (desc) desc.textContent = '';
+                if (list) list.innerHTML = '';
+                updateAgendaCountdown();
+                return;
+            }
+            if (title) title.textContent = next.title || 'Aula DUO TRADER';
+            if (when) when.textContent = formatDateTimeSP(next.starts_at) + ' (Brasília)' + (next.meet_hint ? ' • ' + next.meet_hint : '');
+            if (desc) desc.textContent = next.description || '';
+            if (list) {
+                list.innerHTML = upcomingClassesCache.slice(1, 5).map(item =>
+                    '<div>• <b class="text-slate-200">' + escapeHtml(item.title || 'Aula') + '</b> — ' + escapeHtml(formatDateTimeSP(item.starts_at)) + '</div>'
+                ).join('');
+            }
+            updateAgendaCountdown();
+            clearInterval(agendaCountdownTimer);
+            agendaCountdownTimer = setInterval(updateAgendaCountdown, 1000);
+        }
+        function updateAgendaCountdown() {
+            const el = document.getElementById('agendaCountdown');
+            if (!el) return;
+            const next = upcomingClassesCache[0];
+            if (!next) { el.textContent = 'sem aula agendada'; return; }
+            const diff = Date.parse(next.starts_at || '') - Date.now();
+            if (!Number.isFinite(diff)) { el.textContent = '--'; return; }
+            if (diff <= 0) { el.textContent = '🔴 começando agora / ao vivo'; return; }
+            const totalSec = Math.floor(diff / 1000);
+            const days = Math.floor(totalSec / 86400);
+            const hours = Math.floor((totalSec % 86400) / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            el.textContent = days > 0
+                ? 'faltam ' + days + 'd ' + hours + 'h ' + mins + 'm'
+                : 'faltam ' + String(hours).padStart(2, '0') + ':' + String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        }
+
+        // ----- Painel ADM -----
+        function setAdminPanelFeedback(text, ok = false) {
+            const el = document.getElementById('adminPanelFeedback');
+            if (!el) return;
+            if (!text) { el.classList.add('hidden'); el.textContent = ''; return; }
+            el.textContent = text;
+            el.className = 'rounded-2xl border px-3.5 py-2.5 text-xs font-bold ' + (ok
+                ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-200'
+                : 'border-amber-400/40 bg-amber-500/10 text-amber-200');
+        }
+        async function openSubscribersPanel() {
+            if (!leaderUnlocked) return;
+            const modal = document.getElementById('subscribersPanelModal');
+            modal?.classList.remove('hidden');
+            modal?.classList.add('flex');
+            setAdminPanelFeedback('');
+            if (adminPanelPassword) {
+                showAdminPanelContent(true);
+                await loadAdminPanelData();
+                return;
+            }
+            showAdminPanelContent(false);
+            const authText = document.getElementById('adminPanelAuthText');
+            const setupForm = document.getElementById('adminPanelSetupForm');
+            const loginForm = document.getElementById('adminPanelLoginForm');
+            setupForm?.classList.add('hidden');
+            loginForm?.classList.add('hidden');
+            if (authText) authText.textContent = 'Verificando configuração do painel...';
+            try {
+                const configured = await supabaseRpc('admin_panel_status', {});
+                if (configured === true) {
+                    if (authText) authText.textContent = 'Digite a senha própria do painel para ver assinantes, agenda e aulas online.';
+                    loginForm?.classList.remove('hidden');
+                    setTimeout(() => document.getElementById('adminPanelPasswordInput')?.focus(), 60);
+                } else {
+                    if (authText) authText.textContent = 'Primeira configuração: digite o código temporário recebido e crie a senha do painel. Depois, use só essa senha.';
+                    setupForm?.classList.remove('hidden');
+                    setTimeout(() => document.getElementById('adminSetupCodeInput')?.focus(), 60);
+                }
+            } catch (e) {
+                if (authText) authText.textContent = duoRpcFriendlyError(e, 'Não consegui verificar o painel agora.');
+            }
+        }
+        function closeSubscribersPanel() {
+            const modal = document.getElementById('subscribersPanelModal');
+            modal?.classList.add('hidden');
+            modal?.classList.remove('flex');
+        }
+        function showAdminPanelContent(show) {
+            document.getElementById('adminPanelAuth')?.classList.toggle('hidden', show);
+            document.getElementById('adminPanelContent')?.classList.toggle('hidden', !show);
+            document.getElementById('adminPanelLockBtn')?.classList.toggle('hidden', !show);
+        }
+        function lockAdminPanelPassword() {
+            adminPanelPassword = '';
+            adminSubscribersCache = [];
+            adminClassesCache = [];
+            adminOnlineLessonsCache = [];
+            showAdminPanelContent(false);
+            const modal = document.getElementById('subscribersPanelModal');
+            if (modal && !modal.classList.contains('hidden')) openSubscribersPanel();
+        }
+        async function submitAdminPanelSetup() {
+            const setupCode = document.getElementById('adminSetupCodeInput')?.value || '';
+            const password = document.getElementById('adminSetupPasswordInput')?.value || '';
+            const confirm = document.getElementById('adminSetupPasswordConfirmInput')?.value || '';
+            if (!setupCode.trim()) { setAdminPanelFeedback('Digite o código temporário de primeira configuração.'); return; }
+            if (password.length < 8) { setAdminPanelFeedback('Crie uma senha do painel com pelo menos 8 caracteres.'); return; }
+            if (password !== confirm) { setAdminPanelFeedback('A confirmação não bate com a nova senha.'); return; }
+            try {
+                await supabaseRpc('setup_admin_panel_password', { p_setup_code: setupCode.trim(), p_new_password: password });
+                adminPanelPassword = password;
+                ['adminSetupCodeInput', 'adminSetupPasswordInput', 'adminSetupPasswordConfirmInput'].forEach(id => {
+                    const el = document.getElementById(id); if (el) el.value = '';
+                });
+                showAdminPanelContent(true);
+                setAdminPanelFeedback('Painel configurado ✅ Guarde essa senha: ela será pedida ao abrir o painel em uma nova sessão.', true);
+                await loadAdminPanelData();
+            } catch (e) {
+                setAdminPanelFeedback(duoRpcFriendlyError(e, 'Não consegui configurar o painel agora.'));
+            }
+        }
+        async function submitAdminPanelLogin() {
+            const input = document.getElementById('adminPanelPasswordInput');
+            const password = input?.value || '';
+            if (!password) { setAdminPanelFeedback('Digite a senha do painel.'); return; }
+            try {
+                const ok = await supabaseRpc('verify_admin_panel_password', { p_password: password });
+                if (ok !== true) { setAdminPanelFeedback('Senha do painel incorreta.'); return; }
+                adminPanelPassword = password;
+                if (input) input.value = '';
+                showAdminPanelContent(true);
+                setAdminPanelFeedback('');
+                await loadAdminPanelData();
+                const recordings = document.getElementById('meetRecordingsPanel');
+                if (recordings && !recordings.classList.contains('hidden')) loadOnlineLessons();
+            } catch (e) {
+                setAdminPanelFeedback(duoRpcFriendlyError(e, 'Não consegui abrir o painel agora.'));
+            }
+        }
+        async function loadAdminPanelData() {
+            if (!adminPanelPassword) return;
+            try {
+                const [subscribers, classes, lessons] = await Promise.all([
+                    supabaseRpc('admin_list_subscribers', { p_password: adminPanelPassword }),
+                    supabaseRpc('admin_list_classes', { p_password: adminPanelPassword }),
+                    supabaseRpc('list_online_lessons', { p_access_token: '', p_admin_password: adminPanelPassword })
+                ]);
+                adminSubscribersCache = Array.isArray(subscribers) ? subscribers : [];
+                adminClassesCache = Array.isArray(classes) ? classes : [];
+                adminOnlineLessonsCache = Array.isArray(lessons) ? lessons : [];
+                renderAdminSubscribers();
+                renderAdminClasses();
+                renderAdminOnlineLessons();
+            } catch (e) {
+                setAdminPanelFeedback(duoRpcFriendlyError(e, 'Não consegui carregar os dados do painel agora.'));
+            }
+        }
+        function setAdminSubscriberFilter(filter) {
+            adminSubscriberFilter = filter;
+            document.querySelectorAll('[data-subscriber-filter]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.subscriberFilter === filter);
+            });
+            renderAdminSubscribers();
+        }
+        function renderAdminSubscribers() {
+            const list = document.getElementById('adminSubscribersList');
+            if (!list) return;
+            const now = Date.now();
+            const active = adminSubscribersCache.filter(subscriberIsActive);
+            const expiring = active.filter(row => {
+                const days = subscriberDaysRemaining(row.expires_at);
+                return days !== null && days <= 7;
+            });
+            const expired = adminSubscribersCache.filter(row => !subscriberIsActive(row));
+            const revenue = active.reduce((sum, row) => sum + (row.plan === 'trimestral' ? 149.90 : 59.90), 0);
+            const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+            setText('adminStatActive', String(active.length));
+            setText('adminStatExpiring', String(expiring.length));
+            setText('adminStatExpired', String(expired.length));
+            setText('adminStatRevenue', formatMoneyBRL(revenue));
+
+            const query = (document.getElementById('adminSubscriberSearch')?.value || '').trim().toLowerCase();
+            const queryDigits = query.replace(/\D/g, '');
+            let rows = adminSubscribersCache.filter(row => {
+                const days = subscriberDaysRemaining(row.expires_at);
+                if (adminSubscriberFilter === 'active' && !subscriberIsActive(row)) return false;
+                if (adminSubscriberFilter === 'expiring' && !(subscriberIsActive(row) && days !== null && days <= 7)) return false;
+                if (adminSubscriberFilter === 'expired' && subscriberIsActive(row)) return false;
+                if (!query) return true;
+                const haystack = [row.name, row.email, row.whatsapp, row.plan, row.status].join(' ').toLowerCase();
+                return haystack.includes(query) || (queryDigits && String(row.whatsapp || '').includes(queryDigits));
+            });
+            if (!rows.length) {
+                list.innerHTML = '<div class="rounded-2xl border border-white/10 bg-white/[0.025] p-4 text-center text-xs text-slate-400">Nenhum assinante encontrado neste filtro.</div>';
+                return;
+            }
+            list.innerHTML = rows.map(row => {
+                const digits = String(row.whatsapp || '').replace(/\D/g, '');
+                const days = subscriberDaysRemaining(row.expires_at);
+                const isActive = subscriberIsActive(row);
+                const isBlocked = row.status !== 'active';
+                const email = String(row.email || '');
+                const visibleEmail = email.endsWith('@whatsapp.duo-trader.local') ? '' : email;
+                const statusLabel = isBlocked ? 'Bloqueado' : (isActive ? 'Ativo' : 'Vencido');
+                const statusClass = isBlocked
+                    ? 'bg-rose-500/15 text-rose-300 border-rose-400/35'
+                    : (isActive ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35' : 'bg-amber-500/15 text-amber-300 border-amber-400/35');
+                const daysLabel = days === null ? '' : (days > 0 ? 'faltam ' + days + ' dia(s)' : (days === 0 ? 'vence hoje' : 'venceu há ' + Math.abs(days) + ' dia(s)'));
+                const renewMessage = 'Olá, ' + String(row.name || '') + '! Sua assinatura do DUO TRADER ' +
+                    (days !== null && days <= 0 ? 'venceu' : 'está perto de vencer') +
+                    ' (' + formatDateSP(row.expires_at) + '). Para renovar e continuar com acesso completo, é só pagar o Pix pelo site: https://leonardo2jr.github.io/EYES-OF-GOD--TRADE/ Qualquer dúvida, me chama aqui.';
+                const whatsappUrl = digits ? 'https://wa.me/55' + digits + '?text=' + encodeURIComponent(renewMessage) : '';
+                return '<article class="rounded-2xl border border-white/10 bg-[#101018] p-3.5 space-y-2.5">' +
+                    '<div class="flex flex-wrap items-start justify-between gap-2">' +
+                        '<div class="min-w-0"><div class="text-sm font-black text-white break-words">' + escapeHtml(row.name || 'Assinante') + '</div>' +
+                        '<div class="mt-0.5 text-[11px] text-slate-400 break-words">' + escapeHtml(digits || 'sem WhatsApp') + (visibleEmail ? ' • ' + escapeHtml(visibleEmail) : '') + '</div></div>' +
+                        '<span class="px-2 py-1 rounded-full border text-[10px] font-black uppercase ' + statusClass + '">' + statusLabel + '</span>' +
+                    '</div>' +
+                    '<div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px]">' +
+                        '<div><span class="text-slate-500">Plano</span><br><b class="text-slate-100">' + escapeHtml(row.plan === 'trimestral' ? 'Trimestral' : 'Mensal') + '</b></div>' +
+                        '<div><span class="text-slate-500">Início</span><br><b class="text-slate-100">' + escapeHtml(formatDateSP(row.starts_at)) + '</b></div>' +
+                        '<div><span class="text-slate-500">Vencimento</span><br><b class="text-slate-100">' + escapeHtml(formatDateSP(row.expires_at)) + '</b></div>' +
+                        '<div><span class="text-slate-500">Situação</span><br><b class="text-gold-light">' + escapeHtml(daysLabel) + '</b></div>' +
+                    '</div>' +
+                    '<div class="flex flex-wrap gap-1.5">' +
+                        (whatsappUrl ? '<a href="' + escapeHtml(whatsappUrl) + '" target="_blank" rel="noopener noreferrer" class="min-h-[40px] px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-black uppercase inline-flex items-center cursor-pointer"><i class="fa-brands fa-whatsapp mr-1.5"></i>Cobrar no WhatsApp</a>' : '') +
+                        '<button type="button" onclick="adminUpdateSubscriberAction(\'' + digits + '\',\'renew30\')" class="min-h-[40px] px-3 rounded-xl border border-gold/45 bg-gold/10 text-gold text-[11px] font-black uppercase cursor-pointer">Renovar +30</button>' +
+                        '<button type="button" onclick="adminUpdateSubscriberAction(\'' + digits + '\',\'renew90\')" class="min-h-[40px] px-3 rounded-xl border border-gold/45 bg-gold/10 text-gold text-[11px] font-black uppercase cursor-pointer">Renovar +90</button>' +
+                        (isBlocked
+                            ? '<button type="button" onclick="adminUpdateSubscriberAction(\'' + digits + '\',\'unblock\')" class="min-h-[40px] px-3 rounded-xl border border-emerald-400/40 bg-emerald-500/10 text-emerald-300 text-[11px] font-black uppercase cursor-pointer">Desbloquear</button>'
+                            : '<button type="button" onclick="adminUpdateSubscriberAction(\'' + digits + '\',\'block\')" class="min-h-[40px] px-3 rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-300 text-[11px] font-black uppercase cursor-pointer">Bloquear</button>') +
+                    '</div>' +
+                '</article>';
+            }).join('');
+        }
+        async function adminUpdateSubscriberAction(whatsapp, action) {
+            if (!adminPanelPassword) return;
+            const row = adminSubscribersCache.find(item => String(item.whatsapp || '').replace(/\D/g, '') === whatsapp);
+            if (action === 'block' && !window.confirm('Bloquear o acesso de ' + (row?.name || 'este assinante') + '?')) return;
+            try {
+                await supabaseRpc('admin_update_subscriber', {
+                    p_password: adminPanelPassword,
+                    p_whatsapp: whatsapp,
+                    p_action: action
+                });
+                setAdminPanelFeedback('Assinante atualizado ✅', true);
+                await loadAdminPanelData();
+            } catch (e) {
+                setAdminPanelFeedback(duoRpcFriendlyError(e, 'Não consegui atualizar este assinante agora.'));
+            }
+        }
+        function renderAdminClasses() {
+            const list = document.getElementById('adminClassesList');
+            if (!list) return;
+            if (!adminClassesCache.length) {
+                list.innerHTML = '<div class="rounded-2xl border border-white/10 bg-white/[0.025] p-3.5 text-center text-xs text-slate-400">Nenhuma aula futura na agenda.</div>';
+                return;
+            }
+            list.innerHTML = adminClassesCache.map(item =>
+                '<div class="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-[#101018] px-3.5 py-3">' +
+                    '<div class="flex-1 min-w-[180px]"><div class="text-xs font-black text-white">' + escapeHtml(item.title || 'Aula') + '</div>' +
+                    '<div class="text-[11px] text-slate-400">' + escapeHtml(formatDateTimeSP(item.starts_at)) + ' (Brasília)' + (item.description ? ' • ' + escapeHtml(item.description) : '') + '</div></div>' +
+                    '<button type="button" onclick="deleteAdminClass(\'' + escapeHtml(item.id) + '\')" class="min-h-[40px] px-3 rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-300 text-[11px] font-black uppercase cursor-pointer">Apagar</button>' +
+                '</div>'
+            ).join('');
+        }
+        async function saveAdminClass() {
+            const title = (document.getElementById('adminClassTitleInput')?.value || '').trim();
+            const startsLocal = document.getElementById('adminClassStartsInput')?.value || '';
+            const description = (document.getElementById('adminClassDescriptionInput')?.value || '').trim();
+            if (!title || !startsLocal) { setAdminPanelFeedback('Informe o título e a data/hora da aula.'); return; }
+            const startsAt = new Date(startsLocal + ':00-03:00');
+            if (!Number.isFinite(startsAt.getTime())) { setAdminPanelFeedback('Data/hora da aula inválida.'); return; }
+            try {
+                await supabaseRpc('admin_save_class', {
+                    p_password: adminPanelPassword,
+                    p_title: title,
+                    p_starts_at: startsAt.toISOString(),
+                    p_description: description
+                });
+                ['adminClassTitleInput', 'adminClassStartsInput', 'adminClassDescriptionInput'].forEach(id => {
+                    const el = document.getElementById(id); if (el) el.value = '';
+                });
+                setAdminPanelFeedback('Aula salva na agenda ✅', true);
+                await loadAdminPanelData();
+                await loadUpcomingClasses();
+            } catch (e) {
+                setAdminPanelFeedback(duoRpcFriendlyError(e, 'Não consegui salvar a aula na agenda agora.'));
+            }
+        }
+        async function deleteAdminClass(id) {
+            if (!window.confirm('Apagar esta aula da agenda?')) return;
+            try {
+                await supabaseRpc('admin_delete_class', { p_password: adminPanelPassword, p_id: id });
+                setAdminPanelFeedback('Aula apagada da agenda.', true);
+                await loadAdminPanelData();
+                await loadUpcomingClasses();
+            } catch (e) {
+                setAdminPanelFeedback(duoRpcFriendlyError(e, 'Não consegui apagar a aula agora.'));
+            }
+        }
+        function safeExternalUrl(value) {
+            try {
+                const url = new URL(String(value || '').trim());
+                return (url.protocol === 'http:' || url.protocol === 'https:') ? url.href : '';
+            } catch (e) { return ''; }
+        }
+        function onlineLessonEmbedUrl(value) {
+            const safe = safeExternalUrl(value);
+            if (!safe) return '';
+            try {
+                const url = new URL(safe);
+                const host = url.hostname.replace(/^www\./, '').toLowerCase();
+                let id = '';
+                if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
+                else if (host.endsWith('youtube.com') || host.endsWith('youtube-nocookie.com')) {
+                    if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
+                    else {
+                        const parts = url.pathname.split('/').filter(Boolean);
+                        if (['embed', 'shorts', 'live'].includes(parts[0])) id = parts[1] || '';
+                    }
+                }
+                if (id && /^[A-Za-z0-9_-]{6,}$/.test(id)) return 'https://www.youtube-nocookie.com/embed/' + id;
+                if (host.endsWith('vimeo.com')) {
+                    const vimeoId = url.pathname.split('/').filter(Boolean).find(part => /^\d+$/.test(part));
+                    if (vimeoId) return 'https://player.vimeo.com/video/' + vimeoId;
+                }
+                if (host === 'drive.google.com') {
+                    const parts = url.pathname.split('/').filter(Boolean);
+                    const fileIndex = parts.indexOf('d');
+                    if (fileIndex >= 0 && parts[fileIndex + 1]) {
+                        return 'https://drive.google.com/file/d/' + encodeURIComponent(parts[fileIndex + 1]) + '/preview';
+                    }
+                }
+            } catch (e) {}
+            return '';
+        }
+        function renderAdminOnlineLessons() {
+            const list = document.getElementById('adminOnlineLessonsList');
+            if (!list) return;
+            if (!adminOnlineLessonsCache.length) {
+                list.innerHTML = '<div class="rounded-2xl border border-white/10 bg-white/[0.025] p-3.5 text-center text-xs text-slate-400">Nenhuma aula online cadastrada ainda.</div>';
+                return;
+            }
+            list.innerHTML = adminOnlineLessonsCache.map(item => {
+                const safeUrl = safeExternalUrl(item.url);
+                return '<div class="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-[#101018] px-3.5 py-3">' +
+                    '<div class="flex-1 min-w-[180px]"><div class="text-xs font-black text-white">' + escapeHtml(item.title || 'Aula online') + '</div>' +
+                    '<div class="text-[11px] text-slate-400">' + escapeHtml(formatDateSP(item.created_at)) + (item.description ? ' • ' + escapeHtml(item.description) : '') + '</div></div>' +
+                    (safeUrl ? '<a href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer" class="min-h-[40px] px-3 rounded-xl border border-gold/45 bg-gold/10 text-gold text-[11px] font-black uppercase inline-flex items-center cursor-pointer">Abrir link</a>' : '') +
+                    '<button type="button" onclick="deleteAdminOnlineLesson(\'' + escapeHtml(item.id) + '\')" class="min-h-[40px] px-3 rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-300 text-[11px] font-black uppercase cursor-pointer">Apagar</button>' +
+                '</div>';
+            }).join('');
+        }
+        async function addAdminOnlineLesson() {
+            const title = (document.getElementById('adminLessonTitleInput')?.value || '').trim();
+            const url = (document.getElementById('adminLessonUrlInput')?.value || '').trim();
+            const description = (document.getElementById('adminLessonDescriptionInput')?.value || '').trim();
+            if (!title || !safeExternalUrl(url)) {
+                setAdminPanelFeedback('Informe o título e um link válido começando com http:// ou https://.');
+                return;
+            }
+            try {
+                await supabaseRpc('admin_add_online_lesson', {
+                    p_password: adminPanelPassword,
+                    p_title: title,
+                    p_url: url,
+                    p_description: description
+                });
+                ['adminLessonTitleInput', 'adminLessonUrlInput', 'adminLessonDescriptionInput'].forEach(id => {
+                    const el = document.getElementById(id); if (el) el.value = '';
+                });
+                setAdminPanelFeedback('Aula online adicionada ✅', true);
+                await loadAdminPanelData();
+            } catch (e) {
+                setAdminPanelFeedback(duoRpcFriendlyError(e, 'Não consegui adicionar a aula online agora.'));
+            }
+        }
+        async function deleteAdminOnlineLesson(id) {
+            if (!window.confirm('Apagar esta aula online do catálogo?')) return;
+            try {
+                await supabaseRpc('admin_delete_online_lesson', { p_password: adminPanelPassword, p_id: id });
+                setAdminPanelFeedback('Aula online apagada.', true);
+                await loadAdminPanelData();
+            } catch (e) {
+                setAdminPanelFeedback(duoRpcFriendlyError(e, 'Não consegui apagar a aula online agora.'));
+            }
+        }
+
+        // ----- Aulas online para assinante -----
+        function setOnlineLessonsFeedback(text, ok = false) {
+            const el = document.getElementById('onlineLessonsFeedback');
+            if (!el) return;
+            if (!text) { el.classList.add('hidden'); el.textContent = ''; return; }
+            el.textContent = text;
+            el.className = 'text-xs font-bold ' + (ok ? 'text-emerald-300' : 'text-amber-300');
+        }
+        async function loadOnlineLessons() {
+            const auth = document.getElementById('onlineLessonsAuth');
+            const list = document.getElementById('onlineLessonsList');
+            const adminBtn = document.getElementById('onlineLessonsAdminUnlockBtn');
+            if (!list) return;
+            const sub = getLocalSubscription();
+            const token = String((sub && sub.accessToken) || '');
+            if (adminBtn) adminBtn.classList.toggle('hidden', !(leaderUnlocked && !adminPanelPassword));
+            if (!token && !adminPanelPassword) {
+                onlineLessonsCache = [];
+                list.innerHTML = '';
+                auth?.classList.remove('hidden');
+                setOnlineLessonsFeedback('');
+                return;
+            }
+            list.innerHTML = '<div class="text-xs text-slate-400">Carregando aulas online...</div>';
+            try {
+                const data = await supabaseRpc('list_online_lessons', {
+                    p_access_token: token,
+                    p_admin_password: adminPanelPassword || ''
+                });
+                onlineLessonsCache = Array.isArray(data) ? data : [];
+                auth?.classList.add('hidden');
+                setOnlineLessonsFeedback('');
+                renderOnlineLessons();
+            } catch (e) {
+                onlineLessonsCache = [];
+                list.innerHTML = '';
+                auth?.classList.remove('hidden');
+                setOnlineLessonsFeedback(duoRpcFriendlyError(e, 'Não consegui carregar as aulas online. Libere o acesso neste aparelho e tente de novo.'));
+            }
+        }
+        function renderOnlineLessons() {
+            const list = document.getElementById('onlineLessonsList');
+            if (!list) return;
+            if (!onlineLessonsCache.length) {
+                list.innerHTML = '<div class="rounded-2xl border border-white/10 bg-white/[0.025] p-3.5 text-center text-xs text-slate-400">Nenhuma aula online disponibilizada ainda.</div>';
+                return;
+            }
+            list.innerHTML = onlineLessonsCache.map((item, index) => {
+                const safeUrl = safeExternalUrl(item.url);
+                const embedUrl = onlineLessonEmbedUrl(item.url);
+                return '<article class="rounded-2xl border border-white/10 bg-[#101018] p-3.5 space-y-2">' +
+                    '<div><div class="text-xs font-black text-white">' + escapeHtml(item.title || 'Aula online') + '</div>' +
+                    '<div class="mt-0.5 text-[11px] text-slate-400">' + escapeHtml(formatDateSP(item.created_at)) + (item.description ? ' • ' + escapeHtml(item.description) : '') + '</div></div>' +
+                    '<div class="flex flex-wrap gap-1.5">' +
+                        '<button type="button" onclick="playOnlineLesson(' + index + ')" class="min-h-[40px] px-3 rounded-xl bg-gold text-obsidian text-[11px] font-black uppercase cursor-pointer">▶ Assistir</button>' +
+                        (safeUrl && !embedUrl ? '<a href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer" class="min-h-[40px] px-3 rounded-xl border border-white/15 bg-[#171722] text-slate-200 text-[11px] font-black uppercase inline-flex items-center cursor-pointer">Abrir link</a>' : '') +
+                    '</div>' +
+                '</article>';
+            }).join('');
+        }
+        function playOnlineLesson(index) {
+            const item = onlineLessonsCache[index];
+            if (!item) return;
+            const embedUrl = onlineLessonEmbedUrl(item.url);
+            const safeUrl = safeExternalUrl(item.url);
+            if (embedUrl) {
+                const wrap = document.getElementById('onlineLessonEmbedWrap');
+                const player = document.getElementById('onlineLessonPlayer');
+                if (player) player.src = embedUrl;
+                wrap?.classList.remove('hidden');
+                wrap?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else if (safeUrl) {
+                window.open(safeUrl, '_blank', 'noopener,noreferrer');
+            } else {
+                setOnlineLessonsFeedback('Link desta aula inválido. Avise o ADM.');
+            }
+        }
+        async function unlockOnlineLessons() {
+            const whatsapp = (document.getElementById('onlineLessonsWhatsappInput')?.value || '').replace(/\D/g, '');
+            const passwordInput = document.getElementById('onlineLessonsPasswordInput');
+            const password = passwordInput?.value || '';
+            if (whatsapp.length < 10 || password.length < 6) {
+                setOnlineLessonsFeedback('Digite o WhatsApp com DDD e a senha da assinatura.');
+                return;
+            }
+            try {
+                await issueSubscriberAccessToken(whatsapp, password, true);
+                if (passwordInput) passwordInput.value = '';
+                setOnlineLessonsFeedback('Aulas online liberadas neste aparelho ✅', true);
+                await loadOnlineLessons();
+            } catch (e) {
+                setOnlineLessonsFeedback(duoRpcFriendlyError(e, 'Não consegui liberar. Confira WhatsApp, senha e se a assinatura está ativa.'));
+            }
+        }
+
+
         async function enterWithSubscriberWhatsapp() {
             const feedback = document.getElementById('returnWhatsappFeedback');
             const btn = document.getElementById('returnWhatsappBtn');
@@ -2662,11 +3767,17 @@
                     return;
                 }
                 const name = String(row.name || '').trim().slice(0, 40) || 'Assinante DUO TRADER';
+                let accessToken = '';
+                try {
+                    const tokenRow = await issueSubscriberAccessToken(whatsapp, password, false);
+                    accessToken = tokenRow.access_token || '';
+                } catch (e) { /* SQL 05 ainda não rodado: entrada segue sem token de aulas */ }
                 try {
                     localStorage.setItem('duo_trader_subscription_v1', JSON.stringify({
                         plan: row.plan || 'mensal', until, at: Date.now(), name,
                         whatsapp: String(row.whatsapp || whatsapp).replace(/\D/g, ''),
-                        email: normalizeSubscriberEmail(row.email || '')
+                        email: normalizeSubscriberEmail(row.email || ''),
+                        accessToken
                     }));
                     localStorage.setItem('duo_trader_member_name_v1', name);
                 } catch (e) {}
@@ -2855,10 +3966,12 @@
                 } catch (e) {}
                 // Salva no banco (Supabase) para entrar por WhatsApp + senha em outro aparelho.
                 // Não bloqueia a entrada local se a rede ou o SQL ainda não estiver pronto.
+                const receiptPassword = subscriberPassword;
                 registerSubscriberRemote({
                     email: subscriberEmail, name: subscriberName,
-                    whatsapp: subscriberWhatsapp, plan, fingerprint, password: subscriberPassword
-                });
+                    whatsapp: subscriberWhatsapp, plan, fingerprint, password: receiptPassword
+                }).then(() => issueSubscriberAccessToken(subscriberWhatsapp, receiptPassword, true))
+                  .catch(() => null);
                 pendingSubscriberPassword = '';
                 showStatus('Comprovante confirmado ✅ Acesso liberado por ' + days + ' dias!', true);
                 leaderUnlocked = false;
@@ -2934,6 +4047,9 @@
             initPresencePeer();
             publishPresence('ONLINE');
             syncLeaderPanelUI();
+            updateAdminOnlyUi();
+            initStrongSignalAlertsUi();
+            loadUpcomingClasses();
             const action = pendingAdmAction;
             pendingAdmAction = null;
             if (action === 'members' && (leaderUnlocked || hasValidSubscription())) openLiderMembrosModal();
@@ -4178,6 +5294,8 @@
         }
 
         function lockLeaderPanel() {
+            adminPanelPassword = '';
+            closeSubscribersPanel();
             leaderUnlocked = false;
             closeFullScreenMeet();
             closeLiderMembrosModal();
@@ -4203,6 +5321,7 @@
 
             document.getElementById('signalResultAdmForm')?.classList.toggle('hidden', !leaderUnlocked);
             document.getElementById('signalResultAdmForm')?.classList.toggle('grid', leaderUnlocked);
+            updateAdminOnlyUi();
             if (leaderUnlocked) {
                 unlockForm?.classList.add('hidden');
                 unlockedControls?.classList.remove('hidden');
@@ -4424,6 +5543,7 @@
             const panel = document.getElementById('meetRecordingsPanel');
             if (panel) { panel.classList.remove('hidden'); panel.classList.add('flex'); }
             if (!leaderUnlocked && hostConnection && hostConnection.open) { try { hostConnection.send({ type: 'aulas-list-request' }); } catch (e) {} }
+            loadOnlineLessons();
             renderMeetRecordings();
         }
         function closeMeetRecordings() {
@@ -4431,6 +5551,9 @@
             if (panel) { panel.classList.add('hidden'); panel.classList.remove('flex'); }
             const player = document.getElementById('meetRecordingPlayer');
             if (player) { player.pause(); player.removeAttribute('src'); player.classList.add('hidden'); }
+            const onlinePlayer = document.getElementById('onlineLessonPlayer');
+            if (onlinePlayer) onlinePlayer.removeAttribute('src');
+            document.getElementById('onlineLessonEmbedWrap')?.classList.add('hidden');
         }
 
         function openFullScreenMeet() {
@@ -5115,6 +6238,8 @@
             renderCarouselMenu();
             renderSavedUsersList();
             setupEntryGate();
+            initStrongSignalAlertsUi();
+            updateAdminOnlyUi();
 
             updateSessionBadgeUI(null);
             returnToMainScreen();
