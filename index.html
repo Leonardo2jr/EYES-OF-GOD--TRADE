@@ -477,16 +477,32 @@
                            class="mt-1 w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
                     <p class="mt-1 text-[11px] text-slate-500">É o nome que aparece na lista de membros online.</p>
                 </div>
+                <div id="gateAdmEmailGroup" class="space-y-2">
+                    <div>
+                        <label for="gateAdmEmailInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">E-mail do ADM (recebe o código)</label>
+                        <input type="email" id="gateAdmEmailInput" maxlength="120" autocomplete="email" placeholder="seuemail@gmail.com"
+                               class="mt-1 w-full min-h-[48px] bg-[#07070b] border border-gold/40 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
+                    </div>
+                    <button type="button" id="sendAdmOtpBtn" onclick="sendAdmEmailOtp()"
+                            class="w-full min-h-[44px] rounded-xl border border-gold/55 bg-gold/10 hover:bg-gold/20 text-gold text-xs font-black uppercase tracking-wide cursor-pointer transition">
+                        <i class="fa-solid fa-envelope-circle-check mr-1.5"></i> Enviar código aleatório no e-mail
+                    </button>
+                </div>
                 <div>
-                    <label for="gateAdmCodeInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Senha do ADM</label>
-                    <input type="password" id="gateAdmCodeInput" autocomplete="current-password" maxlength="128" placeholder="Digite a senha do ADM"
-                           class="mt-1 w-full min-h-[52px] bg-[#07070b] border border-gold/40 focus:border-gold rounded-xl px-3.5 py-2.5 text-center text-base font-mono tracking-wider text-white placeholder-slate-500 focus:outline-none">
-                    <p class="mt-1 text-[11px] text-slate-500">Validada no servidor (Supabase). Sem senha fixa no código do site.</p>
+                    <label id="gateAdmCodeLabel" for="gateAdmCodeInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Código recebido no e-mail</label>
+                    <input type="text" id="gateAdmCodeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="128" placeholder="Digite o código de 6 dígitos"
+                           class="mt-1 w-full min-h-[52px] bg-[#07070b] border border-gold/40 focus:border-gold rounded-xl px-3.5 py-2.5 text-center text-lg font-mono tracking-[0.25em] text-white placeholder-slate-500 focus:outline-none">
+                    <p id="gateAdmCodeHint" class="mt-1 text-[11px] text-slate-500">Código aleatório gerado pelo servidor (Supabase) para o e-mail autorizado.</p>
                 </div>
                 <div id="gateFeedback" class="hidden text-xs font-mono text-rose-400 text-center"></div>
                 <button type="submit" id="gateAdmSubmitBtn" class="w-full min-h-[50px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition">
                     Conectar ADM
                 </button>
+                <div class="text-center">
+                    <button type="button" id="toggleAdmLoginModeBtn" onclick="toggleAdmLoginMode()" class="text-[11px] font-bold text-slate-400 hover:text-gold underline cursor-pointer">
+                        Ou entrar com senha do painel
+                    </button>
+                </div>
                 <p class="text-center text-xs text-slate-400">Não é ADM? Toque em <span class="font-black text-gold">Assinante</span> ou no <span class="font-black text-white">X</span> para ver os planos.</p>
             </form>
             <div id="gateSubscriptionView" class="hidden px-6 pb-6 space-y-3">
@@ -515,7 +531,7 @@
                 <div class="duo-faq space-y-2">
                     <div class="text-center text-xs font-black uppercase tracking-wider text-gold pt-1">Perguntas frequentes</div>
                     <details><summary>O que está incluso na assinatura?</summary><p>Sinais e análises técnicas, grade multigráfico, chat público da comunidade, Meet ao vivo, aulas gravadas/online quando disponibilizadas, agenda de aulas, calendário econômico e calculadora de risco.</p></details>
-                    <details><summary>Como pago e libero o acesso?</summary><p>Escolha o plano, preencha nome, WhatsApp e crie uma senha. Toque em “Assinar pelo site”, pague usando a chave Pix ou o QR Code/Copia e Cola e cole a foto do comprovante. Após a conferência, o acesso libera neste aparelho por 30 ou 90 dias.</p></details>
+                    <details><summary>Como pago e libero o acesso?</summary><p>Escolha o plano, preencha nome, WhatsApp e crie uma senha. Toque em “Assinar pelo site”, pague usando a chave Pix ou o QR Code/Copia e Cola e envie a foto do comprovante. O ADM confirma o recebimento no Pix e libera o acesso por 30 ou 90 dias.</p></details>
                     <details><summary>Consigo entrar em outro aparelho?</summary><p>Sim. Use o bloco “Já pagou em outro aparelho?” com o mesmo WhatsApp e a senha criada na assinatura. Guarde essa senha; não é enviado código.</p></details>
                     <details><summary>Tem app no celular e no PC?</summary><p>Sim. No celular aparece “Instalar app”; no computador aparece “Baixar para PC” para instalar o DUO TRADER ou criar o atalho na área de trabalho.</p></details>
                     <details><summary>Como funcionam Meet e aulas gravadas?</summary><p>Assinante válido entra direto no Meet pelo botão MEET. As aulas ficam na pasta “Aulas gravadas”; aulas online disponibilizadas pelo ADM podem ser assistidas a qualquer hora durante a assinatura ativa.</p></details>
@@ -554,19 +570,22 @@
                     <button type="button" onclick="copyPixCode()" class="w-full min-h-[48px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-black uppercase cursor-pointer">
                         <i class="fa-solid fa-copy mr-1.5"></i> Copiar código Pix
                     </button>
-                    <p class="text-[11px] leading-relaxed text-slate-400">Abra o app do seu banco e pague pela <b class="text-white">Chave Pix</b> acima (informando o valor do plano), pelo <b class="text-white">Pix copia e cola</b> ou escaneando o <b class="text-white">QR Code</b>. Depois de pagar, cole o comprovante aqui embaixo que a IA confere e libera seu acesso.</p>
+                    <p class="text-[11px] leading-relaxed text-slate-400">Abra o app do seu banco e pague pela <b class="text-white">Chave Pix</b> acima (informando o valor do plano), pelo <b class="text-white">Pix copia e cola</b> ou escaneando o <b class="text-white">QR Code</b>. Depois de pagar, envie o comprovante aqui embaixo para o ADM confirmar e liberar seu acesso.</p>
                 </div>
                 <div id="receiptBalloon" class="hidden relative rounded-3xl bg-gradient-to-br from-emerald-500/20 to-gold/15 border-2 border-dashed border-emerald-400/60 p-4 text-center space-y-2">
                     <div class="absolute -top-2 left-8 w-4 h-4 rotate-45 bg-[#12241c] border-l-2 border-t-2 border-emerald-400/60"></div>
                     <div class="text-3xl">🧾</div>
                     <div class="font-black text-white">Cole o comprovante aqui</div>
-                    <p class="text-[11px] text-slate-300">Toque para enviar a foto do comprovante Pix, ou cole a imagem. A IA confere valor, nome, data e hora e libera o acesso.</p>
+                    <p class="text-[11px] text-slate-300">Toque para enviar a foto do comprovante Pix, ou cole a imagem. A IA confere os dados e envia para o ADM aprovar a liberação.</p>
                     <img id="receiptPreview" alt="Comprovante" class="hidden mx-auto max-h-44 rounded-2xl border border-white/15">
                     <label class="block w-full min-h-[48px] leading-[48px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-black uppercase cursor-pointer">
                         Enviar comprovante
                         <input type="file" id="receiptFileInput" accept="image/*" class="hidden" onchange="handleReceiptFile(this.files && this.files[0])">
                     </label>
                     <div id="receiptStatus" class="hidden text-xs font-bold text-amber-300"></div>
+                    <button type="button" id="checkApprovalBtn" onclick="checkPendingApprovalNow()" class="hidden w-full min-h-[44px] rounded-xl border border-emerald-400/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 text-xs font-black uppercase cursor-pointer">
+                        <i class="fa-solid fa-rotate mr-1.5"></i> Já fui aprovado • Verificar agora
+                    </button>
                 </div>
                 <div class="rounded-2xl bg-[#101018] border border-gold/35 p-4 space-y-2.5">
                     <div class="text-center text-xs font-black uppercase tracking-wider text-gold">Já pagou em outro aparelho? Entrar com WhatsApp + senha</div>
@@ -580,8 +599,8 @@
                     <div id="returnWhatsappFeedback" class="hidden text-xs font-bold text-amber-300 text-center"></div>
                 </div>
                 <div class="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-center text-[11px] leading-relaxed text-slate-400">
-                    🔒 Acesso liberado para <span class="text-white font-bold">ADM</span> ou <span class="text-gold font-bold">assinante com Pix confirmado</span>.<br>
-                    Pagou? Cole o comprovante acima que o acesso abre na hora por 30 ou 90 dias neste aparelho.
+                    🔒 Acesso liberado para <span class="text-white font-bold">ADM</span> ou <span class="text-gold font-bold">assinante aprovado pelo ADM</span>.<br>
+                    Pagou? Envie o comprovante acima e aguarde a confirmação do ADM no Pix para liberar por 30 ou 90 dias.
                 </div>
             </div>
         </div>
@@ -1637,22 +1656,24 @@
                         <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-mono font-black text-emerald-300">SERVIDOR PROTEGIDO</span>
                     </div>
                     <div class="grid sm:grid-cols-3 gap-2 text-[11px] text-slate-300">
-                        <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">Senha ADM no Supabase</b>Nenhuma senha fixa no HTML; bloqueio automático após 5 tentativas erradas.</div>
-                        <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">Sessões validadas</b>Assinantes bloqueados ou com cache forjado têm o acesso derrubado pelo servidor.</div>
+                        <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">ADM por código no e-mail / banco</b>Sem senha fixa no HTML; login validado por código aleatório no Supabase.</div>
+                        <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">Aprovação manual + validação</b>Novos assinantes entram como pendentes até o ADM aprovar o Pix.</div>
                         <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">Convite Meet por sessão</b>Link temporário gerado ao vivo pelo ADM (sem código fixo no site).</div>
                     </div>
                 </section>
                 <section class="space-y-3">
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
+                        <div class="rounded-2xl border border-amber-400/40 bg-amber-500/[0.10] p-3.5"><div class="text-[10px] font-black uppercase tracking-widest text-amber-300">Pendentes Pix</div><div id="adminStatPending" class="mt-1 text-2xl font-black text-white">0</div></div>
                         <div class="rounded-2xl border border-emerald-400/30 bg-emerald-500/[0.07] p-3.5"><div class="text-[10px] font-black uppercase tracking-widest text-emerald-300">Ativos</div><div id="adminStatActive" class="mt-1 text-2xl font-black text-white">0</div></div>
                         <div class="rounded-2xl border border-amber-400/30 bg-amber-500/[0.07] p-3.5"><div class="text-[10px] font-black uppercase tracking-widest text-amber-300">Vencendo em 7 dias</div><div id="adminStatExpiring" class="mt-1 text-2xl font-black text-white">0</div></div>
                         <div class="rounded-2xl border border-rose-400/30 bg-rose-500/[0.07] p-3.5"><div class="text-[10px] font-black uppercase tracking-widest text-rose-300">Vencidos / bloqueados</div><div id="adminStatExpired" class="mt-1 text-2xl font-black text-white">0</div></div>
-                        <div class="rounded-2xl border border-gold/35 bg-gold/[0.07] p-3.5"><div class="text-[10px] font-black uppercase tracking-widest text-gold">Receita estimada dos ativos</div><div id="adminStatRevenue" class="mt-1 text-xl sm:text-2xl font-black text-white">R$ 0,00</div></div>
+                        <div class="col-span-2 lg:col-span-1 rounded-2xl border border-gold/35 bg-gold/[0.07] p-3.5"><div class="text-[10px] font-black uppercase tracking-widest text-gold">Receita dos ativos</div><div id="adminStatRevenue" class="mt-1 text-xl sm:text-2xl font-black text-white">R$ 0,00</div></div>
                     </div>
                     <div class="flex flex-col md:flex-row gap-2.5">
                         <input id="adminSubscriberSearch" class="duo-admin-input md:flex-1" type="search" placeholder="Buscar por nome, WhatsApp ou e-mail" oninput="renderAdminSubscribers()">
-                        <div class="grid grid-cols-4 gap-1.5 md:w-[420px]">
+                        <div class="grid grid-cols-5 gap-1.5 md:w-[500px]">
                             <button type="button" class="duo-central-tab active" data-subscriber-filter="all" onclick="setAdminSubscriberFilter('all')">Todos</button>
+                            <button type="button" class="duo-central-tab" data-subscriber-filter="pending" onclick="setAdminSubscriberFilter('pending')">Pendentes</button>
                             <button type="button" class="duo-central-tab" data-subscriber-filter="active" onclick="setAdminSubscriberFilter('active')">Ativos</button>
                             <button type="button" class="duo-central-tab" data-subscriber-filter="expiring" onclick="setAdminSubscriberFilter('expiring')">Vencendo</button>
                             <button type="button" class="duo-central-tab" data-subscriber-filter="expired" onclick="setAdminSubscriberFilter('expired')">Vencidos</button>
@@ -2961,6 +2982,158 @@
             }
         }
 
+        function toggleAdmLoginMode(forceMode = '') {
+            admLoginMode = forceMode || (admLoginMode === 'otp' ? 'password' : 'otp');
+            const isOtp = admLoginMode === 'otp';
+            const emailGroup = document.getElementById('gateAdmEmailGroup');
+            const label = document.getElementById('gateAdmCodeLabel');
+            const input = document.getElementById('gateAdmCodeInput');
+            const hint = document.getElementById('gateAdmCodeHint');
+            const toggleBtn = document.getElementById('toggleAdmLoginModeBtn');
+            const feedback = document.getElementById('gateFeedback');
+            if (feedback) feedback.classList.add('hidden');
+            emailGroup?.classList.toggle('hidden', !isOtp);
+            if (label) label.textContent = isOtp ? 'Código recebido no e-mail' : 'Senha do painel ADM';
+            if (input) {
+                input.value = '';
+                input.type = isOtp ? 'text' : 'password';
+                input.inputMode = isOtp ? 'numeric' : 'text';
+                input.autocomplete = isOtp ? 'one-time-code' : 'current-password';
+                input.placeholder = isOtp ? 'Digite o código de 6 dígitos' : 'Digite a senha do painel ADM';
+                input.className = isOtp
+                    ? 'mt-1 w-full min-h-[52px] bg-[#07070b] border border-gold/40 focus:border-gold rounded-xl px-3.5 py-2.5 text-center text-lg font-mono tracking-[0.25em] text-white placeholder-slate-500 focus:outline-none'
+                    : 'mt-1 w-full min-h-[52px] bg-[#07070b] border border-gold/40 focus:border-gold rounded-xl px-3.5 py-2.5 text-center text-base font-mono tracking-wider text-white placeholder-slate-500 focus:outline-none';
+            }
+            if (hint) hint.textContent = isOtp
+                ? 'Código aleatório gerado pelo servidor (Supabase) para o e-mail autorizado.'
+                : 'Validada no servidor (Supabase). Sem senha fixa no código do site.';
+            if (toggleBtn) toggleBtn.textContent = isOtp
+                ? 'Ou entrar com senha do painel'
+                : 'Voltar para código aleatório por e-mail';
+        }
+
+        async function sendAdmEmailOtp() {
+            const emailInput = document.getElementById('gateAdmEmailInput');
+            const btn = document.getElementById('sendAdmOtpBtn');
+            const feedback = document.getElementById('gateFeedback');
+            const email = normalizeSubscriberEmail(emailInput?.value);
+            const showMsg = (text, ok = false) => {
+                if (!feedback) return;
+                feedback.textContent = text;
+                feedback.className = 'text-xs font-mono text-center ' + (ok ? 'text-emerald-400' : 'text-rose-400');
+                feedback.classList.remove('hidden');
+            };
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+                showMsg('Digite um e-mail válido para receber o código do ADM.');
+                emailInput?.focus();
+                return;
+            }
+            const now = Date.now();
+            if (admOtpCooldownUntil > now) {
+                const secs = Math.ceil((admOtpCooldownUntil - now) / 1000);
+                showMsg('Aguarde ' + secs + 's antes de pedir outro código.');
+                return;
+            }
+            if (btn) { btn.disabled = true; btn.textContent = 'Enviando código...'; }
+            try {
+                let allowCreateUser = false;
+                try {
+                    const authorized = await supabaseRpc('is_authorized_adm_email', { p_email: email });
+                    if (authorized !== true) {
+                        showMsg('Este e-mail não está autorizado como ADM no Supabase.');
+                        return;
+                    }
+                    allowCreateUser = true;
+                } catch (eCheck) {
+                    const msg = String((eCheck && eCheck.message) || '');
+                    if (!/PGRST202|Could not find the function|schema cache/i.test(msg)) throw eCheck;
+                }
+                const res = await fetch(SUPABASE_URL + '/auth/v1/otp', {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_PUBLISHABLE_KEY,
+                        'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, create_user: allowCreateUser })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    const errMsg = data.error_description || data.msg || data.message || ('HTTP ' + res.status);
+                    if (/signups not allowed|user not found/i.test(errMsg)) {
+                        showMsg('E-mail ainda não autorizado no Supabase Auth. Rode o SQL de segurança no Supabase ou crie este usuário em Authentication.');
+                    } else {
+                        showMsg('Não foi possível enviar o código: ' + errMsg);
+                    }
+                    return;
+                }
+                admOtpCooldownUntil = Date.now() + 30000;
+                try { localStorage.setItem('duo_trader_last_adm_email_v1', email); } catch (e) {}
+                showMsg('Código aleatório enviado para ' + email + ' ✅ Verifique sua caixa de entrada ou spam.', true);
+                setTimeout(() => document.getElementById('gateAdmCodeInput')?.focus(), 80);
+            } catch (e) {
+                showMsg('Falha de conexão ao enviar código por e-mail.');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-envelope-circle-check mr-1.5"></i> Enviar código aleatório no e-mail';
+                }
+            }
+        }
+
+        async function verifyAdmEmailOtp(email, code) {
+            const now = Date.now();
+            if (admAuthBlockedUntil > now) {
+                const secs = Math.ceil((admAuthBlockedUntil - now) / 1000);
+                return { ok: false, message: 'Muitas tentativas seguidas. Aguarde ' + secs + 's para tentar novamente.' };
+            }
+            const cleanEmail = normalizeSubscriberEmail(email);
+            const cleanCode = String(code || '').trim().replace(/\s+/g, '');
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)) {
+                return { ok: false, message: 'Informe o e-mail que recebeu o código.' };
+            }
+            if (cleanCode.length < 6) {
+                return { ok: false, message: 'Digite o código completo recebido no e-mail.' };
+            }
+            try {
+                const res = await fetch(SUPABASE_URL + '/auth/v1/verify', {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_PUBLISHABLE_KEY,
+                        'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email: cleanEmail, token: cleanCode, type: 'email' })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.access_token) {
+                    admAuthFailures += 1;
+                    if (admAuthFailures >= 5) {
+                        admAuthBlockedUntil = Date.now() + 30000;
+                        admAuthFailures = 0;
+                        return { ok: false, message: '5 códigos incorretos. Acesso bloqueado por 30s.' };
+                    }
+                    return { ok: false, message: 'Código inválido ou expirado (' + admAuthFailures + '/5). Peça um novo código.' };
+                }
+                const jwt = data.access_token;
+                try {
+                    const isAdm = await supabaseRpc('verify_adm_jwt', {}, jwt);
+                    if (isAdm !== true) {
+                        return { ok: false, message: 'Este e-mail não tem permissão de ADM no Supabase.' };
+                    }
+                } catch (eJwt) {
+                    const msg = String((eJwt && eJwt.message) || '');
+                    if (!/PGRST202|Could not find the function|schema cache/i.test(msg)) throw eJwt;
+                }
+                admAuthFailures = 0;
+                admAuthBlockedUntil = 0;
+                adminJwtToken = jwt;
+                return { ok: true };
+            } catch (e) {
+                return { ok: false, message: 'Não consegui validar o código do e-mail agora.' };
+            }
+        }
+
         async function verifyAdmPasswordWithSupabase(password) {
             const now = Date.now();
             if (admAuthBlockedUntil > now) {
@@ -3048,9 +3221,12 @@
         function setupEntryGate() {
             loadSignalResults();
             const nameInput = document.getElementById('gateNameInput');
+            const admEmailInput = document.getElementById('gateAdmEmailInput');
             try {
                 const savedName = localStorage.getItem('duo_trader_member_name_v1') || '';
                 if (nameInput && savedName) nameInput.value = savedName;
+                const savedAdmEmail = localStorage.getItem('duo_trader_last_adm_email_v1') || '';
+                if (admEmailInput && savedAdmEmail) admEmailInput.value = savedAdmEmail;
             } catch (e) {}
             if (rawMeetInviteParam) {
                 requestMeetInviteVerification();
@@ -3113,15 +3289,26 @@
             return String(email || '').trim().toLowerCase();
         }
 
-        async function supabaseRpc(fnName, payload) {
+        let adminPanelPassword = '';
+        let adminJwtToken = '';
+        let admLoginMode = 'otp';
+        let admOtpCooldownUntil = 0;
+
+        function hasAdminSessionAuth() {
+            return Boolean(adminJwtToken || adminPanelPassword);
+        }
+
+        async function supabaseRpc(fnName, payload, overrideToken = '') {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), 10000);
+            const isAdminCall = /^(admin_|verify_adm_jwt|list_online_lessons)/.test(fnName);
+            const bearer = overrideToken || (isAdminCall && adminJwtToken ? adminJwtToken : SUPABASE_PUBLISHABLE_KEY);
             try {
                 const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fnName, {
                     method: 'POST',
                     headers: {
                         'apikey': SUPABASE_PUBLISHABLE_KEY,
-                        'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY,
+                        'Authorization': 'Bearer ' + bearer,
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(payload),
@@ -3142,7 +3329,6 @@
         // PAINEL ADM + AGENDA + AULAS ONLINE + CENTRAL (CALENDÁRIO/RISCO/ALERTAS)
         // Senha do painel e senha do assinante nunca vão para localStorage.
         // =====================================================================
-        let adminPanelPassword = '';
         let adminSubscribersCache = [];
         let adminSubscriberFilter = 'all';
         let adminClassesCache = [];
@@ -3574,7 +3760,7 @@
             modal?.classList.remove('hidden');
             modal?.classList.add('flex');
             setAdminPanelFeedback('');
-            if (adminPanelPassword && leaderUnlocked) {
+            if (hasAdminSessionAuth() && leaderUnlocked) {
                 showAdminPanelContent(true);
                 await loadAdminPanelData();
                 return;
@@ -3614,6 +3800,7 @@
         }
         function lockAdminPanelPassword() {
             adminPanelPassword = '';
+            adminJwtToken = '';
             adminSubscribersCache = [];
             adminClassesCache = [];
             adminOnlineLessonsCache = [];
@@ -3664,12 +3851,12 @@
             }
         }
         async function loadAdminPanelData() {
-            if (!adminPanelPassword) return;
+            if (!hasAdminSessionAuth()) return;
             try {
                 const [subscribers, classes, lessons] = await Promise.all([
-                    supabaseRpc('admin_list_subscribers', { p_password: adminPanelPassword }),
-                    supabaseRpc('admin_list_classes', { p_password: adminPanelPassword }),
-                    supabaseRpc('list_online_lessons', { p_access_token: '', p_admin_password: adminPanelPassword })
+                    supabaseRpc('admin_list_subscribers', { p_password: adminPanelPassword || '' }),
+                    supabaseRpc('admin_list_classes', { p_password: adminPanelPassword || '' }),
+                    supabaseRpc('list_online_lessons', { p_access_token: '', p_admin_password: adminPanelPassword || '' })
                 ]);
                 adminSubscribersCache = Array.isArray(subscribers) ? subscribers : [];
                 adminClassesCache = Array.isArray(classes) ? classes : [];
@@ -3678,6 +3865,15 @@
                 renderAdminClasses();
                 renderAdminOnlineLessons();
             } catch (e) {
+                const msg = String((e && e.message) || '');
+                if (adminJwtToken && !adminPanelPassword && /invalid admin password|access denied/i.test(msg)) {
+                    adminJwtToken = '';
+                    showAdminPanelContent(false);
+                    const modal = document.getElementById('subscribersPanelModal');
+                    if (modal && !modal.classList.contains('hidden')) await openSubscribersPanel();
+                    setAdminPanelFeedback('Login por e-mail OK! Digite a senha do painel abaixo para listar assinantes (ou ative verify_adm_jwt nas funções do banco).');
+                    return;
+                }
                 setAdminPanelFeedback(duoRpcFriendlyError(e, 'Não consegui carregar os dados do painel agora.'));
             }
         }
@@ -3691,15 +3887,16 @@
         function renderAdminSubscribers() {
             const list = document.getElementById('adminSubscribersList');
             if (!list) return;
-            const now = Date.now();
+            const pending = adminSubscribersCache.filter(row => row && row.status === 'pending');
             const active = adminSubscribersCache.filter(subscriberIsActive);
             const expiring = active.filter(row => {
                 const days = subscriberDaysRemaining(row.expires_at);
                 return days !== null && days <= 7;
             });
-            const expired = adminSubscribersCache.filter(row => !subscriberIsActive(row));
+            const expired = adminSubscribersCache.filter(row => row && row.status !== 'pending' && !subscriberIsActive(row));
             const revenue = active.reduce((sum, row) => sum + (row.plan === 'trimestral' ? 149.90 : 59.90), 0);
             const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+            setText('adminStatPending', String(pending.length));
             setText('adminStatActive', String(active.length));
             setText('adminStatExpiring', String(expiring.length));
             setText('adminStatExpired', String(expired.length));
@@ -3709,13 +3906,15 @@
             const queryDigits = query.replace(/\D/g, '');
             let rows = adminSubscribersCache.filter(row => {
                 const days = subscriberDaysRemaining(row.expires_at);
+                const isPending = row && row.status === 'pending';
+                if (adminSubscriberFilter === 'pending' && !isPending) return false;
                 if (adminSubscriberFilter === 'active' && !subscriberIsActive(row)) return false;
                 if (adminSubscriberFilter === 'expiring' && !(subscriberIsActive(row) && days !== null && days <= 7)) return false;
-                if (adminSubscriberFilter === 'expired' && subscriberIsActive(row)) return false;
+                if (adminSubscriberFilter === 'expired' && (isPending || subscriberIsActive(row))) return false;
                 if (!query) return true;
                 const haystack = [row.name, row.email, row.whatsapp, row.plan, row.status].join(' ').toLowerCase();
                 return haystack.includes(query) || (queryDigits && String(row.whatsapp || '').includes(queryDigits));
-            });
+            }).sort((a, b) => Number(b.status === 'pending') - Number(a.status === 'pending'));
             if (!rows.length) {
                 list.innerHTML = '<div class="rounded-2xl border border-white/10 bg-white/[0.025] p-4 text-center text-xs text-slate-400">Nenhum assinante encontrado neste filtro.</div>';
                 return;
@@ -3723,49 +3922,55 @@
             list.innerHTML = rows.map(row => {
                 const digits = String(row.whatsapp || '').replace(/\D/g, '');
                 const days = subscriberDaysRemaining(row.expires_at);
+                const isPending = row.status === 'pending';
                 const isActive = subscriberIsActive(row);
-                const isBlocked = row.status !== 'active';
+                const isBlocked = !isPending && row.status !== 'active';
                 const email = String(row.email || '');
                 const visibleEmail = email.endsWith('@whatsapp.duo-trader.local') ? '' : email;
-                const statusLabel = isBlocked ? 'Bloqueado' : (isActive ? 'Ativo' : 'Vencido');
-                const statusClass = isBlocked
-                    ? 'bg-rose-500/15 text-rose-300 border-rose-400/35'
-                    : (isActive ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35' : 'bg-amber-500/15 text-amber-300 border-amber-400/35');
-                const daysLabel = days === null ? '' : (days > 0 ? 'faltam ' + days + ' dia(s)' : (days === 0 ? 'vence hoje' : 'venceu há ' + Math.abs(days) + ' dia(s)'));
+                const statusLabel = isPending ? 'Aguardando Pix' : (isBlocked ? 'Bloqueado' : (isActive ? 'Ativo' : 'Vencido'));
+                const statusClass = isPending
+                    ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
+                    : (isBlocked
+                        ? 'bg-rose-500/15 text-rose-300 border-rose-400/35'
+                        : (isActive ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35' : 'bg-amber-500/15 text-amber-300 border-amber-400/35'));
+                const daysLabel = isPending ? 'aguardando confirmação do ADM' : (days === null ? '' : (days > 0 ? 'faltam ' + days + ' dia(s)' : (days === 0 ? 'vence hoje' : 'venceu há ' + Math.abs(days) + ' dia(s)')));
                 const renewMessage = 'Olá, ' + String(row.name || '') + '! Sua assinatura do DUO TRADER ' +
                     (days !== null && days <= 0 ? 'venceu' : 'está perto de vencer') +
                     ' (' + formatDateSP(row.expires_at) + '). Para renovar e continuar com acesso completo, é só pagar o Pix pelo site: https://leonardo2jr.github.io/EYES-OF-GOD--TRADE/ Qualquer dúvida, me chama aqui.';
                 const whatsappUrl = digits ? 'https://wa.me/55' + digits + '?text=' + encodeURIComponent(renewMessage) : '';
-                return '<article class="rounded-2xl border border-white/10 bg-[#101018] p-3.5 space-y-2.5">' +
+                const approveAction = row.plan === 'trimestral' ? 'renew90' : 'renew30';
+                const approveLabel = row.plan === 'trimestral' ? 'Aprovar e liberar (+90d)' : 'Aprovar e liberar (+30d)';
+                return '<article class="rounded-2xl border ' + (isPending ? 'border-amber-400/45 bg-amber-500/[0.05]' : 'border-white/10 bg-[#101018]') + ' p-3.5 space-y-2.5">' +
                     '<div class="flex flex-wrap items-start justify-between gap-2">' +
                         '<div class="min-w-0"><div class="text-sm font-black text-white break-words">' + escapeHtml(row.name || 'Assinante') + '</div>' +
                         '<div class="mt-0.5 text-[11px] text-slate-400 break-words">' + escapeHtml(digits || 'sem WhatsApp') + (visibleEmail ? ' • ' + escapeHtml(visibleEmail) : '') + '</div></div>' +
                         '<span class="px-2 py-1 rounded-full border text-[10px] font-black uppercase ' + statusClass + '">' + statusLabel + '</span>' +
                     '</div>' +
                     '<div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px]">' +
-                        '<div><span class="text-slate-500">Plano</span><br><b class="text-slate-100">' + escapeHtml(row.plan === 'trimestral' ? 'Trimestral' : 'Mensal') + '</b></div>' +
+                        '<div><span class="text-slate-500">Plano</span><br><b class="text-slate-100">' + escapeHtml(row.plan === 'trimestral' ? 'Trimestral (R$ 149,90)' : 'Mensal (R$ 59,90)') + '</b></div>' +
                         '<div><span class="text-slate-500">Início</span><br><b class="text-slate-100">' + escapeHtml(formatDateSP(row.starts_at)) + '</b></div>' +
-                        '<div><span class="text-slate-500">Vencimento</span><br><b class="text-slate-100">' + escapeHtml(formatDateSP(row.expires_at)) + '</b></div>' +
+                        '<div><span class="text-slate-500">Vencimento</span><br><b class="text-slate-100">' + escapeHtml(isPending ? 'Pendente' : formatDateSP(row.expires_at)) + '</b></div>' +
                         '<div><span class="text-slate-500">Situação</span><br><b class="text-gold-light">' + escapeHtml(daysLabel) + '</b></div>' +
                     '</div>' +
                     '<div class="flex flex-wrap gap-1.5">' +
-                        (whatsappUrl ? '<a href="' + escapeHtml(whatsappUrl) + '" target="_blank" rel="noopener noreferrer" class="min-h-[40px] px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-black uppercase inline-flex items-center cursor-pointer"><i class="fa-brands fa-whatsapp mr-1.5"></i>Cobrar no WhatsApp</a>' : '') +
+                        (isPending ? '<button type="button" onclick="adminUpdateSubscriberAction(\'' + digits + '\',\'' + approveAction + '\')" class="min-h-[40px] px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-black uppercase cursor-pointer"><i class="fa-solid fa-check mr-1.5"></i>' + approveLabel + '</button>' : '') +
+                        (whatsappUrl ? '<a href="' + escapeHtml(whatsappUrl) + '" target="_blank" rel="noopener noreferrer" class="min-h-[40px] px-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 hover:bg-emerald-500/30 text-emerald-200 text-[11px] font-black uppercase inline-flex items-center cursor-pointer"><i class="fa-brands fa-whatsapp mr-1.5"></i>WhatsApp</a>' : '') +
                         '<button type="button" onclick="adminUpdateSubscriberAction(\'' + digits + '\',\'renew30\')" class="min-h-[40px] px-3 rounded-xl border border-gold/45 bg-gold/10 text-gold text-[11px] font-black uppercase cursor-pointer">Renovar +30</button>' +
                         '<button type="button" onclick="adminUpdateSubscriberAction(\'' + digits + '\',\'renew90\')" class="min-h-[40px] px-3 rounded-xl border border-gold/45 bg-gold/10 text-gold text-[11px] font-black uppercase cursor-pointer">Renovar +90</button>' +
                         (isBlocked
                             ? '<button type="button" onclick="adminUpdateSubscriberAction(\'' + digits + '\',\'unblock\')" class="min-h-[40px] px-3 rounded-xl border border-emerald-400/40 bg-emerald-500/10 text-emerald-300 text-[11px] font-black uppercase cursor-pointer">Desbloquear</button>'
-                            : '<button type="button" onclick="adminUpdateSubscriberAction(\'' + digits + '\',\'block\')" class="min-h-[40px] px-3 rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-300 text-[11px] font-black uppercase cursor-pointer">Bloquear</button>') +
+                            : '<button type="button" onclick="adminUpdateSubscriberAction(\'' + digits + '\',\'block\')" class="min-h-[40px] px-3 rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-300 text-[11px] font-black uppercase cursor-pointer">' + (isPending ? 'Recusar' : 'Bloquear') + '</button>') +
                     '</div>' +
                 '</article>';
             }).join('');
         }
         async function adminUpdateSubscriberAction(whatsapp, action) {
-            if (!adminPanelPassword) return;
+            if (!hasAdminSessionAuth()) return;
             const row = adminSubscribersCache.find(item => String(item.whatsapp || '').replace(/\D/g, '') === whatsapp);
-            if (action === 'block' && !window.confirm('Bloquear o acesso de ' + (row?.name || 'este assinante') + '?')) return;
+            if (action === 'block' && !window.confirm('Bloquear/recusar o acesso de ' + (row?.name || 'este assinante') + '?')) return;
             try {
                 await supabaseRpc('admin_update_subscriber', {
-                    p_password: adminPanelPassword,
+                    p_password: adminPanelPassword || '',
                     p_whatsapp: whatsapp,
                     p_action: action
                 });
@@ -3799,7 +4004,7 @@
             if (!Number.isFinite(startsAt.getTime())) { setAdminPanelFeedback('Data/hora da aula inválida.'); return; }
             try {
                 await supabaseRpc('admin_save_class', {
-                    p_password: adminPanelPassword,
+                    p_password: adminPanelPassword || '',
                     p_title: title,
                     p_starts_at: startsAt.toISOString(),
                     p_description: description
@@ -3817,7 +4022,7 @@
         async function deleteAdminClass(id) {
             if (!window.confirm('Apagar esta aula da agenda?')) return;
             try {
-                await supabaseRpc('admin_delete_class', { p_password: adminPanelPassword, p_id: id });
+                await supabaseRpc('admin_delete_class', { p_password: adminPanelPassword || '', p_id: id });
                 setAdminPanelFeedback('Aula apagada da agenda.', true);
                 await loadAdminPanelData();
                 await loadUpcomingClasses();
@@ -3888,7 +4093,7 @@
             }
             try {
                 await supabaseRpc('admin_add_online_lesson', {
-                    p_password: adminPanelPassword,
+                    p_password: adminPanelPassword || '',
                     p_title: title,
                     p_url: url,
                     p_description: description
@@ -3905,7 +4110,7 @@
         async function deleteAdminOnlineLesson(id) {
             if (!window.confirm('Apagar esta aula online do catálogo?')) return;
             try {
-                await supabaseRpc('admin_delete_online_lesson', { p_password: adminPanelPassword, p_id: id });
+                await supabaseRpc('admin_delete_online_lesson', { p_password: adminPanelPassword || '', p_id: id });
                 setAdminPanelFeedback('Aula online apagada.', true);
                 await loadAdminPanelData();
             } catch (e) {
@@ -3928,8 +4133,8 @@
             if (!list) return;
             const sub = getLocalSubscription();
             const token = String((sub && sub.accessToken) || '');
-            if (adminBtn) adminBtn.classList.toggle('hidden', !(leaderUnlocked && !adminPanelPassword));
-            if (!token && !adminPanelPassword) {
+            if (adminBtn) adminBtn.classList.toggle('hidden', !(leaderUnlocked && !hasAdminSessionAuth()));
+            if (!token && !hasAdminSessionAuth()) {
                 onlineLessonsCache = [];
                 list.innerHTML = '';
                 auth?.classList.remove('hidden');
@@ -4030,8 +4235,12 @@
                 const data = await supabaseRpc('check_subscriber_by_whatsapp', { p_whatsapp: whatsapp, p_password: password });
                 const row = Array.isArray(data) ? data[0] : data;
                 const until = row ? Date.parse(row.expires_at || '') : 0;
+                if (row && row.status === 'pending') {
+                    show('Seu comprovante já foi enviado e está aguardando o ADM confirmar o Pix. Assim que ele aprovar, você entra aqui.', false);
+                    return;
+                }
                 if (!row || row.status !== 'active' || !until || until <= Date.now()) {
-                    show('Número/senha incorretos ou assinatura vencida/não encontrada. Confira os dados ou renove acima.');
+                    show('Número/senha incorretos ou assinatura vencida/bloqueada. Confira os dados ou envie o comprovante acima.');
                     return;
                 }
                 const name = String(row.name || '').trim().slice(0, 40) || 'Assinante DUO TRADER';
@@ -4062,44 +4271,93 @@
             }
         }
 
-        function registerSubscriberRemote({ email, name, whatsapp, plan, fingerprint, password }) {
+        let pendingApprovalCreds = null;
+        let pendingApprovalTimer = null;
+
+        function registerSubscriberPendingRemote({ email, name, whatsapp, plan, fingerprint, password }) {
             const cleanEmail = normalizeSubscriberEmail(email);
             const cleanWhatsapp = String(whatsapp || '').replace(/\D/g, '');
             const fp = String(fingerprint || '');
             const safeFingerprint = fp.length >= 20 ? fp : (fp + '-duo-trader-receipt').slice(0, 80);
-            const base = {
+            const payload = {
+                p_email: cleanEmail,
                 p_name: String(name || '').trim() || 'Assinante DUO TRADER',
                 p_whatsapp: cleanWhatsapp,
                 p_plan: plan === 'trimestral' ? 'trimestral' : 'mensal',
-                p_fingerprint: safeFingerprint
-            };
-            return supabaseRpc('register_subscriber_v2', {
-                p_email: cleanEmail,
-                ...base,
+                p_fingerprint: safeFingerprint,
                 p_password: String(password || '')
-            }).then(data => {
-                console.info('DUO TRADER: assinante salvo no banco para entrada por WhatsApp + senha.');
-                return data;
-            }).catch(e => {
-                const msg = String((e && e.message) || '');
-                const missingFn = /PGRST202|Could not find the function|register_subscriber_v2/i.test(msg);
-                if (!missingFn) {
-                    console.warn('DUO TRADER: não foi possível salvar assinante no banco:', msg);
-                    return null;
+            };
+            return supabaseRpc('register_subscriber_pending', payload);
+        }
+
+        async function checkPendingApprovalNow(silent = false) {
+            const status = document.getElementById('receiptStatus');
+            const showStatus = (text, ok = false) => {
+                if (!status) return;
+                status.textContent = text;
+                status.className = 'text-xs font-bold ' + (ok ? 'text-emerald-300' : 'text-amber-300');
+                status.classList.remove('hidden');
+            };
+            const creds = pendingApprovalCreds || (() => {
+                const whatsapp = (document.getElementById('subscriberWhatsappInput')?.value || '').replace(/\D/g, '');
+                const password = pendingSubscriberPassword || document.getElementById('subscriberPasswordInput')?.value || '';
+                const name = (document.getElementById('subscriberNameInput')?.value || '').trim();
+                return (whatsapp.length >= 10 && password.length >= 6) ? { whatsapp, password, name } : null;
+            })();
+            if (!creds) {
+                if (!silent) showStatus('Informe seu WhatsApp e senha ou use o bloco "Entrar com WhatsApp + senha" abaixo.');
+                return false;
+            }
+            try {
+                const data = await supabaseRpc('check_subscriber_by_whatsapp', { p_whatsapp: creds.whatsapp, p_password: creds.password });
+                const row = Array.isArray(data) ? data[0] : data;
+                const until = row ? Date.parse(row.expires_at || '') : 0;
+                if (row && row.status === 'active' && until > Date.now()) {
+                    clearInterval(pendingApprovalTimer);
+                    let accessToken = '';
+                    try {
+                        const tokenRow = await issueSubscriberAccessToken(creds.whatsapp, creds.password, false);
+                        accessToken = tokenRow.access_token || '';
+                    } catch (e) {}
+                    const name = String(row.name || creds.name || '').trim().slice(0, 40) || 'Assinante DUO TRADER';
+                    try {
+                        localStorage.setItem('duo_trader_subscription_v1', JSON.stringify({
+                            plan: row.plan || creds.plan || 'mensal', until, at: Date.now(), name,
+                            whatsapp: String(row.whatsapp || creds.whatsapp).replace(/\D/g, ''),
+                            email: normalizeSubscriberEmail(row.email || creds.email || ''),
+                            accessToken
+                        }));
+                        localStorage.setItem('duo_trader_member_name_v1', name);
+                    } catch (e) {}
+                    pendingApprovalCreds = null;
+                    pendingSubscriberPassword = '';
+                    document.getElementById('checkApprovalBtn')?.classList.add('hidden');
+                    showStatus('Pagamento aprovado pelo ADM ✅ Liberando seu acesso...', true);
+                    leaderUnlocked = false;
+                    currentMemberName = name;
+                    pendingAdmAction = null;
+                    setTimeout(finishSiteEntry, 700);
+                    return true;
                 }
-                const fallbackEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)
-                    ? cleanEmail
-                    : (cleanWhatsapp + '@whatsapp.duo-trader.local');
-                return supabaseRpc('register_subscriber', { p_email: fallbackEmail, ...base })
-                    .then(data => {
-                        console.info('DUO TRADER: assinante salvo via função antiga (fallback).');
-                        return data;
-                    })
-                    .catch(e2 => {
-                        console.warn('DUO TRADER: fallback de salvamento também falhou:', e2 && e2.message);
-                        return null;
-                    });
-            });
+                if (!silent) {
+                    if (row && row.status === 'blocked') {
+                        clearInterval(pendingApprovalTimer);
+                        showStatus('Solicitação recusada ou bloqueada pelo ADM. Fale com o suporte no WhatsApp.');
+                    } else {
+                        showStatus('Ainda aguardando o ADM confirmar o Pix no painel. Assim que ele aprovar, seu acesso libera.');
+                    }
+                }
+            } catch (e) {
+                if (!silent) showStatus('Não consegui consultar agora. Tente novamente em instantes.');
+            }
+            return false;
+        }
+
+        function startPendingApprovalPolling() {
+            clearInterval(pendingApprovalTimer);
+            pendingApprovalTimer = setInterval(() => {
+                checkPendingApprovalNow(true);
+            }, 10000);
         }
 
         function startSubscriptionCheckout() {
@@ -4225,37 +4483,38 @@
                     return;
                 }
                 used.push(fingerprint);
-                const days = plan === 'trimestral' ? 90 : 30;
-                const until = Date.now() + days * 86400000;
                 const subscriberName = (document.getElementById('subscriberNameInput')?.value || '').trim();
                 const subscriberWhatsapp = (document.getElementById('subscriberWhatsappInput')?.value || '').replace(/\D/g, '');
                 const subscriberEmail = normalizeSubscriberEmail(document.getElementById('subscriberEmailInput')?.value);
                 const subscriberPassword = pendingSubscriberPassword || document.getElementById('subscriberPasswordInput')?.value || '';
+                if (!subscriberName || subscriberWhatsapp.length < 10 || subscriberPassword.length < 6) {
+                    showStatus('Preencha nome, WhatsApp com DDD e senha (mín. 6 caracteres) acima antes de enviar o comprovante.');
+                    return;
+                }
                 try {
                     localStorage.setItem('duo_trader_used_receipts_v1', JSON.stringify(used.slice(-50)));
-                    localStorage.setItem('duo_trader_subscription_v1', JSON.stringify({
-                        plan, until, at: Date.now(),
-                        name: subscriberName, email: subscriberEmail, whatsapp: subscriberWhatsapp,
-                        receiptDate: dateLabel, receiptTime: timeMatch ? timeMatch[0] : ''
-                    }));
                 } catch (e) {}
-                // Salva no banco (Supabase) e gera o token validado pelo servidor.
-                const receiptPassword = subscriberPassword;
-                try {
-                    await registerSubscriberRemote({
-                        email: subscriberEmail, name: subscriberName,
-                        whatsapp: subscriberWhatsapp, plan, fingerprint, password: receiptPassword
-                    });
-                    await issueSubscriberAccessToken(subscriberWhatsapp, receiptPassword, true);
-                } catch (e) { /* segue mesmo se o SQL 05 ainda não estiver ativo */ }
-                pendingSubscriberPassword = '';
-                showStatus('Comprovante confirmado ✅ Acesso liberado por ' + days + ' dias!', true);
-                leaderUnlocked = false;
-                currentMemberName = subscriberName.slice(0, 40) || 'Assinante DUO TRADER';
-                pendingAdmAction = null;
-                setTimeout(finishSiteEntry, 900);
+                await registerSubscriberPendingRemote({
+                    email: subscriberEmail, name: subscriberName,
+                    whatsapp: subscriberWhatsapp, plan, fingerprint, password: subscriberPassword
+                });
+                pendingApprovalCreds = {
+                    whatsapp: subscriberWhatsapp,
+                    password: subscriberPassword,
+                    name: subscriberName,
+                    email: subscriberEmail,
+                    plan
+                };
+                document.getElementById('checkApprovalBtn')?.classList.remove('hidden');
+                showStatus('Comprovante enviado ✅ Aguardando o ADM confirmar o Pix na conta. Assim que ele aprovar, seu acesso libera aqui automaticamente!', true);
+                startPendingApprovalPolling();
             } catch (e) {
-                showStatus('Não consegui ler o comprovante. Tente foto mais nítida ou avise o ADM.');
+                const msg = String((e && e.message) || '');
+                if (/PGRST202|Could not find the function|register_subscriber_pending/i.test(msg)) {
+                    showStatus('Aprovação manual ainda não ativada no banco (rode o SQL de segurança no Supabase).');
+                } else {
+                    showStatus('Não consegui enviar ou validar o comprovante agora. Tente foto mais nítida ou fale com o ADM.');
+                }
             }
         }
 
@@ -4383,16 +4642,19 @@
         async function connectAdmFromGate(event) {
             event.preventDefault();
             const nameInput = document.getElementById('gateNameInput');
+            const emailInput = document.getElementById('gateAdmEmailInput');
             const codeInput = document.getElementById('gateAdmCodeInput');
             const feedback = document.getElementById('gateFeedback');
             const submitBtn = document.getElementById('gateAdmSubmitBtn');
-            const password = (codeInput?.value || '').trim();
+            const secret = (codeInput?.value || '').trim();
             if (submitBtn) {
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'Verificando...';
             }
             if (feedback) feedback.classList.add('hidden');
-            const check = await verifyAdmPasswordWithSupabase(password);
+            const check = admLoginMode === 'otp'
+                ? await verifyAdmEmailOtp(emailInput?.value, secret)
+                : await verifyAdmPasswordWithSupabase(secret);
             if (submitBtn) {
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Conectar ADM';
@@ -4403,7 +4665,8 @@
                     return;
                 }
                 if (feedback) {
-                    feedback.textContent = check.message || 'Senha ADM incorreta.';
+                    feedback.className = 'text-xs font-mono text-rose-400 text-center';
+                    feedback.textContent = check.message || 'Código ou senha ADM inválidos.';
                     feedback.classList.remove('hidden');
                 }
                 if (codeInput) { codeInput.value = ''; codeInput.focus(); }
@@ -5621,6 +5884,7 @@
 
         function lockLeaderPanel() {
             adminPanelPassword = '';
+            adminJwtToken = '';
             activeMeetInviteToken = '';
             try { sessionStorage.removeItem('duo_trader_meet_invite_v1'); } catch (e) {}
             closeSubscribersPanel();
