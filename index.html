@@ -471,7 +471,7 @@
     <!-- Tela inicial: conectar ADM (quem não é ADM entra pelo X) -->
     <div id="admEntryGate" class="fixed inset-0 z-[120] bg-black/85 backdrop-blur-md flex items-center justify-center p-3">
         <div class="relative w-full max-w-lg max-h-[96dvh] overflow-y-auto rounded-3xl bg-[#0a0a0f] border border-gold/45 shadow-2xl">
-            <button type="button" onclick="showGateView('assinante')" aria-label="Ver planos de assinatura"
+            <button type="button" onclick="enterAsVisitor()" aria-label="Entrar direto no portal"
                     class="absolute top-3 right-3 z-10 w-11 h-11 rounded-full bg-[#1a1a24] hover:bg-[#262635] border border-white/15 text-white text-lg font-black flex items-center justify-center cursor-pointer transition">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -507,9 +507,13 @@
                 <button type="submit" id="gateAdmSubmitBtn" class="w-full min-h-[50px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition">
                     Conectar ADM
                 </button>
-                <p class="text-center text-xs text-slate-400">Não é ADM? Toque em <span class="font-black text-gold">Assinante</span> ou no <span class="font-black text-white">X</span> para ver os planos.</p>
+                <p class="text-center text-xs text-slate-400">Não é ADM? Toque em <span class="font-black text-gold">Assinante</span> ou no <span class="font-black text-white">X</span> para entrar direto.</p>
             </form>
             <div id="gateSubscriptionView" class="hidden px-6 pb-6 space-y-3">
+                <button type="button" onclick="enterAsVisitor()" class="w-full min-h-[52px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition shadow-lg flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Entrar direto no portal</span>
+                </button>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" id="planMensalBtn" onclick="selectSubscriptionPlan('mensal')"
                             class="text-left rounded-2xl border-2 border-gold bg-gold/10 p-3.5 cursor-pointer">
@@ -535,8 +539,7 @@
                 <div class="duo-faq space-y-2">
                     <div class="text-center text-xs font-black uppercase tracking-wider text-gold pt-1">Perguntas frequentes</div>
                     <details><summary>O que está incluso na assinatura?</summary><p>Sinais e análises técnicas, grade multigráfico, chat público da comunidade, Meet ao vivo, aulas gravadas/online quando disponibilizadas, agenda de aulas, calendário econômico e calculadora de risco.</p></details>
-                    <details><summary>Como pago e libero o acesso?</summary><p>Escolha o plano, preencha nome, WhatsApp e crie uma senha. Toque em “Assinar pelo site”, pague usando a chave Pix ou o QR Code/Copia e Cola e envie a foto do comprovante. O ADM confirma o recebimento no Pix e libera o acesso por 30 ou 90 dias.</p></details>
-                    <details><summary>Consigo entrar em outro aparelho?</summary><p>Sim. Use o bloco “Já pagou em outro aparelho?” com o mesmo WhatsApp e a senha criada na assinatura. Guarde essa senha; não é enviado código.</p></details>
+                    <details><summary>Como pago e libero o acesso?</summary><p>Escolha o plano, preencha nome e WhatsApp. Toque em “Assinar pelo site”, pague usando a chave Pix ou o QR Code/Copia e Cola e envie a foto do comprovante. O ADM confirma o recebimento no Pix e libera o acesso por 30 ou 90 dias.</p></details>
                     <details><summary>Tem app no celular e no PC?</summary><p>Sim. No celular aparece “Instalar app”; no computador aparece “Baixar para PC” para instalar o DUO TRADER ou criar o atalho na área de trabalho.</p></details>
                     <details><summary>Como funcionam Meet e aulas gravadas?</summary><p>Assinante válido entra direto no Meet pelo botão MEET. As aulas ficam na pasta “Aulas gravadas”; aulas online disponibilizadas pelo ADM podem ser assistidas a qualquer hora durante a assinatura ativa.</p></details>
                     <details><summary>Quais são os planos e a renovação?</summary><p>Mensal R$ 59,90 por 30 dias ou trimestral R$ 149,90 por 90 dias, com o mesmo acesso. Para renovar, faça um novo pagamento Pix pelo site antes ou depois do vencimento.</p></details>
@@ -551,12 +554,9 @@
                 </div>
                 <input type="email" id="subscriberEmailInput" maxlength="80" autocomplete="email" placeholder="Seu e-mail (opcional)"
                        class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
-                <input type="password" id="subscriberPasswordInput" maxlength="64" autocomplete="new-password" placeholder="Crie uma senha (mín. 6 caracteres)"
-                       class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
-                <p class="text-[11px] text-slate-500">Guarde essa senha: com seu WhatsApp + senha você entra em outro aparelho, sem código.</p>
                 <div id="subscriptionFeedback" class="hidden text-xs font-mono text-amber-300 text-center"></div>
                 <button type="button" onclick="startSubscriptionCheckout()" class="w-full min-h-[52px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition">
-                    <i class="fa-solid fa-lock mr-1.5"></i> Assinar pelo site
+                    <i class="fa-solid fa-qrcode mr-1.5"></i> Assinar pelo site
                 </button>
                 <p class="text-center text-[11px] text-slate-500">Pagamento direto pela chave Pix do ADM. O acesso libera após a confirmação.</p>
                 <div id="pixPaymentPanel" class="hidden rounded-2xl bg-[#101018] border border-emerald-400/35 p-4 text-center space-y-3">
@@ -591,20 +591,9 @@
                         <i class="fa-solid fa-rotate mr-1.5"></i> Já fui aprovado • Verificar agora
                     </button>
                 </div>
-                <div class="rounded-2xl bg-[#101018] border border-gold/35 p-4 space-y-2.5">
-                    <div class="text-center text-xs font-black uppercase tracking-wider text-gold">Já pagou em outro aparelho? Entrar com WhatsApp + senha</div>
-                    <input type="tel" id="returnWhatsappInput" maxlength="20" autocomplete="tel" placeholder="WhatsApp com DDD usado na assinatura"
-                           class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
-                    <input type="password" id="returnPasswordInput" maxlength="64" autocomplete="current-password" placeholder="Sua senha"
-                           class="w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
-                    <button type="button" id="returnWhatsappBtn" onclick="enterWithSubscriberWhatsapp()" class="w-full min-h-[48px] rounded-xl border border-gold/60 bg-gold/10 hover:bg-gold/20 text-gold text-sm font-black uppercase tracking-wide cursor-pointer transition">
-                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Entrar
-                    </button>
-                    <div id="returnWhatsappFeedback" class="hidden text-xs font-bold text-amber-300 text-center"></div>
-                </div>
                 <div class="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-center text-[11px] leading-relaxed text-slate-400">
-                    🔒 Acesso liberado para <span class="text-white font-bold">ADM</span> ou <span class="text-gold font-bold">assinante aprovado pelo ADM</span>.<br>
-                    Pagou? Envie o comprovante acima e aguarde a confirmação do ADM no Pix para liberar por 30 ou 90 dias.
+                    ✅ Acesso direto ao portal sem senha pelo botão <span class="text-gold font-bold">Entrar direto no portal</span> acima (ou no <span class="text-white font-bold">X</span>).<br>
+                    Para liberar Membros e Meet VIP, assine via Pix ou conecte como <span class="text-white font-bold">ADM</span>.
                 </div>
             </div>
         </div>
@@ -683,82 +672,40 @@
                 <div class="hero-banner-bg duo-hero-tech rounded-2xl p-2.5 sm:p-4 shadow-2xl">
                     <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-3">
                         <!-- PAINEL 01 (Esquerda) -->
-                        <div id="leftSmartSignalPanel" class="order-2 lg:order-1 lg:col-span-4 duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2 min-w-0">
-                            <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+                        <div id="leftSmartSignalPanel" class="order-2 lg:order-1 lg:col-span-4 duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-2">
                                 <div class="flex items-center gap-1.5 min-w-0">
-                                    <i class="fa-solid fa-star text-gold text-[10px]"></i>
-                                    <span class="text-[11px] font-black uppercase tracking-wider text-slate-200 truncate">Sinais Técnicos • Painel 01</span>
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot shrink-0"></span>
+                                    <span class="text-[11px] font-black uppercase tracking-wider text-gold truncate">Sinais Técnicos • Painel 01</span>
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-[9px] font-mono font-bold text-emerald-300">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span> Online
-                                    </span>
-                                    <span id="leftSignalScore" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-gold/15 border border-gold/30 text-gold-light">--/100</span>
-                                </div>
+                                <span id="leftSignalScore" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-gold/15 text-gold-light shrink-0">--/100</span>
                             </div>
 
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="min-w-0">
-                                    <div id="leftSignalAsset" class="text-sm sm:text-base font-black text-white tracking-tight truncate">XAU/USD</div>
-                                    <div id="leftSignalMinutes" class="text-[10px] font-mono font-bold text-cyan-300/90">H1 • M15 • M5</div>
-                                </div>
-                                <div class="text-right shrink-0">
-                                    <div class="text-[9px] font-mono uppercase text-slate-400">Preço Ref.</div>
-                                    <div id="leftSignalPrice" class="text-sm font-mono font-black text-white">--</div>
-                                </div>
-                            </div>
-
-                            <!-- Mini Gráfico Candlestick M15 + Badge COMPRA/VENDA + Tendência/RSI -->
-                            <div class="grid grid-cols-12 items-center gap-2 rounded-xl bg-[#070b14]/90 border border-white/10 p-2">
-                                <div class="col-span-7 sm:col-span-8 h-[88px] relative overflow-hidden">
-                                    <svg id="leftSignalChartSvg" class="w-full h-full" viewBox="0 0 240 88" preserveAspectRatio="none" aria-label="Mini gráfico M15 Painel 01">
-                                        <g stroke="rgba(148,163,184,0.12)" stroke-width="1">
-                                            <line x1="0" y1="22" x2="240" y2="22"/>
-                                            <line x1="0" y1="44" x2="240" y2="44"/>
-                                            <line x1="0" y1="66" x2="240" y2="66"/>
-                                        </g>
-                                        <text x="120" y="47" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">Carregando candles M15...</text>
-                                    </svg>
-                                </div>
-                                <div class="col-span-5 sm:col-span-4 flex flex-col items-stretch justify-center gap-1.5 pl-1.5 border-l border-white/10">
-                                    <div id="leftSignalPricePill" class="px-2 py-1 rounded-md bg-slate-900/90 border border-white/15 text-center text-[10px] font-mono font-bold text-slate-200 truncate">
-                                        M15 • --
+                            <div class="p-3 rounded-xl bg-[#08080d]/95 border border-gold/25 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <div class="text-[9px] font-mono uppercase text-slate-400">Ativo</div>
+                                        <div id="leftSignalAsset" class="text-sm font-black text-white">XAU/USD</div>
                                     </div>
-                                    <span id="leftSignalSideBadge" class="px-2 py-1.5 rounded-lg text-center text-xs font-black tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                                    <div class="text-right">
+                                        <div class="text-[9px] font-mono uppercase text-slate-400">Minutos</div>
+                                        <div id="leftSignalMinutes" class="text-sm font-mono font-extrabold text-gold-light">H1 • M15 • M5</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
+                                    <span class="text-[10px] font-mono text-slate-400">Sinal:</span>
+                                    <span id="leftSignalSideBadge" class="px-3 py-1 rounded-lg text-xs font-black tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
                                         COMPRA
                                     </span>
-                                    <div class="text-[10px] leading-tight space-y-0.5 text-slate-300 font-mono">
-                                        <div id="leftSignalTrend" class="truncate text-cyan-300">→ Aguardando</div>
-                                        <div id="leftSignalRsi" class="truncate text-slate-400">RSI: --</div>
-                                    </div>
                                 </div>
+
+                                <p id="leftSignalReason" class="text-[11px] text-slate-300 leading-snug pt-1 break-words [overflow-wrap:anywhere]">
+                                    AGUARDAR • carregando candles reais e confluência técnica.
+                                </p>
                             </div>
 
-                            <!-- Níveis: Entrada / Stop / TP1 / TP2 -->
-                            <div class="grid grid-cols-4 gap-1.5 rounded-xl bg-[#070b14]/85 border border-gold/20 px-2 py-1.5 text-[10px] font-mono">
-                                <div class="min-w-0">
-                                    <div class="text-[8px] uppercase text-slate-400">Entrada</div>
-                                    <div id="leftSignalZone" class="font-bold text-white truncate">--</div>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-[8px] uppercase text-rose-300/90">Stop</div>
-                                    <div id="leftSignalStop" class="font-bold text-rose-300 truncate">--</div>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-[8px] uppercase text-emerald-300/90">TP1</div>
-                                    <div id="leftSignalTp1" class="font-bold text-emerald-300 truncate">--</div>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-[8px] uppercase text-gold-light">TP2</div>
-                                    <div id="leftSignalTp2" class="font-bold text-gold-light truncate">--</div>
-                                </div>
-                            </div>
-
-                            <p id="leftSignalReason" class="text-[10px] text-slate-400 leading-snug break-words [overflow-wrap:anywhere] line-clamp-2">
-                                AGUARDAR • carregando candles reais e confluência técnica.
-                            </p>
-
-                            <div id="leftSignalHistoryList" class="space-y-1 text-[10px]">
+                            <div id="leftSignalHistoryList" class="space-y-1.5 text-[11px]">
                                 <!-- Atualizado automaticamente pela IA -->
                             </div>
                         </div>
@@ -785,82 +732,40 @@
                         </div>
 
                         <!-- PAINEL 02 (Direita) -->
-                        <div id="rightSmartSignalPanel" class="order-3 lg:order-3 lg:col-span-4 duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2 min-w-0">
-                            <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+                        <div id="rightSmartSignalPanel" class="order-3 lg:order-3 lg:col-span-4 duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-2">
                                 <div class="flex items-center gap-1.5 min-w-0">
-                                    <i class="fa-solid fa-star text-gold text-[10px]"></i>
-                                    <span class="text-[11px] font-black uppercase tracking-wider text-slate-200 truncate">Sinais Técnicos • Painel 02</span>
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot shrink-0"></span>
+                                    <span class="text-[11px] font-black uppercase tracking-wider text-gold truncate">Sinais Técnicos • Painel 02</span>
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-[9px] font-mono font-bold text-emerald-300">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span> Online
-                                    </span>
-                                    <span id="rightSignalScore" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-gold/15 border border-gold/30 text-gold-light">--/100</span>
-                                </div>
+                                <span id="rightSignalScore" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-gold/15 text-gold-light shrink-0">--/100</span>
                             </div>
 
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="min-w-0">
-                                    <div id="rightSignalAsset" class="text-sm sm:text-base font-black text-white tracking-tight truncate">BTC/USD</div>
-                                    <div id="rightSignalMinutes" class="text-[10px] font-mono font-bold text-cyan-300/90">H1 • M15 • M5</div>
-                                </div>
-                                <div class="text-right shrink-0">
-                                    <div class="text-[9px] font-mono uppercase text-slate-400">Preço Ref.</div>
-                                    <div id="rightSignalPrice" class="text-sm font-mono font-black text-white">--</div>
-                                </div>
-                            </div>
-
-                            <!-- Mini Gráfico Candlestick M15 + Badge COMPRA/VENDA + Tendência/RSI -->
-                            <div class="grid grid-cols-12 items-center gap-2 rounded-xl bg-[#070b14]/90 border border-white/10 p-2">
-                                <div class="col-span-7 sm:col-span-8 h-[88px] relative overflow-hidden">
-                                    <svg id="rightSignalChartSvg" class="w-full h-full" viewBox="0 0 240 88" preserveAspectRatio="none" aria-label="Mini gráfico M15 Painel 02">
-                                        <g stroke="rgba(148,163,184,0.12)" stroke-width="1">
-                                            <line x1="0" y1="22" x2="240" y2="22"/>
-                                            <line x1="0" y1="44" x2="240" y2="44"/>
-                                            <line x1="0" y1="66" x2="240" y2="66"/>
-                                        </g>
-                                        <text x="120" y="47" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">Carregando candles M15...</text>
-                                    </svg>
-                                </div>
-                                <div class="col-span-5 sm:col-span-4 flex flex-col items-stretch justify-center gap-1.5 pl-1.5 border-l border-white/10">
-                                    <div id="rightSignalPricePill" class="px-2 py-1 rounded-md bg-slate-900/90 border border-white/15 text-center text-[10px] font-mono font-bold text-slate-200 truncate">
-                                        M15 • --
+                            <div class="p-3 rounded-xl bg-[#08080d]/95 border border-gold/25 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <div class="text-[9px] font-mono uppercase text-slate-400">Ativo</div>
+                                        <div id="rightSignalAsset" class="text-sm font-black text-white">BTC/USD</div>
                                     </div>
-                                    <span id="rightSignalSideBadge" class="px-2 py-1.5 rounded-lg text-center text-xs font-black tracking-wide bg-rose-500/20 text-rose-300 border border-rose-400/40">
+                                    <div class="text-right">
+                                        <div class="text-[9px] font-mono uppercase text-slate-400">Minutos</div>
+                                        <div id="rightSignalMinutes" class="text-sm font-mono font-extrabold text-gold-light">H1 • M15 • M5</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
+                                    <span class="text-[10px] font-mono text-slate-400">Sinal:</span>
+                                    <span id="rightSignalSideBadge" class="px-3 py-1 rounded-lg text-xs font-black tracking-wide bg-rose-500/20 text-rose-300 border border-rose-400/40">
                                         VENDA
                                     </span>
-                                    <div class="text-[10px] leading-tight space-y-0.5 text-slate-300 font-mono">
-                                        <div id="rightSignalTrend" class="truncate text-cyan-300">→ Aguardando</div>
-                                        <div id="rightSignalRsi" class="truncate text-slate-400">RSI: --</div>
-                                    </div>
                                 </div>
+
+                                <p id="rightSignalReason" class="text-[11px] text-slate-300 leading-snug pt-1 break-words [overflow-wrap:anywhere]">
+                                    AGUARDAR • carregando candles reais e confluência técnica.
+                                </p>
                             </div>
 
-                            <!-- Níveis: Entrada / Stop / TP1 / TP2 -->
-                            <div class="grid grid-cols-4 gap-1.5 rounded-xl bg-[#070b14]/85 border border-gold/20 px-2 py-1.5 text-[10px] font-mono">
-                                <div class="min-w-0">
-                                    <div class="text-[8px] uppercase text-slate-400">Entrada</div>
-                                    <div id="rightSignalZone" class="font-bold text-white truncate">--</div>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-[8px] uppercase text-rose-300/90">Stop</div>
-                                    <div id="rightSignalStop" class="font-bold text-rose-300 truncate">--</div>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-[8px] uppercase text-emerald-300/90">TP1</div>
-                                    <div id="rightSignalTp1" class="font-bold text-emerald-300 truncate">--</div>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-[8px] uppercase text-gold-light">TP2</div>
-                                    <div id="rightSignalTp2" class="font-bold text-gold-light truncate">--</div>
-                                </div>
-                            </div>
-
-                            <p id="rightSignalReason" class="text-[10px] text-slate-400 leading-snug break-words [overflow-wrap:anywhere] line-clamp-2">
-                                AGUARDAR • carregando candles reais e confluência técnica.
-                            </p>
-
-                            <div id="rightSignalHistoryList" class="space-y-1 text-[10px]">
+                            <div id="rightSignalHistoryList" class="space-y-1.5 text-[11px]">
                                 <!-- Atualizado automaticamente pela IA -->
                             </div>
                         </div>
@@ -2331,21 +2236,52 @@
             bias = Math.max(-100, Math.min(100, bias));
             return { label, price, e9, e21, e50, rsi, atr, atrPct: price ? atr / price * 100 : 0, macdHist, momentum, structure, vwap, relVol, bias };
         }
+        const BINANCE_SYMBOL_MAP = {
+            'PAXG-USD': 'PAXGUSDT',
+            'BTC-USD': 'BTCUSDT',
+            'SOL-USD': 'SOLUSDT',
+            'ETH-USD': 'ETHUSDT'
+        };
+        const BINANCE_INTERVAL_MAP = { 300: '5m', 900: '15m', 3600: '1h' };
+        async function fetchCandlesFromCoinbase(product, granularity) {
+            const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 6000);
+            try {
+                const res = await fetch(`https://api.exchange.coinbase.com/products/${product}/candles?granularity=${granularity}`, { signal: ctrl.signal });
+                if (!res.ok) throw new Error(`Coinbase ${res.status}`);
+                const raw = await res.json();
+                const data = raw.map(r => ({ time: r[0], low: +r[1], high: +r[2], open: +r[3], close: +r[4], volume: +r[5] }))
+                    .filter(c => [c.low, c.high, c.open, c.close].every(Number.isFinite)).sort((a, b) => a.time - b.time).slice(-220);
+                if (data.length < 60) throw new Error('candles insuficientes');
+                return data;
+            } finally { clearTimeout(timer); }
+        }
+        async function fetchCandlesFromBinance(product, granularity) {
+            const symbol = BINANCE_SYMBOL_MAP[product] || product.replace('-', '').replace('USD', 'USDT');
+            const interval = BINANCE_INTERVAL_MAP[granularity] || '15m';
+            const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 6000);
+            try {
+                const res = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=220`, { signal: ctrl.signal });
+                if (!res.ok) throw new Error(`Binance ${res.status}`);
+                const raw = await res.json();
+                const data = raw.map(r => ({ time: Math.floor(+r[0] / 1000), open: +r[1], high: +r[2], low: +r[3], close: +r[4], volume: +r[5] }))
+                    .filter(c => [c.low, c.high, c.open, c.close].every(Number.isFinite)).sort((a, b) => a.time - b.time).slice(-220);
+                if (data.length < 60) throw new Error('candles insuficientes binance');
+                return data;
+            } finally { clearTimeout(timer); }
+        }
         async function fetchCandles(product, granularity) {
             const key = `${product}|${granularity}`; const cached = candleCache.get(key);
             if (cached && Date.now() - cached.at < 30000) return cached.data;
             if (cached?.promise) return cached.promise;
             const promise = (async () => {
-                const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 8000);
+                let data = null;
                 try {
-                    const res = await fetch(`https://api.exchange.coinbase.com/products/${product}/candles?granularity=${granularity}`, { signal: ctrl.signal });
-                    if (!res.ok) throw new Error(`Coinbase ${res.status}`);
-                    const raw = await res.json();
-                    const data = raw.map(r => ({ time: r[0], low: +r[1], high: +r[2], open: +r[3], close: +r[4], volume: +r[5] }))
-                        .filter(c => [c.low, c.high, c.open, c.close].every(Number.isFinite)).sort((a, b) => a.time - b.time).slice(-220);
-                    if (data.length < 60) throw new Error('candles insuficientes');
-                    candleCache.set(key, { at: Date.now(), data }); return data;
-                } finally { clearTimeout(timer); }
+                    data = await fetchCandlesFromCoinbase(product, granularity);
+                } catch (cbErr) {
+                    data = await fetchCandlesFromBinance(product, granularity);
+                }
+                candleCache.set(key, { at: Date.now(), data });
+                return data;
             })();
             candleCache.set(key, { at: cached?.at || 0, data: cached?.data, promise });
             try { return await promise; } catch (e) { if (cached?.data) return cached.data; candleCache.delete(key); throw e; }
@@ -2393,101 +2329,33 @@
             if (last) return { ...last, stale: true, reason: `Dados atrasados • ${last.reason}` };
             return { ...cfg, side: 'AGUARDAR', valid: false, score: 0, minutes: 'H1 • M15 • M5', reason: `SEM ENTRADA • dados indisponíveis no momento (${cfg.reference}). Nunca operamos sem confirmação.`, time: '--:--', reasons: [], waitReason: 'dados indisponíveis' };
         }
-        function renderMiniSignalCandles(svgEl, product, side) {
-            if (!svgEl) return;
-            const grid = '<g stroke="rgba(148,163,184,0.12)" stroke-width="1"><line x1="0" y1="22" x2="240" y2="22"/><line x1="0" y1="44" x2="240" y2="44"/><line x1="0" y1="66" x2="240" y2="66"/></g>';
-            const cached = candleCache.get(`${product}|900`)?.data;
-            if (!cached || cached.length < 8) {
-                svgEl.innerHTML = grid + '<text x="120" y="47" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">Aguardando candles M15...</text>';
-                return;
-            }
-            const candles = cached.slice(-24);
-            let minP = Infinity, maxP = -Infinity;
-            candles.forEach(c => { if (c.low < minP) minP = c.low; if (c.high > maxP) maxP = c.high; });
-            const range = Math.max(maxP - minP, minP * 0.0005, 1e-6);
-            const padY = 8, plotH = 88 - padY * 2;
-            const yOf = p => padY + ((maxP - p) / range) * plotH;
-            const step = 240 / candles.length;
-            const bodyW = Math.max(3, Math.min(6.5, step * 0.62));
-            const closePts = [];
-            const bars = candles.map((c, idx) => {
-                const cx = idx * step + step / 2;
-                const isUp = c.close >= c.open;
-                const color = isUp ? '#10b981' : '#f43f5e';
-                const yH = yOf(c.high), yL = yOf(c.low);
-                const yTop = yOf(Math.max(c.open, c.close));
-                const yBot = yOf(Math.min(c.open, c.close));
-                const h = Math.max(1.8, yBot - yTop);
-                closePts.push(`${cx.toFixed(1)},${yOf(c.close).toFixed(1)}`);
-                return `<line x1="${cx.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${color}" stroke-width="1.2" opacity="0.85"/><rect x="${(cx - bodyW / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="${color}"/>`;
-            }).join('');
-            const lastCloseY = yOf(candles[candles.length - 1].close).toFixed(1);
-            const accent = side === 'COMPRA' ? '#34d399' : (side === 'VENDA' ? '#fb7185' : '#D4AF37');
-            svgEl.innerHTML = grid +
-                `<polyline fill="none" stroke="rgba(212,175,55,0.45)" stroke-width="1.2" points="${closePts.join(' ')}"/>` +
-                bars +
-                `<line x1="0" y1="${lastCloseY}" x2="240" y2="${lastCloseY}" stroke="${accent}" stroke-width="1" stroke-dasharray="3 3" opacity="0.75"/>`;
-        }
         function renderSideSignalPanel(sidePanel, currentSignal, historyItems) {
             const isLeft = sidePanel === 'left';
-            const prefix = isLeft ? 'leftSignal' : 'rightSignal';
-            const assetEl = document.getElementById(`${prefix}Asset`);
-            const minEl = document.getElementById(`${prefix}Minutes`);
-            const priceEl = document.getElementById(`${prefix}Price`);
-            const pricePillEl = document.getElementById(`${prefix}PricePill`);
-            const badgeEl = document.getElementById(`${prefix}SideBadge`);
-            const trendEl = document.getElementById(`${prefix}Trend`);
-            const rsiEl = document.getElementById(`${prefix}Rsi`);
-            const zoneEl = document.getElementById(`${prefix}Zone`);
-            const stopEl = document.getElementById(`${prefix}Stop`);
-            const tp1El = document.getElementById(`${prefix}Tp1`);
-            const tp2El = document.getElementById(`${prefix}Tp2`);
-            const chartEl = document.getElementById(`${prefix}ChartSvg`);
-            const reasonEl = document.getElementById(`${prefix}Reason`);
-            const scoreEl = document.getElementById(`${prefix}Score`);
-            const histEl = document.getElementById(`${prefix}HistoryList`);
+            const assetEl = document.getElementById(isLeft ? 'leftSignalAsset' : 'rightSignalAsset');
+            const minEl = document.getElementById(isLeft ? 'leftSignalMinutes' : 'rightSignalMinutes');
+            const badgeEl = document.getElementById(isLeft ? 'leftSignalSideBadge' : 'rightSignalSideBadge');
+            const reasonEl = document.getElementById(isLeft ? 'leftSignalReason' : 'rightSignalReason');
+            const scoreEl = document.getElementById(isLeft ? 'leftSignalScore' : 'rightSignalScore');
+            const histEl = document.getElementById(isLeft ? 'leftSignalHistoryList' : 'rightSignalHistoryList');
             if (!currentSignal) return;
             if (assetEl) assetEl.textContent = currentSignal.asset;
             if (minEl) minEl.textContent = currentSignal.minutes;
             if (scoreEl) scoreEl.textContent = `${currentSignal.score}/100`;
             if (reasonEl) reasonEl.textContent = currentSignal.reason;
-            const hasPrice = Number.isFinite(currentSignal.price);
-            if (priceEl) priceEl.textContent = hasPrice ? formatPrice(currentSignal.price) : '--';
-            if (pricePillEl) pricePillEl.textContent = hasPrice ? `M15 • ${formatPrice(currentSignal.price)}` : 'M15 • --';
-            if (trendEl) {
-                const bias = currentSignal.m15?.bias;
-                if (Number.isFinite(bias)) {
-                    const up = bias >= 12, down = bias <= -12;
-                    trendEl.textContent = up ? `↗ Alta (${Math.round(bias)})` : (down ? `↘ Baixa (${Math.round(bias)})` : `→ Neutro (${Math.round(bias)})`);
-                    trendEl.className = 'truncate ' + (up ? 'text-emerald-300' : (down ? 'text-rose-300' : 'text-amber-300'));
-                } else {
-                    trendEl.textContent = '→ Aguardando';
-                    trendEl.className = 'truncate text-slate-400';
-                }
-            }
-            if (rsiEl) {
-                const rsi = currentSignal.m15?.rsi;
-                rsiEl.textContent = Number.isFinite(rsi) ? `RSI M15: ${rsi.toFixed(0)}` : 'RSI M15: --';
-            }
-            if (zoneEl) zoneEl.textContent = Number.isFinite(currentSignal.zoneA) && Number.isFinite(currentSignal.zoneB) ? `${formatPrice(currentSignal.zoneA)}–${formatPrice(currentSignal.zoneB)}` : '--';
-            if (stopEl) stopEl.textContent = Number.isFinite(currentSignal.stop) ? formatPrice(currentSignal.stop) : '--';
-            if (tp1El) tp1El.textContent = Number.isFinite(currentSignal.tp1) ? formatPrice(currentSignal.tp1) : '--';
-            if (tp2El) tp2El.textContent = Number.isFinite(currentSignal.tp2) ? formatPrice(currentSignal.tp2) : '--';
-            renderMiniSignalCandles(chartEl, currentSignal.product, currentSignal.side);
             if (badgeEl) {
                 badgeEl.textContent = currentSignal.side;
-                badgeEl.className = 'px-2 py-1.5 rounded-lg text-center text-xs font-black tracking-wide ' + (!currentSignal.valid
+                badgeEl.className = 'px-3 py-1 rounded-lg text-xs font-black tracking-wide ' + (!currentSignal.valid
                     ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
                     : currentSignal.side === 'COMPRA' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-rose-500/20 text-rose-300 border border-rose-400/40');
             }
             if (histEl) {
-                histEl.innerHTML = historyItems.length ? historyItems.slice(0, 2).map(item => `
-                    <div class="px-2 py-1 rounded-lg bg-[#070b14]/85 border border-white/10 flex items-center justify-between gap-2">
-                        <div class="min-w-0 truncate"><span class="font-bold text-white">${escapeHtml(item.asset)}</span>
+                histEl.innerHTML = historyItems.length ? historyItems.slice(0, 3).map(item => `
+                    <div class="px-2.5 py-1.5 rounded-lg bg-[#0b0b12]/90 border border-white/10 flex items-center justify-between gap-2">
+                        <div class="min-w-0"><span class="font-bold text-white">${escapeHtml(item.asset)}</span>
                         <span class="text-[10px] font-mono text-gold-light ml-1">${escapeHtml(item.time)} • ${item.score}/100</span></div>
-                        <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold shrink-0 ${item.side === 'COMPRA' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${escapeHtml(item.side)}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-extrabold ${item.side === 'COMPRA' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${escapeHtml(item.side)}</span>
                     </div>`).join('')
-                    : '<div class="px-2 py-1 rounded-lg bg-[#070b14]/85 border border-white/10 text-slate-400 truncate">Nenhum sinal válido recente — aguardando confluência.</div>';
+                    : '<div class="px-2.5 py-1.5 rounded-lg bg-[#0b0b12]/90 border border-white/10 text-slate-400">Nenhum sinal válido recente — aguardando confluência.</div>';
             }
         }
         function registerValidSignalHistory(analysis, feed) {
@@ -2547,9 +2415,17 @@
             if (technicalRefreshInFlight) return;
             technicalRefreshInFlight = true;
             try {
+                const liveByAsset = new Map();
                 const results = await Promise.all(TECHNICAL_ASSETS.map(async cfg => {
-                    try { const a = await analyzeAsset(cfg); lastTechnicalAnalyses.set(cfg.asset, a); return a; }
-                    catch (e) { console.warn('Dados técnicos indisponíveis', cfg.asset, e); return unavailableAnalysis(cfg); }
+                    let res;
+                    try { res = await analyzeAsset(cfg); lastTechnicalAnalyses.set(cfg.asset, res); }
+                    catch (e) { console.warn('Dados técnicos indisponíveis', cfg.asset, e); res = unavailableAnalysis(cfg); }
+                    liveByAsset.set(cfg.asset, res);
+                    if (res.asset === 'XAU/USD') { lastXauTechnicalAnalysis = res; aplicarLeituraTecnicaXau(res); }
+                    const partial = Array.from(liveByAsset.values()).sort((a, b) => (b.valid - a.valid) || (b.score - a.score));
+                    if (partial[0]) renderSideSignalPanel('left', partial[0], leftSignalFeed);
+                    if (partial[1]) renderSideSignalPanel('right', partial[1], rightSignalFeed);
+                    return res;
                 }));
                 results.forEach(analysis => maybeStrongSignalAlert(analysis));
                 const ranked = [...results].sort((a, b) => (b.valid - a.valid) || (b.score - a.score));
@@ -3137,10 +3013,9 @@
             const gate = document.getElementById('admEntryGate');
             gate?.classList.remove('hidden');
             showGateView('assinante');
-            const feedback = document.getElementById('returnWhatsappFeedback');
+            const feedback = document.getElementById('subscriptionFeedback');
             if (feedback && reasonText) {
                 feedback.textContent = reasonText;
-                feedback.className = 'text-xs font-bold text-center text-amber-300';
                 feedback.classList.remove('hidden');
             }
         }
@@ -3149,7 +3024,7 @@
             if (leaderUnlocked) return true;
             const sub = getLocalSubscription();
             if (!sub || !Number(sub.until) || Number(sub.until) <= Date.now()) {
-                revokeLocalSubscriptionSession('Sua assinatura local expirou. Entre com seu WhatsApp e senha ou renove.');
+                revokeLocalSubscriptionSession('Sua assinatura local expirou. Renove ou entre direto pelo portal.');
                 return false;
             }
             const token = String(sub.accessToken || '').trim();
@@ -3159,7 +3034,7 @@
                 } catch (e) {
                     const msg = String((e && e.message) || '');
                     if (!/PGRST202|Could not find the function|schema cache/i.test(msg)) {
-                        revokeLocalSubscriptionSession('Sessão sem validação do servidor. Entre com seu WhatsApp e senha para validar.');
+                        revokeLocalSubscriptionSession('Sessão sem validação do servidor. Renove ou entre direto pelo portal.');
                         return false;
                     }
                 }
@@ -3171,7 +3046,7 @@
             } catch (e) {
                 const msg = String((e && e.message) || '');
                 if (/access denied|invalid subscriber|subscription inactive|invalid token|not active/i.test(msg)) {
-                    revokeLocalSubscriptionSession('Assinatura bloqueada, vencida ou não confirmada no servidor. Entre com WhatsApp e senha ou renove.');
+                    revokeLocalSubscriptionSession('Assinatura bloqueada, vencida ou não confirmada no servidor.');
                     return false;
                 }
                 return true;
@@ -4223,65 +4098,15 @@
         }
 
 
-        async function enterWithSubscriberWhatsapp() {
-            const feedback = document.getElementById('returnWhatsappFeedback');
-            const btn = document.getElementById('returnWhatsappBtn');
-            const whatsapp = (document.getElementById('returnWhatsappInput')?.value || '').replace(/\D/g, '');
-            const password = document.getElementById('returnPasswordInput')?.value || '';
-            const show = (text, ok) => {
-                if (!feedback) return;
-                feedback.textContent = text;
-                feedback.className = 'text-xs font-bold text-center ' + (ok ? 'text-emerald-300' : 'text-amber-300');
-                feedback.classList.remove('hidden');
-            };
-            if (whatsapp.length < 10 || password.length < 6) {
-                show('Digite o WhatsApp com DDD e sua senha (mín. 6 caracteres).');
-                return;
-            }
-            if (btn) btn.disabled = true;
-            show('Consultando sua assinatura...');
-            try {
-                const data = await supabaseRpc('check_subscriber_by_whatsapp', { p_whatsapp: whatsapp, p_password: password });
-                const row = Array.isArray(data) ? data[0] : data;
-                const until = row ? Date.parse(row.expires_at || '') : 0;
-                if (row && row.status === 'pending') {
-                    show('Seu comprovante já foi enviado e está aguardando o ADM confirmar o Pix. Assim que ele aprovar, você entra aqui.', false);
-                    return;
-                }
-                if (!row || row.status !== 'active' || !until || until <= Date.now()) {
-                    show('Número/senha incorretos ou assinatura vencida/bloqueada. Confira os dados ou envie o comprovante acima.');
-                    return;
-                }
-                const name = String(row.name || '').trim().slice(0, 40) || 'Assinante DUO TRADER';
-                let accessToken = '';
-                try {
-                    const tokenRow = await issueSubscriberAccessToken(whatsapp, password, false);
-                    accessToken = tokenRow.access_token || '';
-                } catch (e) { /* SQL 05 ainda não rodado: entrada segue sem token de aulas */ }
-                try {
-                    localStorage.setItem('duo_trader_subscription_v1', JSON.stringify({
-                        plan: row.plan || 'mensal', until, at: Date.now(), name,
-                        whatsapp: String(row.whatsapp || whatsapp).replace(/\D/g, ''),
-                        email: normalizeSubscriberEmail(row.email || ''),
-                        accessToken
-                    }));
-                    localStorage.setItem('duo_trader_member_name_v1', name);
-                } catch (e) {}
-                show('Assinatura reconhecida ✅ Liberando seu acesso...', true);
-                leaderUnlocked = false;
-                currentMemberName = name;
-                pendingAdmAction = null;
-                setTimeout(finishSiteEntry, 600);
-            } catch (e) {
-                console.warn('DUO TRADER: consulta de assinante por WhatsApp falhou:', e && e.message);
-                show('Não consegui consultar agora. Tente de novo em instantes ou avise o ADM.');
-            } finally {
-                if (btn) btn.disabled = false;
-            }
-        }
-
         let pendingApprovalCreds = null;
         let pendingApprovalTimer = null;
+
+        function ensureInternalSubscriberPass() {
+            if (!pendingSubscriberPassword || pendingSubscriberPassword.length < 6) {
+                pendingSubscriberPassword = 'duo-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+            }
+            return pendingSubscriberPassword;
+        }
 
         function registerSubscriberPendingRemote({ email, name, whatsapp, plan, fingerprint, password }) {
             const cleanEmail = normalizeSubscriberEmail(email);
@@ -4309,12 +4134,12 @@
             };
             const creds = pendingApprovalCreds || (() => {
                 const whatsapp = (document.getElementById('subscriberWhatsappInput')?.value || '').replace(/\D/g, '');
-                const password = pendingSubscriberPassword || document.getElementById('subscriberPasswordInput')?.value || '';
+                const password = pendingSubscriberPassword || '';
                 const name = (document.getElementById('subscriberNameInput')?.value || '').trim();
                 return (whatsapp.length >= 10 && password.length >= 6) ? { whatsapp, password, name } : null;
             })();
             if (!creds) {
-                if (!silent) showStatus('Informe seu WhatsApp e senha ou use o bloco "Entrar com WhatsApp + senha" abaixo.');
+                if (!silent) showStatus('Envie o comprovante Pix primeiro ou toque em "Entrar direto no portal".');
                 return false;
             }
             try {
@@ -4374,15 +4199,14 @@
             const name = (document.getElementById('subscriberNameInput')?.value || '').trim();
             const whatsapp = (document.getElementById('subscriberWhatsappInput')?.value || '').replace(/\D/g, '');
             const email = normalizeSubscriberEmail(document.getElementById('subscriberEmailInput')?.value);
-            const password = document.getElementById('subscriberPasswordInput')?.value || '';
             const show = text => {
                 if (feedback) { feedback.textContent = text; feedback.classList.remove('hidden'); }
             };
-            if (!name || whatsapp.length < 10 || password.length < 6 || (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) {
-                show('Preencha nome, WhatsApp com DDD e crie uma senha de pelo menos 6 caracteres. E-mail é opcional.');
+            if (!name || whatsapp.length < 10 || (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) {
+                show('Preencha nome e WhatsApp com DDD. E-mail é opcional.');
                 return;
             }
-            pendingSubscriberPassword = password;
+            ensureInternalSubscriberPass();
             try {
                 localStorage.setItem('duo_trader_subscriber_lead_v1', JSON.stringify({
                     name, whatsapp, email, plan: selectedSubscriptionPlan, at: Date.now()
@@ -4495,9 +4319,9 @@
                 const subscriberName = (document.getElementById('subscriberNameInput')?.value || '').trim();
                 const subscriberWhatsapp = (document.getElementById('subscriberWhatsappInput')?.value || '').replace(/\D/g, '');
                 const subscriberEmail = normalizeSubscriberEmail(document.getElementById('subscriberEmailInput')?.value);
-                const subscriberPassword = pendingSubscriberPassword || document.getElementById('subscriberPasswordInput')?.value || '';
-                if (!subscriberName || subscriberWhatsapp.length < 10 || subscriberPassword.length < 6) {
-                    showStatus('Preencha nome, WhatsApp com DDD e senha (mín. 6 caracteres) acima antes de enviar o comprovante.');
+                const subscriberPassword = ensureInternalSubscriberPass();
+                if (!subscriberName || subscriberWhatsapp.length < 10) {
+                    showStatus('Preencha nome e WhatsApp com DDD acima antes de enviar o comprovante.');
                     return;
                 }
                 try {
@@ -4524,7 +4348,7 @@
                         const subscriberName = (document.getElementById('subscriberNameInput')?.value || '').trim();
                         const subscriberWhatsapp = (document.getElementById('subscriberWhatsappInput')?.value || '').replace(/\D/g, '');
                         const subscriberEmail = normalizeSubscriberEmail(document.getElementById('subscriberEmailInput')?.value);
-                        const subscriberPassword = pendingSubscriberPassword || document.getElementById('subscriberPasswordInput')?.value || '';
+                        const subscriberPassword = ensureInternalSubscriberPass();
                         const plan = selectedSubscriptionPlan;
                         const days = plan === 'trimestral' ? 90 : 30;
                         const until = Date.now() + days * 86400000;
@@ -4658,23 +4482,13 @@
         }
 
         function enterAsVisitor() {
-            // Entrada gratuita fechada: só ADM, assinante validado no servidor,
-            // ou convidado do Meet com convite confirmado ao vivo pelo ADM entram.
-            if (!hasValidMeetInvite() && !hasValidSubscription()) {
-                showGateView('assinante');
-                const status = document.getElementById('receiptStatus');
-                if (status) {
-                    status.classList.remove('hidden');
-                    status.textContent = 'Acesso só para ADM ou assinante. Escolha o plano, pague o Pix e cole o comprovante para liberar.';
-                }
-                return;
-            }
             const nameInput = document.getElementById('gateNameInput');
+            const subNameInput = document.getElementById('subscriberNameInput');
             if (!hasEnteredSite) {
                 leaderUnlocked = false;
                 let savedSubName = '';
                 try { savedSubName = (JSON.parse(localStorage.getItem('duo_trader_subscription_v1') || 'null') || {}).name || ''; } catch (e) {}
-                currentMemberName = (nameInput?.value || '').trim().slice(0, 40) || savedSubName || ('Visitante ' + getPresenceId().slice(-4).toUpperCase());
+                currentMemberName = (nameInput?.value || subNameInput?.value || '').trim().slice(0, 40) || savedSubName || ('Assinante ' + getPresenceId().slice(-4).toUpperCase());
             }
             pendingAdmAction = null;
             finishSiteEntry();
