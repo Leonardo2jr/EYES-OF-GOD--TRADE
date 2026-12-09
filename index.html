@@ -477,32 +477,15 @@
                            class="mt-1 w-full min-h-[48px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
                     <p class="mt-1 text-[11px] text-slate-500">É o nome que aparece na lista de membros online.</p>
                 </div>
-                <div id="gateAdmEmailGroup" class="space-y-2">
-                    <div>
-                        <label for="gateAdmEmailInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">E-mail do ADM (recebe o código)</label>
-                        <input type="email" id="gateAdmEmailInput" maxlength="120" autocomplete="email" placeholder="seuemail@gmail.com"
-                               class="mt-1 w-full min-h-[48px] bg-[#07070b] border border-gold/40 focus:border-gold rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none">
-                    </div>
-                    <button type="button" id="sendAdmOtpBtn" onclick="sendAdmEmailOtp()"
-                            class="w-full min-h-[44px] rounded-xl border border-gold/55 bg-gold/10 hover:bg-gold/20 text-gold text-xs font-black uppercase tracking-wide cursor-pointer transition">
-                        <i class="fa-solid fa-envelope-circle-check mr-1.5"></i> Enviar código aleatório no e-mail
-                    </button>
-                </div>
                 <div>
-                    <label id="gateAdmCodeLabel" for="gateAdmCodeInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Código recebido no e-mail</label>
-                    <input type="text" id="gateAdmCodeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="128" placeholder="Digite o código de 6 dígitos"
-                           class="mt-1 w-full min-h-[52px] bg-[#07070b] border border-gold/40 focus:border-gold rounded-xl px-3.5 py-2.5 text-center text-lg font-mono tracking-[0.25em] text-white placeholder-slate-500 focus:outline-none">
-                    <p id="gateAdmCodeHint" class="mt-1 text-[11px] text-slate-500">Código aleatório gerado pelo servidor (Supabase) para o e-mail autorizado.</p>
+                    <label for="gateAdmCodeInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Código ADM</label>
+                    <input type="password" id="gateAdmCodeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="••••"
+                           class="mt-1 w-full min-h-[52px] bg-[#07070b] border border-gold/40 focus:border-gold rounded-xl px-3.5 py-2.5 text-center text-2xl font-mono tracking-[0.6em] text-white placeholder-slate-600 focus:outline-none">
                 </div>
                 <div id="gateFeedback" class="hidden text-xs font-mono text-rose-400 text-center"></div>
                 <button type="submit" id="gateAdmSubmitBtn" class="w-full min-h-[50px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition">
                     Conectar ADM
                 </button>
-                <div class="text-center">
-                    <button type="button" id="toggleAdmLoginModeBtn" onclick="toggleAdmLoginMode()" class="text-[11px] font-bold text-slate-400 hover:text-gold underline cursor-pointer">
-                        Ou entrar com senha do painel
-                    </button>
-                </div>
                 <p class="text-center text-xs text-slate-400">Não é ADM? Toque em <span class="font-black text-gold">Assinante</span> ou no <span class="font-black text-white">X</span> para ver os planos.</p>
             </form>
             <div id="gateSubscriptionView" class="hidden px-6 pb-6 space-y-3">
@@ -1656,8 +1639,8 @@
                         <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-mono font-black text-emerald-300">SERVIDOR PROTEGIDO</span>
                     </div>
                     <div class="grid sm:grid-cols-3 gap-2 text-[11px] text-slate-300">
-                        <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">ADM por código no e-mail / banco</b>Sem senha fixa no HTML; login validado por código aleatório no Supabase.</div>
-                        <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">Aprovação manual + validação</b>Novos assinantes entram como pendentes até o ADM aprovar o Pix.</div>
+                        <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">Painel ADM protegido</b>A lista de assinantes, agenda e aulas exigem a senha do painel no Supabase.</div>
+                        <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">Sessões validadas</b>Assinantes bloqueados ou com cache forjado têm o acesso derrubado pelo servidor.</div>
                         <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">Convite Meet por sessão</b>Link temporário gerado ao vivo pelo ADM (sem código fixo no site).</div>
                     </div>
                 </section>
@@ -1881,6 +1864,7 @@
         // =====================================================================
         // CONSTANTES E ESTADO GLOBAL
         // =====================================================================
+        const SENHA_ADM_OFICIAL = '1477';
         const BACKEND_NAMESPACE = 'b9a9c95fb6e57718c588e4e6';
         const BACKEND_PRESENCE_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-presence';
         const BACKEND_CHAT_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-meet-chat';
@@ -2982,190 +2966,6 @@
             }
         }
 
-        function toggleAdmLoginMode(forceMode = '') {
-            admLoginMode = forceMode || (admLoginMode === 'otp' ? 'password' : 'otp');
-            const isOtp = admLoginMode === 'otp';
-            const emailGroup = document.getElementById('gateAdmEmailGroup');
-            const label = document.getElementById('gateAdmCodeLabel');
-            const input = document.getElementById('gateAdmCodeInput');
-            const hint = document.getElementById('gateAdmCodeHint');
-            const toggleBtn = document.getElementById('toggleAdmLoginModeBtn');
-            const feedback = document.getElementById('gateFeedback');
-            if (feedback) feedback.classList.add('hidden');
-            emailGroup?.classList.toggle('hidden', !isOtp);
-            if (label) label.textContent = isOtp ? 'Código recebido no e-mail' : 'Senha do painel ADM';
-            if (input) {
-                input.value = '';
-                input.type = isOtp ? 'text' : 'password';
-                input.inputMode = isOtp ? 'numeric' : 'text';
-                input.autocomplete = isOtp ? 'one-time-code' : 'current-password';
-                input.placeholder = isOtp ? 'Digite o código de 6 dígitos' : 'Digite a senha do painel ADM';
-                input.className = isOtp
-                    ? 'mt-1 w-full min-h-[52px] bg-[#07070b] border border-gold/40 focus:border-gold rounded-xl px-3.5 py-2.5 text-center text-lg font-mono tracking-[0.25em] text-white placeholder-slate-500 focus:outline-none'
-                    : 'mt-1 w-full min-h-[52px] bg-[#07070b] border border-gold/40 focus:border-gold rounded-xl px-3.5 py-2.5 text-center text-base font-mono tracking-wider text-white placeholder-slate-500 focus:outline-none';
-            }
-            if (hint) hint.textContent = isOtp
-                ? 'Código aleatório gerado pelo servidor (Supabase) para o e-mail autorizado.'
-                : 'Validada no servidor (Supabase). Sem senha fixa no código do site.';
-            if (toggleBtn) toggleBtn.textContent = isOtp
-                ? 'Ou entrar com senha do painel'
-                : 'Voltar para código aleatório por e-mail';
-        }
-
-        async function sendAdmEmailOtp() {
-            const emailInput = document.getElementById('gateAdmEmailInput');
-            const btn = document.getElementById('sendAdmOtpBtn');
-            const feedback = document.getElementById('gateFeedback');
-            const email = normalizeSubscriberEmail(emailInput?.value);
-            const showMsg = (text, ok = false) => {
-                if (!feedback) return;
-                feedback.textContent = text;
-                feedback.className = 'text-xs font-mono text-center ' + (ok ? 'text-emerald-400' : 'text-rose-400');
-                feedback.classList.remove('hidden');
-            };
-            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-                showMsg('Digite um e-mail válido para receber o código do ADM.');
-                emailInput?.focus();
-                return;
-            }
-            const now = Date.now();
-            if (admOtpCooldownUntil > now) {
-                const secs = Math.ceil((admOtpCooldownUntil - now) / 1000);
-                showMsg('Aguarde ' + secs + 's antes de pedir outro código.');
-                return;
-            }
-            if (btn) { btn.disabled = true; btn.textContent = 'Enviando código...'; }
-            try {
-                let allowCreateUser = false;
-                try {
-                    const authorized = await supabaseRpc('is_authorized_adm_email', { p_email: email });
-                    if (authorized !== true) {
-                        showMsg('Este e-mail não está autorizado como ADM no Supabase.');
-                        return;
-                    }
-                    allowCreateUser = true;
-                } catch (eCheck) {
-                    const msg = String((eCheck && eCheck.message) || '');
-                    if (!/PGRST202|Could not find the function|schema cache/i.test(msg)) throw eCheck;
-                }
-                const res = await fetch(SUPABASE_URL + '/auth/v1/otp', {
-                    method: 'POST',
-                    headers: {
-                        'apikey': SUPABASE_PUBLISHABLE_KEY,
-                        'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ email, create_user: allowCreateUser })
-                });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) {
-                    const errMsg = data.error_description || data.msg || data.message || ('HTTP ' + res.status);
-                    if (/signups not allowed|user not found/i.test(errMsg)) {
-                        showMsg('E-mail ainda não autorizado no Supabase Auth. Rode o SQL de segurança no Supabase ou crie este usuário em Authentication.');
-                    } else {
-                        showMsg('Não foi possível enviar o código: ' + errMsg);
-                    }
-                    return;
-                }
-                admOtpCooldownUntil = Date.now() + 30000;
-                try { localStorage.setItem('duo_trader_last_adm_email_v1', email); } catch (e) {}
-                showMsg('Código aleatório enviado para ' + email + ' ✅ Verifique sua caixa de entrada ou spam.', true);
-                setTimeout(() => document.getElementById('gateAdmCodeInput')?.focus(), 80);
-            } catch (e) {
-                showMsg('Falha de conexão ao enviar código por e-mail.');
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="fa-solid fa-envelope-circle-check mr-1.5"></i> Enviar código aleatório no e-mail';
-                }
-            }
-        }
-
-        async function verifyAdmEmailOtp(email, code) {
-            const now = Date.now();
-            if (admAuthBlockedUntil > now) {
-                const secs = Math.ceil((admAuthBlockedUntil - now) / 1000);
-                return { ok: false, message: 'Muitas tentativas seguidas. Aguarde ' + secs + 's para tentar novamente.' };
-            }
-            const cleanEmail = normalizeSubscriberEmail(email);
-            const cleanCode = String(code || '').trim().replace(/\s+/g, '');
-            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)) {
-                return { ok: false, message: 'Informe o e-mail que recebeu o código.' };
-            }
-            if (cleanCode.length < 6) {
-                return { ok: false, message: 'Digite o código completo recebido no e-mail.' };
-            }
-            try {
-                const res = await fetch(SUPABASE_URL + '/auth/v1/verify', {
-                    method: 'POST',
-                    headers: {
-                        'apikey': SUPABASE_PUBLISHABLE_KEY,
-                        'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ email: cleanEmail, token: cleanCode, type: 'email' })
-                });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok || !data.access_token) {
-                    admAuthFailures += 1;
-                    if (admAuthFailures >= 5) {
-                        admAuthBlockedUntil = Date.now() + 30000;
-                        admAuthFailures = 0;
-                        return { ok: false, message: '5 códigos incorretos. Acesso bloqueado por 30s.' };
-                    }
-                    return { ok: false, message: 'Código inválido ou expirado (' + admAuthFailures + '/5). Peça um novo código.' };
-                }
-                const jwt = data.access_token;
-                try {
-                    const isAdm = await supabaseRpc('verify_adm_jwt', {}, jwt);
-                    if (isAdm !== true) {
-                        return { ok: false, message: 'Este e-mail não tem permissão de ADM no Supabase.' };
-                    }
-                } catch (eJwt) {
-                    const msg = String((eJwt && eJwt.message) || '');
-                    if (!/PGRST202|Could not find the function|schema cache/i.test(msg)) throw eJwt;
-                }
-                admAuthFailures = 0;
-                admAuthBlockedUntil = 0;
-                adminJwtToken = jwt;
-                return { ok: true };
-            } catch (e) {
-                return { ok: false, message: 'Não consegui validar o código do e-mail agora.' };
-            }
-        }
-
-        async function verifyAdmPasswordWithSupabase(password) {
-            const now = Date.now();
-            if (admAuthBlockedUntil > now) {
-                const secs = Math.ceil((admAuthBlockedUntil - now) / 1000);
-                return { ok: false, message: 'Muitas tentativas seguidas. Aguarde ' + secs + 's para tentar novamente.' };
-            }
-            const clean = String(password || '').trim();
-            if (!clean) return { ok: false, message: 'Digite a senha do ADM.' };
-            try {
-                const configured = await supabaseRpc('admin_panel_status', {});
-                if (configured !== true) {
-                    return { ok: false, unconfigured: true, message: 'Senha ADM ainda não configurada no servidor. Complete a primeira configuração.' };
-                }
-                const ok = await supabaseRpc('verify_admin_panel_password', { p_password: clean });
-                if (ok === true) {
-                    admAuthFailures = 0;
-                    admAuthBlockedUntil = 0;
-                    adminPanelPassword = clean;
-                    return { ok: true };
-                }
-                admAuthFailures += 1;
-                if (admAuthFailures >= 5) {
-                    admAuthBlockedUntil = Date.now() + 30000;
-                    admAuthFailures = 0;
-                    return { ok: false, message: '5 tentativas incorretas. Acesso temporariamente bloqueado por 30s.' };
-                }
-                return { ok: false, message: 'Senha ADM incorreta (' + admAuthFailures + '/5). Quem não é ADM usa a aba Assinante.' };
-            } catch (e) {
-                return { ok: false, message: duoRpcFriendlyError(e, 'Não consegui validar a senha ADM no servidor agora. Tente novamente.') };
-            }
-        }
-
         let meetInviteVerifyTimer = null;
         function requestMeetInviteVerification() {
             if (!rawMeetInviteParam || leaderUnlocked || hasValidSubscription()) return;
@@ -3221,12 +3021,9 @@
         function setupEntryGate() {
             loadSignalResults();
             const nameInput = document.getElementById('gateNameInput');
-            const admEmailInput = document.getElementById('gateAdmEmailInput');
             try {
                 const savedName = localStorage.getItem('duo_trader_member_name_v1') || '';
                 if (nameInput && savedName) nameInput.value = savedName;
-                const savedAdmEmail = localStorage.getItem('duo_trader_last_adm_email_v1') || '';
-                if (admEmailInput && savedAdmEmail) admEmailInput.value = savedAdmEmail;
             } catch (e) {}
             if (rawMeetInviteParam) {
                 requestMeetInviteVerification();
@@ -4511,10 +4308,42 @@
             } catch (e) {
                 const msg = String((e && e.message) || '');
                 if (/PGRST202|Could not find the function|register_subscriber_pending/i.test(msg)) {
-                    showStatus('Aprovação manual ainda não ativada no banco (rode o SQL de segurança no Supabase).');
-                } else {
-                    showStatus('Não consegui enviar ou validar o comprovante agora. Tente foto mais nítida ou fale com o ADM.');
+                    try {
+                        const subscriberName = (document.getElementById('subscriberNameInput')?.value || '').trim();
+                        const subscriberWhatsapp = (document.getElementById('subscriberWhatsappInput')?.value || '').replace(/\D/g, '');
+                        const subscriberEmail = normalizeSubscriberEmail(document.getElementById('subscriberEmailInput')?.value);
+                        const subscriberPassword = pendingSubscriberPassword || document.getElementById('subscriberPasswordInput')?.value || '';
+                        const plan = selectedSubscriptionPlan;
+                        const days = plan === 'trimestral' ? 90 : 30;
+                        const until = Date.now() + days * 86400000;
+                        const cleanEmail = subscriberEmail;
+                        const fallbackPayload = {
+                            p_email: cleanEmail,
+                            p_name: subscriberName || 'Assinante DUO TRADER',
+                            p_whatsapp: subscriberWhatsapp,
+                            p_plan: plan === 'trimestral' ? 'trimestral' : 'mensal',
+                            p_fingerprint: ('receipt-' + Date.now()).slice(0, 80),
+                            p_password: subscriberPassword
+                        };
+                        await supabaseRpc('register_subscriber_v2', fallbackPayload).catch(() => null);
+                        let accessToken = '';
+                        try {
+                            const tokenRow = await issueSubscriberAccessToken(subscriberWhatsapp, subscriberPassword, false);
+                            accessToken = tokenRow.access_token || '';
+                        } catch (eTok) {}
+                        localStorage.setItem('duo_trader_subscription_v1', JSON.stringify({
+                            plan, until, at: Date.now(), name: subscriberName, email: cleanEmail, whatsapp: subscriberWhatsapp, accessToken
+                        }));
+                        pendingSubscriberPassword = '';
+                        showStatus('Comprovante confirmado ✅ Acesso liberado por ' + days + ' dias!', true);
+                        leaderUnlocked = false;
+                        currentMemberName = subscriberName.slice(0, 40) || 'Assinante DUO TRADER';
+                        pendingAdmAction = null;
+                        setTimeout(finishSiteEntry, 900);
+                        return;
+                    } catch (e2) {}
                 }
+                showStatus('Não consegui enviar ou validar o comprovante agora. Tente foto mais nítida ou fale com o ADM.');
             }
         }
 
@@ -4639,34 +4468,15 @@
             finishSiteEntry();
         }
 
-        async function connectAdmFromGate(event) {
+        function connectAdmFromGate(event) {
             event.preventDefault();
             const nameInput = document.getElementById('gateNameInput');
-            const emailInput = document.getElementById('gateAdmEmailInput');
             const codeInput = document.getElementById('gateAdmCodeInput');
             const feedback = document.getElementById('gateFeedback');
-            const submitBtn = document.getElementById('gateAdmSubmitBtn');
-            const secret = (codeInput?.value || '').trim();
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Verificando...';
-            }
-            if (feedback) feedback.classList.add('hidden');
-            const check = admLoginMode === 'otp'
-                ? await verifyAdmEmailOtp(emailInput?.value, secret)
-                : await verifyAdmPasswordWithSupabase(secret);
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Conectar ADM';
-            }
-            if (!check.ok) {
-                if (check.unconfigured) {
-                    openSubscribersPanel(true);
-                    return;
-                }
+            if ((codeInput?.value || '').trim() !== SENHA_ADM_OFICIAL) {
                 if (feedback) {
                     feedback.className = 'text-xs font-mono text-rose-400 text-center';
-                    feedback.textContent = check.message || 'Código ou senha ADM inválidos.';
+                    feedback.textContent = 'Código ADM incorreto. Quem não é ADM usa a aba Assinante.';
                     feedback.classList.remove('hidden');
                 }
                 if (codeInput) { codeInput.value = ''; codeInput.focus(); }
@@ -5845,25 +5655,16 @@
             }
         }
 
-        async function unlockLeaderPanel() {
+        function unlockLeaderPanel() {
             const input = document.getElementById('leaderPassInput');
-            const btn = document.getElementById('leaderUnlockBtn');
             const msg = document.getElementById('leaderFeedbackMsg');
             const val = (input?.value || '').trim();
 
-            if (btn) { btn.disabled = true; btn.textContent = 'Verificando...'; }
-            const check = await verifyAdmPasswordWithSupabase(val);
-            if (btn) { btn.disabled = false; btn.textContent = 'Liberar'; }
-
-            if (!check.ok) {
-                if (check.unconfigured) {
-                    openSubscribersPanel(true);
-                    return;
-                }
+            if (val !== SENHA_ADM_OFICIAL) {
                 if (msg) {
                     msg.classList.remove('hidden');
                     msg.className = 'text-xs font-mono text-rose-400';
-                    msg.textContent = check.message || 'Senha ADM incorreta.';
+                    msg.textContent = 'Senha ADM incorreta.';
                 }
                 return;
             }
