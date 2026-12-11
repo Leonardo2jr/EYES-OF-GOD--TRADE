@@ -2427,7 +2427,7 @@
         let leftSignalFeed = [];
         let rightSignalFeed = [];
 
-        const SIGNAL_SCORE_THRESHOLD = 72;
+        const SIGNAL_SCORE_THRESHOLD = 74;
         const TECHNICAL_ASSETS = [
             { asset: 'XAU/USD', product: 'PAXG-USD', reference: 'referência PAXG/USD' },
             { asset: 'BTC/USD', product: 'BTC-USD', reference: 'Coinbase BTC/USD' },
@@ -2449,7 +2449,7 @@
 
         function emaSeries(values, period) {
             const k = 2 / (period + 1); const out = []; let prev = null;
-            values.forEach((v, i) => { prev = prev === null ? v : v * k + prev * (1 - k); out.push(prev); });
+            values.forEach((v) => { prev = prev === null ? v : v * k + prev * (1 - k); out.push(prev); });
             return out;
         }
         function rsi14(closes) {
@@ -2464,10 +2464,152 @@
             for (let i = 1; i < candles.length; i++) trs.push(Math.max(candles[i].high - candles[i].low, Math.abs(candles[i].high - candles[i - 1].close), Math.abs(candles[i].low - candles[i - 1].close)));
             const last = trs.slice(-14); return last.length ? last.reduce((a, b) => a + b, 0) / last.length : 0;
         }
+        function detectConsolidation(candles, e9, e21, e50, atr) {
+            if (!candles || candles.length < 12 || atr <= 0) return { isChop: false, overlapRatio: 0, emaSpreadAtr: 1 };
+            const emaSpreadAtr = (Math.max(e9, e21, e50) - Math.min(e9, e21, e50)) / atr;
+            const tail = candles.slice(-10);
+            const netMoveAtr = Math.abs(tail[tail.length - 1].close - tail[0].open) / atr;
+            let overlaps = 0;
+            for (let i = 1; i < tail.length; i++) {
+                const prev = tail[i - 1], cur = tail[i];
+                const minHi = Math.min(prev.high, cur.high);
+                const maxLo = Math.max(prev.low, cur.low);
+                if (minHi > maxLo) overlaps += 1;
+            }
+            const overlapRatio = overlaps / Math.max(1, tail.length - 1);
+            const isChop = emaSpreadAtr <= 0.50 && netMoveAtr < 0.85 && overlapRatio >= 0.65;
+            return { isChop, overlapRatio, emaSpreadAtr, netMoveAtr };
+        }
+        function detectLiquiditySweep(candles, atr) {
+            if (!candles || candles.length < 18 || atr <= 0) return { dir: 0, level: null, label: 'sem sweep' };
+            const base = candles.slice(-26, -3);
+            if (base.length < 8) return { dir: 0, level: null, label: 'sem sweep' };
+            const prevHigh = Math.max(...base.map(c => c.high));
+            const prevLow = Math.min(...base.map(c => c.low));
+            const recent = candles.slice(-3);
+            for (let i = recent.length - 1; i >= 0; i--) {
+                const c = recent[i];
+                const body = Math.abs(c.close - c.open);
+                const lowerWick = Math.min(c.open, c.close) - c.low;
+                const upperWick = c.high - Math.max(c.open, c.close);
+                const bullSweep = c.low < prevLow - 0.05 * atr && c.close > prevLow && lowerWick >= Math.max(body * 0.75, 0.25 * atr);
+                if (bullSweep) return { dir: 1, level: prevLow, label: 'Sweep de fundo (liquidez)' };
+                const bearSweep = c.high > prevHigh + 0.05 * atr && c.close < prevHigh && upperWick >= Math.max(body * 0.75, 0.25 * atr);
+                if (bearSweep) return { dir: -1, level: prevHigh, label: 'Sweep de topo (liquidez)' };
+            }
+            return { dir: 0, level: null, label: 'sem sweep' };
+        }
+        function detectFairValueGaps(candles, atr, price) {
+            const out = { bullish: null, bearish: null, nearBull: false, nearBear: false };
+            if (!candles || candles.length < 10 || atr <= 0) return out;
+            const win = candles.slice(-36);
+            for (let i = win.length - 3; i >= 0; i--) {
+                const c0 = win[i], c1 = win[i + 1], c2 = win[i + 2];
+                const later = win.slice(i + 3);
+                if (!out.bullish && c2.low > c0.high + 0.12 * atr && c1.close > c1.open) {
+                    const filled = later.some(x => x.low <= c0.high);
+                    if (!filled && c0.high <= price + 0.35 * atr) {
+                        out.bullish = { low: c0.high, high: c2.low, mid: (c0.high + c2.low) / 2 };
+                        out.nearBull = price >= out.bullish.low - 0.35 * atr && price <= out.bullish.high + 0.55 * atr;
+                    }
+                }
+                if (!out.bearish && c2.high < c0.low - 0.12 * atr && c1.close < c1.open) {
+                    const filled = later.some(x => x.high >= c0.low);
+                    if (!filled && c0.low >= price - 0.35 * atr) {
+                        out.bearish = { low: c2.high, high: c0.low, mid: (c2.high + c0.low) / 2 };
+                        out.nearBear = price <= out.bearish.high + 0.35 * atr && price >= out.bearish.low - 0.55 * atr;
+                    }
+                }
+                if (out.bullish && out.bearish) break;
+            }
+            return out;
+        }
+        function detectOrderBlocks(candles, atr, price) {
+            const out = { bullish: null, bearish: null, nearBull: false, nearBear: false };
+            if (!candles || candles.length < 20 || atr <= 0) return out;
+            const win = candles.slice(-42);
+            for (let i = win.length - 4; i >= 3; i--) {
+                const ob = win[i];
+                const impEnd = win[i + 2];
+                const later = win.slice(i + 3);
+                const prevHigh = Math.max(...win.slice(Math.max(0, i - 6), i).map(c => c.high));
+                const prevLow = Math.min(...win.slice(Math.max(0, i - 6), i).map(c => c.low));
+                if (!out.bullish && ob.close < ob.open && (impEnd.close - ob.low) >= 1.35 * atr && Math.max(win[i + 1].high, impEnd.high) > prevHigh) {
+                    const broken = later.some(x => x.close < ob.low - 0.25 * atr);
+                    if (!broken) {
+                        const top = Math.max(ob.open, ob.close);
+                        out.bullish = { low: ob.low, high: top, mid: (ob.low + top) / 2 };
+                        out.nearBull = price >= ob.low - 0.35 * atr && price <= top + 0.55 * atr;
+                    }
+                }
+                if (!out.bearish && ob.close > ob.open && (ob.high - impEnd.close) >= 1.35 * atr && Math.min(win[i + 1].low, impEnd.low) < prevLow) {
+                    const broken = later.some(x => x.close > ob.high + 0.25 * atr);
+                    if (!broken) {
+                        const bot = Math.min(ob.open, ob.close);
+                        out.bearish = { low: bot, high: ob.high, mid: (bot + ob.high) / 2 };
+                        out.nearBear = price <= ob.high + 0.35 * atr && price >= bot - 0.55 * atr;
+                    }
+                }
+                if (out.bullish && out.bearish) break;
+            }
+            return out;
+        }
+        function computePremiumDiscount(candles, price) {
+            if (!candles || candles.length < 12) return { rangeHigh: price, rangeLow: price, eq50: price, posPct: 50, zone: 'EQUILÍBRIO' };
+            const win = candles.slice(-24);
+            const rangeHigh = Math.max(...win.map(c => c.high));
+            const rangeLow = Math.min(...win.map(c => c.low));
+            const span = rangeHigh - rangeLow;
+            const eq50 = (rangeHigh + rangeLow) / 2;
+            const posPct = span > 0 ? Math.max(0, Math.min(100, ((price - rangeLow) / span) * 100)) : 50;
+            const zone = posPct <= 45 ? 'DISCOUNT' : (posPct >= 55 ? 'PREMIUM' : 'EQUILÍBRIO');
+            return { rangeHigh, rangeLow, eq50, posPct, zone };
+        }
+        function detectEntryTrigger(candles, dir, atr) {
+            if (!candles || candles.length < 5 || atr <= 0) return { confirmed: false, label: 'sem gatilho' };
+            const cur = candles[candles.length - 1];
+            const prev = candles[candles.length - 2];
+            const prev3 = candles.slice(-4, -1);
+            const range = Math.max(1e-8, cur.high - cur.low);
+            const body = Math.abs(cur.close - cur.open);
+            const upperWick = cur.high - Math.max(cur.open, cur.close);
+            const lowerWick = Math.min(cur.open, cur.close) - cur.low;
+            if (dir > 0) {
+                const pin = lowerWick >= Math.max(body * 1.15, 0.28 * atr) && cur.close >= (cur.low + range * 0.5);
+                const engulf = cur.close > cur.open && body >= 0.50 * range && body >= 0.40 * atr && cur.close > Math.max(prev.open, prev.close);
+                const bosMicro = cur.close > Math.max(...prev3.map(c => c.high));
+                if (engulf || (pin && bosMicro)) return { confirmed: true, label: engulf ? 'Engolfo/Deslocamento comprador' : 'Rejeição + Micro BOS' };
+                if (pin) return { confirmed: true, label: 'Pin bar de rejeição compradora' };
+            } else {
+                const pin = upperWick >= Math.max(body * 1.15, 0.28 * atr) && cur.close <= (cur.high - range * 0.5);
+                const engulf = cur.close < cur.open && body >= 0.50 * range && body >= 0.40 * atr && cur.close < Math.min(prev.open, prev.close);
+                const bosMicro = cur.close < Math.min(...prev3.map(c => c.low));
+                if (engulf || (pin && bosMicro)) return { confirmed: true, label: engulf ? 'Engolfo/Deslocamento vendedor' : 'Rejeição + Micro BOS' };
+                if (pin) return { confirmed: true, label: 'Pin bar de rejeição vendedora' };
+            }
+            return { confirmed: false, label: 'aguardando gatilho no M5' };
+        }
+        function getSessionKillzoneContext(asset, relVol) {
+            const now = new Date();
+            const utcHour = now.getUTCHours() + now.getUTCMinutes() / 60;
+            if (asset === 'XAU/USD') {
+                if ((utcHour >= 7 && utcHour <= 10) || (utcHour >= 12 && utcHour <= 16.5)) {
+                    return { bonus: 4, label: 'Killzone Londres/NY (alta liquidez)', isOffHours: false };
+                }
+                if (utcHour >= 20.5 || utcHour <= 6.25) {
+                    return { bonus: -6, label: 'Sessão de baixa liquidez p/ ouro', isOffHours: true };
+                }
+                return { bonus: 0, label: 'Sessão regular', isOffHours: false };
+            }
+            if (utcHour >= 12 && utcHour <= 20 && relVol >= 1.0) {
+                return { bonus: 3, label: 'Janela NY ativa c/ volume', isOffHours: false };
+            }
+            return { bonus: 0, label: 'Fluxo 24h padrão', isOffHours: false };
+        }
         function analyzeTimeframe(candles, label) {
             const closes = candles.map(c => c.close); const price = closes[closes.length - 1];
             const e9 = emaSeries(closes, 9).at(-1), e21 = emaSeries(closes, 21).at(-1), e50 = emaSeries(closes, 50).at(-1);
-            const rsi = rsi14(closes); const atr = atr14(candles) || price * 0.001;
+            const rsi = rsi14(closes); const atr = Math.max(atr14(candles), price * 0.0005, 1e-8);
             const ema12 = emaSeries(closes, 12), ema26 = emaSeries(closes, 26);
             const macdLine = closes.map((_, i) => ema12[i] - ema26[i]);
             const macdSignal = emaSeries(macdLine, 9).at(-1); const macdHist = macdLine.at(-1) - macdSignal;
@@ -2483,6 +2625,10 @@
             const vwap = volSum ? vwapCandles.reduce((a, c) => a + ((c.high + c.low + c.close) / 3) * c.volume, 0) / volSum : price;
             const vols = candles.slice(-21, -1).map(c => c.volume); const avgVol = vols.length ? vols.reduce((a, b) => a + b, 0) / vols.length : 0;
             const relVol = avgVol ? candles.at(-1).volume / avgVol : 1;
+            const chop = detectConsolidation(candles, e9, e21, e50, atr);
+            const sweep = detectLiquiditySweep(candles, atr);
+            const fvg = detectFairValueGaps(candles, atr, price);
+            const ob = detectOrderBlocks(candles, atr, price);
             let bias = 0;
             bias += e9 > e21 && e21 > e50 ? 25 : (e9 < e21 && e21 < e50 ? -25 : (e9 > e21 ? 10 : -10));
             bias += price > e21 ? 15 : -15; bias += price > e50 ? 10 : -10;
@@ -2490,8 +2636,14 @@
             bias += Math.max(-15, Math.min(15, (macdHist / atr) * 30));
             bias += Math.max(-10, Math.min(10, (momentum / atr) * 4));
             bias += structure * 10; bias += price > vwap ? 5 : -5;
+            bias += sweep.dir * 8;
+            if (fvg.nearBull) bias += 6;
+            if (fvg.nearBear) bias -= 6;
+            if (ob.nearBull) bias += 7;
+            if (ob.nearBear) bias -= 7;
+            if (chop.isChop) bias *= 0.6;
             bias = Math.max(-100, Math.min(100, bias));
-            return { label, price, e9, e21, e50, rsi, atr, atrPct: price ? atr / price * 100 : 0, macdHist, momentum, structure, vwap, relVol, bias };
+            return { label, price, e9, e21, e50, rsi, atr, atrPct: price ? atr / price * 100 : 0, macdHist, momentum, structure, vwap, relVol, bias, isChop: chop.isChop, sweep, fvg, ob };
         }
         const BINANCE_SYMBOL_MAP = {
             'PAXG-USD': 'PAXGUSDT',
@@ -2549,32 +2701,99 @@
             const m5 = analyzeTimeframe(m5c, 'M5'), m15 = analyzeTimeframe(m15c, 'M15'), h1 = analyzeTimeframe(h1c, 'H1');
             const weighted = h1.bias * 0.45 + m15.bias * 0.35 + m5.bias * 0.20;
             const dir = weighted >= 0 ? 1 : -1; const side = dir > 0 ? 'COMPRA' : 'VENDA';
-            let score = 50 + Math.abs(weighted) / 2; const penalties = [];
+            const price = m15.price;
+            const pd = computePremiumDiscount(h1c, price);
+            const trigger = detectEntryTrigger(m5c, dir, m5.atr);
+            const session = getSessionKillzoneContext(cfg.asset, m15.relVol);
+
+            let score = 46 + Math.abs(weighted) * 0.44;
+            const penalties = [];
+            const smcTags = [];
+
+            // 1. Smart Money: Order Blocks & Fair Value Gaps
+            const hasAlignedOb = dir > 0 ? (m15.ob.nearBull || h1.ob.nearBull) : (m15.ob.nearBear || h1.ob.nearBear);
+            const hasAlignedFvg = dir > 0 ? (m15.fvg.nearBull || h1.fvg.nearBull) : (m15.fvg.nearBear || h1.fvg.nearBear);
+            if (hasAlignedOb) { score += 7; smcTags.push('Order Block'); }
+            if (hasAlignedFvg) { score += 6; smcTags.push('FVG'); }
+
+            // 2. Varredura de Liquidez (Liquidity Sweep)
+            if (m15.sweep.dir === dir || m5.sweep.dir === dir) { score += 8; smcTags.push('Liquidity Sweep'); }
+            else if (m15.sweep.dir === -dir) { score -= 10; penalties.push('sweep recente contra a direção'); }
+
+            // 3. Premium & Discount (Fibonacci 50%)
+            if ((dir > 0 && pd.posPct <= 48) || (dir < 0 && pd.posPct >= 52)) {
+                score += 6;
+                smcTags.push(`${pd.zone} (${Math.round(pd.posPct)}%)`);
+            } else if ((dir > 0 && pd.posPct >= 74) || (dir < 0 && pd.posPct <= 26)) {
+                score -= 14;
+                penalties.push(dir > 0 ? `preço em Premium extremo (${Math.round(pd.posPct)}%)` : `preço em Discount extremo (${Math.round(pd.posPct)}%)`);
+            }
+
+            // 4. Gatilho no M5 (Rejeição / Engolfo / Micro-BOS)
+            if (trigger.confirmed) { score += 8; smcTags.push(trigger.label); }
+            else { score -= 6; penalties.push('sem gatilho claro no M5'); }
+
+            // 5. Sessão / Killzone + Volume relativo
+            if (session.bonus !== 0) score += session.bonus;
+            if (session.isOffHours) penalties.push(session.label);
+            if (m15.relVol >= 1.2) { score += 3; smcTags.push('Volume institucional'); }
+
+            // 6. Filtros de Exaustão, Consolidação, ATR e Alinhamento
             if ((dir > 0 && m15.rsi > 72) || (dir < 0 && m15.rsi < 28)) { score -= 12; penalties.push('RSI extremo contra a entrada'); }
             else if ((dir > 0 && m15.rsi > 65) || (dir < 0 && m15.rsi < 35)) { score -= 6; penalties.push('RSI esticado'); }
-            if (m15.atrPct > 1.2) { score -= 10; penalties.push('volatilidade ATR excessiva'); }
-            if (m15.atrPct < 0.03) { score -= 8; penalties.push('volatilidade ATR baixa'); }
+            if (m15.atrPct > 1.25) { score -= 12; penalties.push('volatilidade ATR excessiva'); }
+            if (m15.atrPct < 0.03) { score -= 10; penalties.push('volatilidade ATR baixa'); }
+            if (m15.isChop) { score -= 14; penalties.push('mercado lateralizado/consolidado'); }
             if (Math.sign(h1.bias) !== Math.sign(m15.bias) || Math.sign(m15.bias) !== Math.sign(m5.bias)) { score -= 12; penalties.push('divergência entre timeframes'); }
             const stretch = Math.abs(m15.price - m15.e21) / m15.atr;
-            if (stretch > 1.8) { score -= 10; penalties.push('preço esticado longe da EMA21'); } else if (stretch > 1.2) { score -= 5; penalties.push('preço afastado da EMA21'); }
-            score = Math.round(Math.max(0, Math.min(95, score)));
-            const aligned = Math.sign(h1.bias) === dir && Math.sign(m15.bias) === dir && Math.abs(h1.bias) >= 15 && Math.abs(m15.bias) >= 15;
-            const m5StrongAgainst = Math.sign(m5.bias) !== dir && Math.abs(m5.bias) >= 35;
-            const valid = score >= SIGNAL_SCORE_THRESHOLD && aligned && !m5StrongAgainst;
-            const price = m15.price;
-            const zoneA = Math.min(m15.e9, m15.e21), zoneB = Math.max(m15.e9, m15.e21);
-            const entry = (zoneA + zoneB) / 2; const risk = 1.2 * m15.atr;
+            if (stretch > 1.8) { score -= 10; penalties.push('preço esticado longe da EMA21'); } else if (stretch > 1.25) { score -= 5; penalties.push('preço afastado da EMA21'); }
+
+            score = Math.round(Math.max(0, Math.min(96, score)));
+
+            const aligned = Math.sign(h1.bias) === dir && Math.sign(m15.bias) === dir && Math.abs(h1.bias) >= 18 && Math.abs(m15.bias) >= 16;
+            const m5StrongAgainst = Math.sign(m5.bias) !== dir && Math.abs(m5.bias) >= 25;
+            const hasSmcRetest = hasAlignedOb || hasAlignedFvg;
+            const badZoneExtreme = !hasSmcRetest && ((dir > 0 && pd.posPct >= 82) || (dir < 0 && pd.posPct <= 18));
+            const hasInstitutionalConfluence = hasAlignedOb || hasAlignedFvg || (m15.sweep.dir === dir) || (m5.sweep.dir === dir) || trigger.confirmed || (h1.structure === dir && m15.structure === dir);
+            const valid = score >= SIGNAL_SCORE_THRESHOLD && aligned && !m5StrongAgainst && !m15.isChop && !badZoneExtreme && hasInstitutionalConfluence;
+
+            // Zona de entrada ancorada em OB/FVG alinhado + EMA9/21
+            let zoneA = Math.min(m15.e9, m15.e21), zoneB = Math.max(m15.e9, m15.e21);
+            const activeSmcZone = dir > 0
+                ? (m15.ob.nearBull ? m15.ob.bullish : (m15.fvg.nearBull ? m15.fvg.bullish : null))
+                : (m15.ob.nearBear ? m15.ob.bearish : (m15.fvg.nearBear ? m15.fvg.bearish : null));
+            if (activeSmcZone) {
+                zoneA = Math.min(zoneA, activeSmcZone.low);
+                zoneB = Math.max(zoneB, activeSmcZone.high);
+            }
+            const entry = activeSmcZone ? (activeSmcZone.mid * 0.6 + ((m15.e9 + m15.e21) / 2) * 0.4) : (zoneA + zoneB) / 2;
+
+            // Stop técnico estrutural protegido por swing/OB e limitado por ATR (R:R 1:1.5 e 1:2.5)
+            const recentM15 = m15c.slice(-12);
+            const structLow = Math.min(...recentM15.map(c => c.low));
+            const structHigh = Math.max(...recentM15.map(c => c.high));
+            const rawStructDist = dir > 0 ? Math.abs(entry - (structLow - 0.25 * m15.atr)) : Math.abs((structHigh + 0.25 * m15.atr) - entry);
+            const risk = Math.max(0.95 * m15.atr, Math.min(1.85 * m15.atr, rawStructDist || (1.25 * m15.atr)));
             const stop = entry - dir * risk, tp1 = entry + dir * risk * 1.5, tp2 = entry + dir * risk * 2.5;
+
             const reasons = [
                 `H1 ${h1.bias >= 0 ? 'alta' : 'baixa'} (${Math.round(h1.bias)})`,
-                `M15 EMA9/21/50 ${m15.e9 > m15.e21 && m15.e21 > m15.e50 ? 'compradora' : (m15.e9 < m15.e21 && m15.e21 < m15.e50 ? 'vendedora' : 'mista')}`,
-                `RSI M15 ${m15.rsi.toFixed(0)}`, `MACD M15 ${m15.macdHist >= 0 ? 'positivo' : 'negativo'}`,
-                `M5 ${m5.bias >= 0 ? 'alta' : 'baixa'} (${Math.round(m5.bias)})`
+                `M15 ${m15.e9 > m15.e21 && m15.e21 > m15.e50 ? 'tendência alta' : (m15.e9 < m15.e21 && m15.e21 < m15.e50 ? 'tendência baixa' : 'transição')}`,
+                `RSI ${m15.rsi.toFixed(0)}`,
+                `Range ${pd.zone} ${Math.round(pd.posPct)}%`,
+                ...(smcTags.length ? smcTags.slice(0, 3) : [`M5 ${m5.bias >= 0 ? 'alta' : 'baixa'} (${Math.round(m5.bias)})`])
             ];
             let waitReason = '';
-            if (!valid) waitReason = !aligned ? 'H1 e M15 sem alinhamento suficiente' : (m5StrongAgainst ? 'M5 contrário forte ao viés' : `score ${score}/100 abaixo do mínimo ${SIGNAL_SCORE_THRESHOLD}`);
-            if (penalties.length) waitReason += `${waitReason ? ' • ' : ''}${penalties.join(', ')}`;
-            return { ...cfg, side: valid ? side : 'AGUARDAR', biasSide: side, valid, score, price, entry, zoneA, zoneB, stop, tp1, tp2, reasons, waitReason, m5, m15, h1, stale: false, updatedAt: Date.now(),
+            if (!valid) {
+                if (!aligned) waitReason = 'H1 e M15 sem alinhamento institucional';
+                else if (m15.isChop) waitReason = 'Mercado lateralizado (anti-chop ativo)';
+                else if (badZoneExtreme) waitReason = dir > 0 ? 'Preço caro (Premium) para comprar' : 'Preço descontado (Discount) para vender';
+                else if (m5StrongAgainst) waitReason = 'M5 com deslocamento contrário';
+                else if (!hasInstitutionalConfluence) waitReason = 'Sem confluência OB/FVG/Sweep/Gatilho';
+                else waitReason = `Score ${score}/100 abaixo do mínimo ${SIGNAL_SCORE_THRESHOLD}`;
+            }
+            if (penalties.length) waitReason += `${waitReason ? ' • ' : ''}${penalties.slice(0, 3).join(', ')}`;
+            return { ...cfg, side: valid ? side : 'AGUARDAR', biasSide: side, valid, score, price, entry, zoneA, zoneB, stop, tp1, tp2, reasons, waitReason, smcTags, pd, trigger, session, m5, m15, h1, stale: false, updatedAt: Date.now(),
                 minutes: 'H1 • M15 • M5',
                 reason: valid
                     ? `${cfg.reference} • Ref ${formatPrice(price)} • Zona ${formatPrice(zoneA)}–${formatPrice(zoneB)} • Stop ${formatPrice(stop)} • TP1 ${formatPrice(tp1)} • TP2 ${formatPrice(tp2)} • ${reasons.join(' • ')}`
