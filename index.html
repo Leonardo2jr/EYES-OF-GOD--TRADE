@@ -377,9 +377,109 @@
         .duo-switch.on{background:linear-gradient(92deg,#b8860b,#d4af37,#f3e5ab)}
         .duo-switch.on::after{left:29px;background:#111}
         #strongSignalToast{transition:transform .25s ease,opacity .25s ease}
+
+        /* ===== Interface Mobile Leve e Organizada (< 768px) — PC permanece intocado ===== */
+        @media (max-width: 767px) {
+            body {
+                background: radial-gradient(circle at 50% 0%, #101728 0%, #06070b 58%, #040508 100%) !important;
+            }
+            #liveCandleWallpaperCanvas,
+            .duo-pc-wallpaper {
+                display: none !important;
+            }
+            .duo-tech-header,
+            .duo-tech-btn,
+            .duo-signal-deck-card,
+            .duo-person-card,
+            .duo-hero-chip,
+            .glass-card,
+            #duoCentral,
+            #admEntryGate {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
+            .duo-tech-header::before,
+            .duo-hero-tech::before,
+            .duo-hero-tech::after,
+            .duo-logo-3d-aura {
+                display: none !important;
+            }
+            .duo-logo-emblem,
+            .duo-logo-emblem img,
+            .duo-logo-3d-card {
+                animation: none !important;
+            }
+            .duo-logo-3d-img {
+                transform: none !important;
+                filter: drop-shadow(0 8px 14px rgba(0,0,0,.65)) !important;
+            }
+            .duo-logo-3d-hero-img {
+                width: min(168px, 44vw) !important;
+                max-height: 150px !important;
+            }
+            .duo-person-figure {
+                height: 102px !important;
+            }
+            .duo-hero-tech {
+                padding: 0.75rem !important;
+                box-shadow: 0 10px 24px rgba(0,0,0,.45) !important;
+            }
+            #aulasFab,
+            #publicChatFab,
+            #installAppBtn {
+                display: none !important;
+            }
+            body[data-mobile-tab="sinais"] [data-mobile-section]:not([data-mobile-section="sinais"]) {
+                display: none !important;
+            }
+            body[data-mobile-tab="graficos"] [data-mobile-section]:not([data-mobile-section="graficos"]) {
+                display: none !important;
+            }
+            body[data-mobile-tab="central"] [data-mobile-section]:not([data-mobile-section="central"]) {
+                display: none !important;
+            }
+            body[data-mobile-tab="mais"] [data-mobile-section]:not([data-mobile-section="mais"]) {
+                display: none !important;
+            }
+            #llMainScreen {
+                padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
+            }
+            #publicChatPanel {
+                bottom: calc(4.6rem + env(safe-area-inset-bottom)) !important;
+                height: min(76dvh, 560px) !important;
+            }
+            #llAssetList {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                gap: 0.45rem !important;
+                padding-bottom: 0.25rem;
+                scrollbar-width: none;
+            }
+            #llAssetList::-webkit-scrollbar {
+                display: none;
+            }
+            #llAssetList > button {
+                flex: 0 0 auto !important;
+                width: auto !important;
+                min-width: 126px;
+                min-height: 44px !important;
+            }
+            #llChartsGrid {
+                min-height: 360px !important;
+            }
+            .mobile-nav-btn {
+                color: #94a3b8;
+                transition: color .15s ease, background-color .15s ease;
+            }
+            .mobile-nav-btn.active {
+                color: #f3e5ab;
+                background: rgba(212, 175, 55, 0.14);
+            }
+        }
     </style>
 </head>
-<body class="min-h-screen bg-obsidian text-slate-100 antialiased selection:bg-gold/30 selection:text-gold-light">
+<body data-mobile-tab="sinais" class="min-h-screen bg-obsidian text-slate-100 antialiased selection:bg-gold/30 selection:text-gold-light">
 
     <!-- Wallpaper imersivo: computador acessando e navegando no DUO TRADER -->
     <canvas id="liveCandleWallpaperCanvas" aria-hidden="true"></canvas>
@@ -650,15 +750,15 @@
                     </div>
 
                     <!-- Direita: Botões Pill Executivos -->
-                    <div class="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+                    <div class="grid grid-cols-2 gap-1.5 md:flex md:flex-wrap md:items-center md:gap-2">
                         <button type="button" onclick="openGerenciamentoModal()"
-                                class="duo-tech-btn px-3.5 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-slate-100 border border-gold/30 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
+                                class="duo-tech-btn hidden md:flex px-3.5 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-slate-100 border border-gold/30 text-[11px] sm:text-xs font-extrabold items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
                             <i class="fa-solid fa-table-cells text-gold text-xs"></i>
                             <span>Gerenciamento</span>
                         </button>
 
                         <button type="button" id="btnLiderMembrosAdmOnly" onclick="openLiderMembrosModal()"
-                                class="duo-tech-btn px-3.5 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-gold border border-gold/40 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
+                                class="duo-tech-btn hidden md:flex px-3.5 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-gold border border-gold/40 text-[11px] sm:text-xs font-extrabold items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
                             <i class="fa-solid fa-users-gear text-xs"></i>
                             <span>Membros</span>
                             <span id="membersOnlineBadge" class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-mono font-black text-emerald-300">0</span>
@@ -677,7 +777,7 @@
                         </button>
 
                         <button type="button" onclick="openIaXauUsdPortal()"
-                                class="duo-tech-btn duo-tech-btn-gold px-4 py-1.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] hover:brightness-110 text-obsidian text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition shadow min-h-[40px] col-span-2 sm:col-span-1">
+                                class="duo-tech-btn duo-tech-btn-gold px-4 py-1.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] hover:brightness-110 text-obsidian text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition shadow min-h-[40px]">
                             <i class="fa-solid fa-bolt text-xs"></i>
                             <span>ia xauusd</span>
                         </button>
@@ -689,7 +789,7 @@
             <section class="px-2.5 sm:px-4 pt-2.5 space-y-2.5 max-w-[1560px] mx-auto w-full">
 
                 <!-- 1) HERO COMMAND DECK: Painel 01 | Logo 3D Central | Painel 02 -->
-                <div class="hero-banner-bg duo-hero-tech rounded-2xl p-2.5 sm:p-4 shadow-2xl">
+                <div data-mobile-section="sinais" class="hero-banner-bg duo-hero-tech rounded-2xl p-2.5 sm:p-4 shadow-2xl">
                     <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-3">
                         <!-- PAINEL 01 (Esquerda) -->
                         <div id="leftSmartSignalPanel" class="order-2 lg:order-1 lg:col-span-4 duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
@@ -793,7 +893,7 @@
                 </div>
 
                 <!-- 2) CENTRAL DUO TRADER: Barra de Comando Intermediária -->
-                <div id="duoCentralWrap" class="hidden space-y-2">
+                <div id="duoCentralWrap" data-mobile-section="central" class="hidden space-y-2">
                     <div id="duoSubscriptionExpiryBanner" class="hidden rounded-2xl border border-amber-400/45 bg-amber-500/10 px-3.5 py-2.5 text-xs font-bold text-amber-200"></div>
                     <section id="duoCentral" class="rounded-2xl border border-gold/30 bg-[#0a101d]/92 backdrop-blur-md shadow-2xl p-3 sm:p-4 space-y-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -882,10 +982,23 @@
                             </div>
                         </div>
                     </section>
+                    <!-- Atalhos Rápidos de Operação (somente mobile) -->
+                    <div class="md:hidden grid grid-cols-2 gap-2">
+                        <button type="button" onclick="openGerenciamentoModal()"
+                                class="min-h-[48px] rounded-xl bg-[#0d1525] border border-gold/35 text-xs font-extrabold text-white flex items-center justify-center gap-2 px-3 cursor-pointer active:scale-[0.98]">
+                            <i class="fa-solid fa-table-cells text-gold"></i>
+                            <span>Gerenciamento</span>
+                        </button>
+                        <button type="button" onclick="openIaXauUsdPortal()"
+                                class="min-h-[48px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black flex items-center justify-center gap-2 px-3 cursor-pointer active:scale-[0.98]">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>IA XAU/USD</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- 3) VITRINE INFERIOR: Mentora Ludimila | Carrossel @duotrader.oficial | Mentor Leonardo -->
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 items-stretch gap-3 w-full">
+                <div data-mobile-section="mais" class="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-12 items-stretch gap-2.5 sm:gap-3 w-full">
                     <!-- Card Mentora Ludimila (Esquerda) -->
                     <div class="order-2 md:order-2 xl:order-1 xl:col-span-3 duo-person-card relative overflow-hidden p-3 flex flex-col justify-between min-w-0">
                         <div class="flex items-center justify-between gap-2 z-10">
@@ -915,7 +1028,7 @@
                     </div>
 
                     <!-- Carrossel Central @duotrader.oficial -->
-                    <div class="order-1 md:col-span-2 xl:order-2 xl:col-span-6 glass-card rounded-2xl p-2.5 sm:p-3 border border-gold/30 flex flex-col justify-between gap-2 w-full min-w-0">
+                    <div class="order-1 col-span-2 md:col-span-2 xl:order-2 xl:col-span-6 glass-card rounded-2xl p-2.5 sm:p-3 border border-gold/30 flex flex-col justify-between gap-2 w-full min-w-0">
                         <div class="flex items-center justify-between gap-2 px-0.5">
                             <div class="flex items-center gap-2 min-w-0">
                                 <div class="w-7 h-7 rounded-full bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#8C6812] text-obsidian font-black text-[11px] flex items-center justify-center shrink-0">
@@ -1020,7 +1133,7 @@
             </section>
 
             <!-- Grade Multigráfico Organizada com Barra Lateral de Ativos VIP -->
-            <main class="flex-1 px-2 sm:px-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-1 flex flex-col lg:flex-row gap-2.5 sm:gap-3 min-h-0 lg:min-h-[620px]">
+            <main data-mobile-section="graficos" class="flex-1 px-2 sm:px-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-1 flex flex-col lg:flex-row gap-2.5 sm:gap-3 min-h-0 lg:min-h-[620px]">
                 <!-- Barra Lateral de Ativos VIP -->
                 <aside class="w-full lg:w-64 xl:w-72 shrink-0 glass-card rounded-2xl p-2.5 sm:p-3 border border-gold/30 flex flex-col gap-2.5 min-w-0">
                     <div class="flex items-center justify-between border-b border-white/10 pb-2">
@@ -1087,7 +1200,7 @@
             </main>
             <!-- Histórico de resultados + avisos legais -->
             <section class="px-2 sm:px-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-2.5">
-                <div class="glass-card rounded-2xl p-3 sm:p-4 border border-gold/30">
+                <div data-mobile-section="sinais" class="glass-card rounded-2xl p-3 sm:p-4 border border-gold/30">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
                         <div>
                             <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-white"><i class="fa-solid fa-chart-line text-gold mr-1.5"></i>Histórico de Resultados</h3>
@@ -1123,7 +1236,66 @@
                         <button type="submit" class="col-span-2 sm:col-span-1 min-h-[44px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer">Registrar</button>
                     </form>
                 </div>
-                <footer class="rounded-2xl bg-[#0a0a0f] border border-white/10 p-3.5 text-center space-y-2">
+
+                <!-- Menu Organizado Mobile: Ferramentas, Aulas, Membros & App (somente < 768px) -->
+                <div id="mobileMoreActionsCard" data-mobile-section="mais" class="md:hidden rounded-2xl bg-[#0d1322] border border-gold/30 p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="text-xs font-black uppercase tracking-wider text-gold">Ferramentas &amp; Comunidade</span>
+                        <span class="text-[10px] font-mono text-slate-400">Acesso rápido</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="openMeetRecordings()"
+                                class="min-h-[54px] rounded-xl bg-[#131b2e] border border-rose-500/35 px-3 py-2 text-left flex items-center gap-2.5 cursor-pointer active:scale-[0.98]">
+                            <span class="w-9 h-9 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-clapperboard"></i></span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-black text-white truncate">Aulas Gravadas</span>
+                                <span class="block text-[10px] text-slate-400 truncate">Replays e mentoria</span>
+                            </span>
+                        </button>
+                        <button type="button" onclick="openLiderMembrosModal()"
+                                class="min-h-[54px] rounded-xl bg-[#131b2e] border border-gold/35 px-3 py-2 text-left flex items-center gap-2.5 cursor-pointer active:scale-[0.98]">
+                            <span class="w-9 h-9 rounded-lg bg-gold/20 text-gold flex items-center justify-center shrink-0"><i class="fa-solid fa-users-gear"></i></span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-black text-white truncate">Membros</span>
+                                <span class="block text-[10px] text-emerald-300 font-mono truncate">Online agora</span>
+                            </span>
+                        </button>
+                        <button type="button" onclick="openGerenciamentoModal()"
+                                class="min-h-[54px] rounded-xl bg-[#131b2e] border border-gold/35 px-3 py-2 text-left flex items-center gap-2.5 cursor-pointer active:scale-[0.98]">
+                            <span class="w-9 h-9 rounded-lg bg-gold/20 text-gold flex items-center justify-center shrink-0"><i class="fa-solid fa-table-cells"></i></span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-black text-white truncate">Gerenciamento</span>
+                                <span class="block text-[10px] text-slate-400 truncate">Planilha de banca</span>
+                            </span>
+                        </button>
+                        <button type="button" onclick="openFullScreenMeet()"
+                                class="min-h-[54px] rounded-xl bg-[#131b2e] border border-sky-400/35 px-3 py-2 text-left flex items-center gap-2.5 cursor-pointer active:scale-[0.98]">
+                            <span class="w-9 h-9 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-video"></i></span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-black text-white truncate">Sala MEET</span>
+                                <span class="block text-[10px] text-slate-400 truncate">Operações ao vivo</span>
+                            </span>
+                        </button>
+                        <button type="button" onclick="openIaXauUsdPortal()"
+                                class="min-h-[54px] rounded-xl bg-gradient-to-r from-[#D4AF37]/20 to-[#F3E5AB]/10 border border-gold/50 px-3 py-2 text-left flex items-center gap-2.5 cursor-pointer active:scale-[0.98]">
+                            <span class="w-9 h-9 rounded-lg bg-gold text-obsidian flex items-center justify-center shrink-0"><i class="fa-solid fa-bolt"></i></span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-black text-gold-light truncate">IA XAU/USD</span>
+                                <span class="block text-[10px] text-slate-300 truncate">Portal Ouro Pro</span>
+                            </span>
+                        </button>
+                        <button type="button" onclick="triggerMobileInstallApp()"
+                                class="min-h-[54px] rounded-xl bg-[#131b2e] border border-emerald-400/35 px-3 py-2 text-left flex items-center gap-2.5 cursor-pointer active:scale-[0.98]">
+                            <span class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-mobile-screen-button"></i></span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-black text-white truncate">Instalar App</span>
+                                <span class="block text-[10px] text-slate-400 truncate">Atalho no celular</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <footer data-mobile-section="mais" class="rounded-2xl bg-[#0a0a0f] border border-white/10 p-3.5 text-center space-y-2">
                     <p class="text-[11px] leading-relaxed text-slate-400">
                         <span class="font-black text-amber-300">Aviso de risco:</span> o DUO TRADER é conteúdo educativo e informativo, não é recomendação de investimento.
                         Forex, ouro e cripto envolvem risco alto e você pode perder o capital investido. Nunca opere dinheiro que não pode perder.
@@ -1447,6 +1619,39 @@
             <div id="legalModalBody" class="px-5 py-4 text-sm leading-relaxed text-slate-300 space-y-3"></div>
         </div>
     </div>
+
+    <!-- Navegação Inferior Dedicada Mobile (< 768px) -->
+    <nav id="mobileBottomNav" aria-label="Navegação mobile"
+         class="hidden md:hidden fixed bottom-0 inset-x-0 z-[85] bg-[#080b14]/95 border-t border-gold/30 px-1.5 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.6)]">
+        <div class="grid grid-cols-5 gap-1 max-w-md mx-auto">
+            <button type="button" data-mobile-nav="sinais" onclick="setMobileTab('sinais')"
+                    class="mobile-nav-btn active min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold cursor-pointer">
+                <i class="fa-solid fa-bolt text-sm"></i>
+                <span>Sinais</span>
+            </button>
+            <button type="button" data-mobile-nav="graficos" onclick="setMobileTab('graficos')"
+                    class="mobile-nav-btn min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold cursor-pointer">
+                <i class="fa-solid fa-chart-line text-sm"></i>
+                <span>Gráficos</span>
+            </button>
+            <button type="button" data-mobile-nav="central" onclick="setMobileTab('central')"
+                    class="mobile-nav-btn min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold cursor-pointer">
+                <i class="fa-solid fa-compass text-sm"></i>
+                <span>Central</span>
+            </button>
+            <button type="button" data-mobile-nav="chat" onclick="togglePublicChat()"
+                    class="mobile-nav-btn relative min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold cursor-pointer">
+                <i class="fa-solid fa-comments text-sm"></i>
+                <span>Chat</span>
+                <span id="mobileChatUnread" class="hidden absolute top-1 right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black items-center justify-center">0</span>
+            </button>
+            <button type="button" data-mobile-nav="mais" onclick="setMobileTab('mais')"
+                    class="mobile-nav-btn min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold cursor-pointer">
+                <i class="fa-solid fa-layer-group text-sm"></i>
+                <span>Mais</span>
+            </button>
+        </div>
+    </nav>
 
     <button type="button" id="aulasFab" onclick="openMeetRecordings()"
             class="hidden fixed left-3 sm:left-5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[90] min-h-[52px] pl-4 pr-5 rounded-full bg-[#171722] border border-gold/50 text-gold font-black text-sm shadow-2xl items-center gap-2 cursor-pointer hover:bg-[#1f1f2e] transition">
@@ -2049,11 +2254,43 @@
 
         let carouselSlides = [];
         let activeCarouselIndex = 0;
+        function isMobileViewport() {
+            return window.innerWidth < 768;
+        }
+        function triggerMobileInstallApp() {
+            const btn = document.getElementById('installAppBtn');
+            if (btn) {
+                btn.click();
+                return;
+            }
+            alert('Para instalar: abra o menu do navegador e toque em "Adicionar à tela inicial".');
+        }
+        function setMobileTab(tab) {
+            const allowed = ['sinais', 'graficos', 'central', 'mais'];
+            const nextTab = allowed.includes(tab) ? tab : 'sinais';
+            document.body.setAttribute('data-mobile-tab', nextTab);
+            const xauScreen = document.getElementById('duoXauPortalScreen');
+            const mainScreen = document.getElementById('llMainScreen');
+            if (xauScreen && !xauScreen.classList.contains('hidden')) {
+                xauScreen.classList.add('hidden');
+                mainScreen?.classList.remove('hidden');
+            }
+            document.querySelectorAll('#mobileBottomNav [data-mobile-nav]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-mobile-nav') === nextTab);
+            });
+            if (nextTab === 'graficos' && window.__mobileChartsPendingMount) {
+                window.__mobileChartsPendingMount = false;
+                if (typeof renderGridSlots === 'function') renderGridSlots();
+            }
+            if (isMobileViewport()) {
+                window.scrollTo(0, 0);
+            }
+        }
         let carouselLiked = false;
         let carouselAutoTimer = null;
         let currentCategory = 'todos';
         let currentSearch = '';
-        let currentGrid = '2x2';
+        let currentGrid = isMobileViewport() ? '1x1' : '2x2';
         let selectedSlotIndex = 0;
         let gridSymbols = [
             'OANDA:XAUUSD',
@@ -3195,6 +3432,7 @@
             if (typeof closeGerenciamentoModal === 'function') closeGerenciamentoModal();
             if (typeof closeMeetRecordings === 'function') closeMeetRecordings();
             document.getElementById('publicChatPanel')?.classList.add('hidden');
+            document.getElementById('mobileBottomNav')?.classList.add('hidden');
             const gate = document.getElementById('admEntryGate');
             gate?.classList.remove('hidden');
             showGateView('assinante');
@@ -4651,6 +4889,10 @@
                 chatFab.classList.remove('hidden');
                 chatFab.classList.add('flex');
             }
+            const mobileNav = document.getElementById('mobileBottomNav');
+            if (mobileNav) {
+                mobileNav.classList.remove('hidden');
+            }
             loadPublicChatLocal();
             loadPublicChatHistory();
             connectBackend();
@@ -4799,11 +5041,19 @@
         }
 
         function syncPublicChatUnread() {
+            const label = publicChatUnread > 99 ? '99+' : String(publicChatUnread);
             const badge = document.getElementById('publicChatUnread');
-            if (!badge) return;
-            badge.textContent = publicChatUnread > 99 ? '99+' : String(publicChatUnread);
-            badge.classList.toggle('hidden', publicChatUnread < 1);
-            badge.classList.toggle('flex', publicChatUnread >= 1);
+            if (badge) {
+                badge.textContent = label;
+                badge.classList.toggle('hidden', publicChatUnread < 1);
+                badge.classList.toggle('flex', publicChatUnread >= 1);
+            }
+            const mobileBadge = document.getElementById('mobileChatUnread');
+            if (mobileBadge) {
+                mobileBadge.textContent = label;
+                mobileBadge.classList.toggle('hidden', publicChatUnread < 1);
+                mobileBadge.classList.toggle('flex', publicChatUnread >= 1);
+            }
         }
 
         function renderPublicChat() {
@@ -5202,6 +5452,12 @@
             const gridEl = document.getElementById('llChartsGrid');
             if (!gridEl) return;
 
+            if (isMobileViewport() && document.body.getAttribute('data-mobile-tab') !== 'graficos') {
+                window.__mobileChartsPendingMount = true;
+                return;
+            }
+            window.__mobileChartsPendingMount = false;
+
             const count = getSlotCountForGrid(currentGrid);
             if (selectedSlotIndex >= count) selectedSlotIndex = 0;
 
@@ -5498,7 +5754,7 @@
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
 
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const dpr = isMobileViewport() ? 1 : Math.min(window.devicePixelRatio || 1, 2);
             const size = Math.max(120, Math.min(canvas.parentElement.clientWidth || 180, canvas.parentElement.clientHeight || 168));
             canvas.width = Math.floor(size * dpr);
             canvas.height = Math.floor(size * dpr);
@@ -5550,7 +5806,7 @@
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
 
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const dpr = isMobileViewport() ? 1 : Math.min(window.devicePixelRatio || 1, 2);
             const w = Math.max(180, canvas.parentElement.clientWidth || 300);
             const h = Math.max(120, canvas.parentElement.clientHeight || 168);
             canvas.width = Math.floor(w * dpr);
@@ -6864,6 +7120,29 @@
             updateAdminOnlyUi();
 
             updateSessionBadgeUI(null);
+            if (!window.__duoViewportModeBound) {
+                window.__duoViewportModeBound = true;
+                window.addEventListener('resize', () => {
+                    if (isMobileViewport()) {
+                        if (liveCandleRafId) {
+                            cancelAnimationFrame(liveCandleRafId);
+                            liveCandleRafId = null;
+                        }
+                    } else {
+                        if (!liveCandleRafId) startLiveCandleWallpaper();
+                        if (window.__mobileChartsPendingMount) {
+                            window.__mobileChartsPendingMount = false;
+                            renderGridSlots();
+                        }
+                    }
+                });
+            }
+            document.querySelectorAll('.ll-grid-btn').forEach(btn => {
+                const active = btn.getAttribute('data-grid') === currentGrid;
+                btn.className = 'll-grid-btn px-2 py-2 sm:py-0.5 min-h-[40px] sm:min-h-0 rounded cursor-pointer ' + (
+                    active ? 'bg-gold text-obsidian font-bold' : 'text-slate-300 hover:text-white'
+                );
+            });
             returnToMainScreen();
             renderAssetsSidebar();
         }
@@ -6880,6 +7159,13 @@
         let liveCandleRafId = null;
 
         function startLiveCandleWallpaper() {
+            if (isMobileViewport()) {
+                if (liveCandleRafId) {
+                    cancelAnimationFrame(liveCandleRafId);
+                    liveCandleRafId = null;
+                }
+                return;
+            }
             const canvas = document.getElementById('liveCandleWallpaperCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
@@ -6887,6 +7173,7 @@
 
             if (liveCandleRafId) {
                 cancelAnimationFrame(liveCandleRafId);
+                liveCandleRafId = null;
             }
 
             let width = 0;
@@ -6979,6 +7266,10 @@
             }
 
             function renderFrame(now) {
+                if (isMobileViewport()) {
+                    liveCandleRafId = null;
+                    return;
+                }
                 const dt = Math.min(0.05, (now - lastTickTime) / 1000);
                 lastTickTime = now;
 
@@ -7184,7 +7475,8 @@
         }
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDuoBio(); });
         (function initDuoLogo3DTilt() {
-            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (window.innerWidth < 768) return;
+            if (window.matchMedia && (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(pointer: coarse)').matches)) return;
             document.querySelectorAll('[data-duo-3d-tilt]').forEach(function (stage) {
                 var card = stage.querySelector('.duo-logo-3d-card');
                 if (!card) return;
