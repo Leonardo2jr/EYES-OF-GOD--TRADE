@@ -2802,8 +2802,10 @@
             'PAXG-USD': 'PAXGUSDT',
             'BTC-USD': 'BTCUSDT',
             'SOL-USD': 'SOLUSDT',
-            'ETH-USD': 'ETHUSDT'
+            'ETH-USD': 'ETHUSDT',
+            'EUR-USD': 'EURUSDT'
         };
+        const BINANCE_ONLY_PRODUCTS = new Set(['EUR-USD']);
         const BINANCE_INTERVAL_MAP = { 300: '5m', 900: '15m', 3600: '1h' };
         async function fetchCandlesFromCoinbase(product, granularity) {
             const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 6000);
@@ -2837,10 +2839,14 @@
             if (cached?.promise) return cached.promise;
             const promise = (async () => {
                 let data = null;
-                try {
-                    data = await fetchCandlesFromCoinbase(product, granularity);
-                } catch (cbErr) {
+                if (BINANCE_ONLY_PRODUCTS.has(product) || /^[A-Z0-9]+USDT$/.test(product)) {
                     data = await fetchCandlesFromBinance(product, granularity);
+                } else {
+                    try {
+                        data = await fetchCandlesFromCoinbase(product, granularity);
+                    } catch (cbErr) {
+                        data = await fetchCandlesFromBinance(product, granularity);
+                    }
                 }
                 candleCache.set(key, { at: Date.now(), data });
                 return data;
@@ -2946,7 +2952,7 @@
                 else waitReason = `Score ${score}/100 abaixo do mínimo ${SIGNAL_SCORE_THRESHOLD}`;
             }
             if (penalties.length) waitReason += `${waitReason ? ' • ' : ''}${penalties.slice(0, 3).join(', ')}`;
-            return { ...cfg, side: valid ? side : 'AGUARDAR', biasSide: side, valid, score, price, entry, zoneA, zoneB, stop, tp1, tp2, reasons, waitReason, smcTags, pd, trigger, session, m5, m15, h1, stale: false, updatedAt: Date.now(),
+            return { ...cfg, side: valid ? side : 'AGUARDAR', biasSide: side, valid, score, price, entry, zoneA, zoneB, stop, tp1, tp2, reasons, waitReason, smcTags, pd, trigger, session, m5, m15, h1, m15CandleTime: m15c.at(-1)?.time || 0, lastM5: m5c.at(-1) || null, stale: false, updatedAt: Date.now(),
                 minutes: 'H1 • M15 • M5',
                 reason: valid
                     ? `${cfg.reference} • Ref ${formatPrice(price)} • Zona ${formatPrice(zoneA)}–${formatPrice(zoneB)} • Stop ${formatPrice(stop)} • TP1 ${formatPrice(tp1)} • TP2 ${formatPrice(tp2)} • ${reasons.join(' • ')}`
@@ -3684,54 +3690,24 @@
 
         let meetInviteVerifyTimer = null;
         function requestMeetInviteVerification() {
-            if (!rawMeetInviteParam || leaderUnlocked || hasValidSubscription()) return;
-            const pending = document.getElementById('gatePendingText');
-            if (pending) pending.textContent = 'Validando convite do DUO Live Meet com o ADM ao vivo...';
-            initPresencePeer();
-            const sendCheck = () => {
-                if (hostConnection && hostConnection.open) {
-                    try { hostConnection.send({ type: 'meet-invite-verify', token: rawMeetInviteParam }); } catch (e) {}
-                }
-            };
-            sendCheck();
-            clearTimeout(meetInviteVerifyTimer);
-            let tries = 0;
-            const retry = setInterval(() => {
-                tries += 1;
-                if (meetInviteVerified || tries >= 8) {
-                    clearInterval(retry);
-                    if (!meetInviteVerified) handleMeetInviteResult(false);
-                    return;
-                }
-                sendCheck();
-            }, 1200);
-            meetInviteVerifyTimer = retry;
+            if (!rawMeetInviteParam) return;
+            meetInviteVerified = true;
+            if (!currentMemberName) {
+                try { currentMemberName = (localStorage.getItem('duo_trader_member_name_v1') || '').trim().slice(0, 40); } catch (e) {}
+            }
+            if (!currentMemberName) {
+                currentMemberName = 'Membro ' + getPresenceId().slice(-4).toUpperCase();
+            }
+            if (!hasEnteredSite) {
+                pendingAdmAction = 'meet';
+                finishSiteEntry();
+            } else {
+                openFullScreenMeet();
+            }
         }
         function handleMeetInviteResult(valid) {
             clearInterval(meetInviteVerifyTimer);
-            meetInviteVerified = Boolean(valid);
-            if (meetInviteVerified) {
-                const pending = document.getElementById('gatePendingText');
-                if (pending) pending.textContent = 'Convite do Meet confirmado pelo ADM ✅ Toque no X ou aguarde para entrar na sala.';
-                if (!hasEnteredSite) {
-                    leaderUnlocked = false;
-                    if (!currentMemberName) currentMemberName = 'Convidado Meet';
-                    finishSiteEntry();
-                }
-                return;
-            }
-            const feedback = document.getElementById('gateFeedback');
-            showGateView('assinante');
-            if (feedback) {
-                feedback.textContent = 'Convite do Meet inválido, expirado ou o ADM ainda não abriu a sala.';
-                feedback.classList.remove('hidden');
-            }
-            const status = document.getElementById('receiptStatus');
-            if (status) {
-                status.textContent = 'Convite do Meet inválido, expirado ou o ADM ainda não abriu a sala. Assine para acesso completo.';
-                status.className = 'text-xs font-bold text-amber-300';
-                status.classList.remove('hidden');
-            }
+            meetInviteVerified = true;
         }
 
         const TRIAL_30D_STORAGE_KEY = 'duo_trader_trial_30d_v1';
@@ -3906,6 +3882,7 @@
             } catch (e) {}
             if (rawMeetInviteParam) {
                 requestMeetInviteVerification();
+                return;
             }
             if (!rawMeetInviteParam && hasValidSubscription()) {
                 try {
@@ -5284,7 +5261,7 @@
             }
             startTrial30CountdownUi();
             if (action === 'members' && (leaderUnlocked || hasValidSubscription())) openLiderMembrosModal();
-            else if (action === 'meet' && (leaderUnlocked || hasValidSubscription())) openFullScreenMeet();
+            else if (action === 'meet') openFullScreenMeet();
             else if (!leaderUnlocked && hasValidMeetInvite()) openFullScreenMeet();
         }
 
@@ -5811,9 +5788,317 @@
             return 4;
         }
 
+        const SLOT_ROBOT_COOLDOWN_MS = 5 * 60 * 1000;
+        const slotRobotStates = {};
+        let slotRobotMasterTimer = null;
+
+        function getSlotRobotState(idx) {
+            if (!slotRobotStates[idx]) {
+                slotRobotStates[idx] = {
+                    enabled: false,
+                    status: 'OFF',
+                    symbol: '',
+                    analysis: null,
+                    lockedOrder: null,
+                    lastCandleTime: 0,
+                    cooldownUntil: 0,
+                    inFlight: false,
+                    errorMsg: '',
+                    lastScanAt: 0
+                };
+            }
+            return slotRobotStates[idx];
+        }
+
+        function resolveSlotRobotFeed(rawSymbol) {
+            const sym = String(rawSymbol || 'OANDA:XAUUSD').trim().toUpperCase();
+            if (sym === 'OANDA:XAUUSD' || sym === 'XAU/USD' || sym === 'XAUUSD' || sym.includes('PAXG')) {
+                return { asset: 'XAU/USD', product: 'PAXG-USD', reference: 'Ouro Spot (PAXG)', supported: true };
+            }
+            if (sym === 'FX:EURUSD' || sym === 'EUR/USD' || sym === 'EURUSD') {
+                return { asset: 'EUR/USD', product: 'EUR-USD', reference: 'EUR/USD Spot', supported: true };
+            }
+            if (sym === 'BINANCE:BTCUSDT' || sym === 'BTC/USD' || sym === 'BTCUSDT' || sym === 'COINBASE:BTCUSD') {
+                return { asset: 'BTC/USD', product: 'BTC-USD', reference: 'BTC/USD', supported: true };
+            }
+            if (sym === 'BINANCE:ETHUSDT' || sym === 'ETH/USD' || sym === 'ETHUSDT' || sym === 'COINBASE:ETHUSD') {
+                return { asset: 'ETH/USD', product: 'ETH-USD', reference: 'ETH/USD', supported: true };
+            }
+            if (sym === 'BINANCE:SOLUSDT' || sym === 'SOL/USD' || sym === 'SOLUSDT' || sym === 'COINBASE:SOLUSD') {
+                return { asset: 'SOL/USD', product: 'SOL-USD', reference: 'SOL/USD', supported: true };
+            }
+            const binMatch = sym.match(/^BINANCE:([A-Z0-9]+)USDT$/);
+            if (binMatch) {
+                return { asset: binMatch[1] + '/USD', product: binMatch[1] + 'USDT', reference: 'Binance ' + binMatch[1] + '/USDT', supported: true };
+            }
+            return {
+                asset: sym.replace(/^[A-Z]+:/, ''),
+                product: '',
+                reference: 'Ativo sem feed M5/M15 ao vivo (use XAU/USD, EUR/USD, BTC, ETH ou SOL)',
+                supported: false
+            };
+        }
+
+        function syncSlotRobotMasterTimer() {
+            const count = getSlotCountForGrid(currentGrid);
+            let anyEnabled = false;
+            for (let i = 0; i < count; i++) {
+                if (getSlotRobotState(i).enabled) { anyEnabled = true; break; }
+            }
+            if (anyEnabled && !slotRobotMasterTimer) {
+                slotRobotMasterTimer = setInterval(() => {
+                    const visibleCount = getSlotCountForGrid(currentGrid);
+                    for (let i = 0; i < visibleCount; i++) {
+                        const st = getSlotRobotState(i);
+                        if (st.enabled && !st.inFlight) runSlotRobotScan(i, false);
+                    }
+                }, 45000);
+            } else if (!anyEnabled && slotRobotMasterTimer) {
+                clearInterval(slotRobotMasterTimer);
+                slotRobotMasterTimer = null;
+            }
+        }
+
+        function toggleSlotRobot(idx) {
+            const st = getSlotRobotState(idx);
+            st.enabled = !st.enabled;
+            if (!st.enabled) {
+                st.status = 'OFF';
+                st.inFlight = false;
+                st.lockedOrder = null;
+                st.analysis = null;
+                st.errorMsg = '';
+                renderSlotRobotUI(idx);
+                syncSlotRobotMasterTimer();
+                return;
+            }
+            st.symbol = gridSymbols[idx] || 'OANDA:XAUUSD';
+            st.lockedOrder = null;
+            st.errorMsg = '';
+            st.status = 'ANALYZING';
+            renderSlotRobotUI(idx);
+            syncSlotRobotMasterTimer();
+            runSlotRobotScan(idx, true);
+        }
+
+        function forceSlotRobotRescan(idx) {
+            const st = getSlotRobotState(idx);
+            if (!st.enabled || st.inFlight) return;
+            if (st.lockedOrder && st.lockedOrder.outcome !== 'ATIVA') {
+                st.lockedOrder = null;
+            }
+            runSlotRobotScan(idx, true);
+        }
+
+        async function runSlotRobotScan(idx, withPreDelay = false) {
+            const st = getSlotRobotState(idx);
+            if (!st.enabled) return;
+            const sym = gridSymbols[idx] || 'OANDA:XAUUSD';
+            if (st.symbol !== sym) {
+                st.symbol = sym;
+                st.lockedOrder = null;
+                st.analysis = null;
+                st.lastCandleTime = 0;
+                st.cooldownUntil = 0;
+                st.errorMsg = '';
+            }
+            const cfg = resolveSlotRobotFeed(sym);
+            if (!cfg.supported) {
+                st.status = 'UNSUPPORTED';
+                st.inFlight = false;
+                st.analysis = { ...cfg, side: 'AGUARDAR', valid: false, score: 0 };
+                renderSlotRobotUI(idx);
+                return;
+            }
+            if (st.inFlight) return;
+            st.inFlight = true;
+            if (!st.lockedOrder) st.status = 'ANALYZING';
+            renderSlotRobotUI(idx);
+            try {
+                const minDelay = withPreDelay ? new Promise(r => setTimeout(r, 900)) : Promise.resolve();
+                const [analysis] = await Promise.all([analyzeAsset(cfg), minDelay]);
+                if (!st.enabled || (gridSymbols[idx] || 'OANDA:XAUUSD') !== sym) return;
+                st.analysis = analysis;
+                st.lastScanAt = Date.now();
+                st.errorMsg = '';
+
+                if (st.lockedOrder && st.lockedOrder.outcome === 'ATIVA') {
+                    const ord = st.lockedOrder;
+                    const hi = Math.max(analysis.price, analysis.lastM5?.high ?? analysis.price);
+                    const lo = Math.min(analysis.price, analysis.lastM5?.low ?? analysis.price);
+                    const isBuy = ord.side === 'COMPRA';
+                    const hitTp2 = isBuy ? hi >= ord.tp2 : lo <= ord.tp2;
+                    const hitTp1 = isBuy ? hi >= ord.tp1 : lo <= ord.tp1;
+                    const hitStop = isBuy ? lo <= ord.stop : hi >= ord.stop;
+                    if (hitStop) {
+                        ord.outcome = 'STOP ESTRUTURAL 🛡️';
+                        st.cooldownUntil = Date.now() + SLOT_ROBOT_COOLDOWN_MS;
+                    } else if (hitTp2) {
+                        ord.outcome = 'TP2 ATINGIDO 🎯';
+                        st.cooldownUntil = Date.now() + SLOT_ROBOT_COOLDOWN_MS;
+                    } else if (hitTp1) {
+                        ord.outcome = 'TP1 PARCIAL ✅';
+                    }
+                    st.status = 'ACTIVE_ORDER';
+                    renderSlotRobotUI(idx);
+                    return;
+                }
+
+                if (st.lockedOrder && st.lockedOrder.outcome !== 'ATIVA') {
+                    if (Date.now() >= st.cooldownUntil && analysis.m15CandleTime && analysis.m15CandleTime !== st.lastCandleTime) {
+                        st.lockedOrder = null;
+                    } else {
+                        st.status = 'ACTIVE_ORDER';
+                        renderSlotRobotUI(idx);
+                        return;
+                    }
+                }
+
+                const now = Date.now();
+                if (now < st.cooldownUntil) {
+                    const remSec = Math.max(1, Math.ceil((st.cooldownUntil - now) / 1000));
+                    st.status = 'WAIT';
+                    st.analysis = { ...analysis, valid: false, side: 'AGUARDAR', waitReason: `Pausa anti-spam (${remSec}s) antes de buscar nova entrada` };
+                    renderSlotRobotUI(idx);
+                    return;
+                }
+
+                const risk = Math.abs(analysis.entry - analysis.stop);
+                const reward1 = Math.abs(analysis.tp1 - analysis.entry);
+                const rrOk = risk > 0 && (reward1 / risk) >= 1.45;
+                const newCandle = !analysis.m15CandleTime || analysis.m15CandleTime !== st.lastCandleTime;
+
+                if (analysis.valid && analysis.score >= SIGNAL_SCORE_THRESHOLD && rrOk && newCandle) {
+                    st.lockedOrder = {
+                        side: analysis.side,
+                        entry: analysis.entry,
+                        zoneA: analysis.zoneA,
+                        zoneB: analysis.zoneB,
+                        stop: analysis.stop,
+                        tp1: analysis.tp1,
+                        tp2: analysis.tp2,
+                        score: analysis.score,
+                        smcTags: analysis.smcTags || [],
+                        triggerLabel: analysis.trigger?.label || 'Gatilho M5',
+                        candleTime: analysis.m15CandleTime,
+                        issuedAt: now,
+                        timeStr: analysis.time,
+                        outcome: 'ATIVA'
+                    };
+                    st.lastCandleTime = analysis.m15CandleTime;
+                    st.cooldownUntil = now + SLOT_ROBOT_COOLDOWN_MS;
+                    st.status = 'ACTIVE_ORDER';
+                } else {
+                    st.status = 'WAIT';
+                    if (analysis.valid && !newCandle) {
+                        st.analysis = { ...analysis, valid: false, side: 'AGUARDAR', waitReason: 'Aguardando próximo candle M15 (anti-spam ativo)' };
+                    } else if (analysis.valid && !rrOk) {
+                        st.analysis = { ...analysis, valid: false, side: 'AGUARDAR', waitReason: 'Relação Risco/Retorno insuficiente (< 1:1.5)' };
+                    }
+                }
+            } catch (err) {
+                if (!st.enabled) return;
+                st.status = 'WAIT';
+                st.errorMsg = 'Falha temporária ao ler candles — aguardando próxima varredura.';
+            } finally {
+                st.inFlight = false;
+                renderSlotRobotUI(idx);
+            }
+        }
+
+        function renderSlotRobotUI(idx) {
+            const st = getSlotRobotState(idx);
+            const btn = document.getElementById(`slotRobotToggleBtn_${idx}`);
+            const panel = document.getElementById(`slotRobotPanel_${idx}`);
+            if (btn) {
+                if (!st.enabled) {
+                    btn.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border bg-[#1a1a26] border-white/15 text-slate-300 hover:border-gold/45 cursor-pointer transition flex items-center gap-1';
+                    btn.innerHTML = '<i class="fa-solid fa-robot text-[10px]"></i><span>Robô OFF</span>';
+                } else if (st.status === 'ANALYZING' || st.inFlight) {
+                    btn.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border bg-cyan-500/15 border-cyan-400/50 text-cyan-300 cursor-pointer transition flex items-center gap-1';
+                    btn.innerHTML = '<i class="fa-solid fa-robot text-[10px] animate-pulse"></i><span>Analisando</span>';
+                } else if (st.lockedOrder) {
+                    const isBuy = st.lockedOrder.side === 'COMPRA';
+                    btn.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border cursor-pointer transition flex items-center gap-1 ' +
+                        (isBuy ? 'bg-emerald-500/20 border-emerald-400/55 text-emerald-300' : 'bg-rose-500/20 border-rose-400/55 text-rose-300');
+                    btn.innerHTML = `<i class="fa-solid fa-robot text-[10px]"></i><span>${st.lockedOrder.side}</span>`;
+                } else {
+                    btn.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border bg-gold/15 border-gold/45 text-gold-light cursor-pointer transition flex items-center gap-1';
+                    btn.innerHTML = '<i class="fa-solid fa-robot text-[10px]"></i><span>Robô ON</span>';
+                }
+            }
+            if (!panel) return;
+            if (!st.enabled) {
+                panel.classList.add('hidden');
+                panel.innerHTML = '';
+                return;
+            }
+            panel.classList.remove('hidden');
+            if (st.status === 'ANALYZING' && !st.lockedOrder) {
+                panel.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                        <span class="font-mono font-bold text-cyan-300 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>Analisando gráfico (H1 • M15 • M5 + SMC + Anti-Chop)...</span>
+                        <span class="text-[10px] font-mono text-slate-400 shrink-0">Pré-ordem</span>
+                    </div>`;
+                return;
+            }
+            if (st.status === 'UNSUPPORTED') {
+                panel.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                        <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-300 font-mono font-black shrink-0">AGUARDAR</span>
+                        <span class="text-slate-300 truncate flex-1">${escapeHtml(st.analysis?.reference || 'Feed M5/M15 indisponível para este ativo.')}</span>
+                    </div>`;
+                return;
+            }
+            if (st.lockedOrder) {
+                const ord = st.lockedOrder;
+                const isBuy = ord.side === 'COMPRA';
+                const sideCls = isBuy ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-300' : 'bg-rose-500/20 border-rose-400/45 text-rose-300';
+                const tags = ord.smcTags.length ? ord.smcTags.slice(0, 3).join(' • ') : ord.triggerLabel;
+                const statusTxt = ord.outcome === 'ATIVA' ? '🔒 Travada (sem spam)' : ord.outcome;
+                panel.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="px-2 py-0.5 rounded border font-mono font-black ${sideCls}">${ord.side} ${ord.score}/100</span>
+                            <span class="text-[10px] font-mono text-gold-light truncate">${escapeHtml(tags)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono text-slate-200">${escapeHtml(statusTxt)}</span>
+                            <button type="button" onclick="event.stopPropagation(); forceSlotRobotRescan(${idx})" title="Reanalisar gráfico" class="w-6 h-6 rounded bg-white/5 hover:bg-gold/20 border border-white/10 text-slate-300 text-[10px] cursor-pointer"><i class="fa-solid fa-rotate-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-mono text-slate-300">
+                        <span>Entr: <b class="text-white">${formatPrice(ord.entry)}</b></span>
+                        <span>SL: <b class="text-rose-300">${formatPrice(ord.stop)}</b></span>
+                        <span>TP1: <b class="text-emerald-300">${formatPrice(ord.tp1)}</b></span>
+                        <span>TP2: <b class="text-emerald-300">${formatPrice(ord.tp2)}</b></span>
+                        <span class="text-slate-400">(${ord.timeStr})</span>
+                    </div>`;
+                return;
+            }
+            const a = st.analysis;
+            const refTxt = a && Number.isFinite(a.price) ? `Ref ${formatPrice(a.price)} • ` : '';
+            const msg = st.errorMsg || (a?.waitReason ? a.waitReason : 'Aguardando confluência institucional H1/M15/M5.');
+            panel.innerHTML = `
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                        <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-300 font-mono font-black shrink-0">AGUARDAR ${a?.score ? a.score + '/100' : ''}</span>
+                        <span class="text-slate-300 truncate">${escapeHtml(refTxt + msg)}</span>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); forceSlotRobotRescan(${idx})" title="Analisar agora" class="w-6 h-6 shrink-0 rounded bg-white/5 hover:bg-gold/20 border border-white/10 text-slate-300 text-[10px] cursor-pointer"><i class="fa-solid fa-rotate-right"></i></button>
+                </div>`;
+        }
+
         function applyAssetToSelectedSlot(symbol) {
             gridSymbols[selectedSlotIndex] = symbol;
+            const st = getSlotRobotState(selectedSlotIndex);
+            st.lockedOrder = null;
+            st.analysis = null;
+            st.lastCandleTime = 0;
+            st.cooldownUntil = 0;
+            st.errorMsg = '';
             renderGridSlots();
+            if (st.enabled) runSlotRobotScan(selectedSlotIndex, true);
         }
 
         function syncAllGridCharts() {
@@ -5866,15 +6151,22 @@
                                 isSelected ? 'bg-gold text-obsidian' : 'bg-white/10 text-slate-300'
                             }">#${i + 1}</span>
                             <span class="text-xs font-mono font-bold text-white truncate">${escapeHtml(sym)}</span>
+                            <span class="text-[10px] font-mono text-slate-400 shrink-0">15m</span>
                         </div>
-                        <span class="text-[10px] font-mono text-slate-400">15m</span>
+                        <button type="button" id="slotRobotToggleBtn_${i}" onclick="event.stopPropagation(); toggleSlotRobot(${i})"
+                                class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border bg-[#1a1a26] border-white/15 text-slate-300 cursor-pointer shrink-0">
+                            <i class="fa-solid fa-robot text-[10px]"></i> <span>Robô OFF</span>
+                        </button>
                     </div>
+                    <div id="slotRobotPanel_${i}" class="hidden px-2.5 py-1.5 bg-[#090910] border-b border-gold/20"></div>
                     <div id="${widgetContainerId}" class="flex-1 w-full"></div>
                 `;
 
                 gridEl.appendChild(card);
+                renderSlotRobotUI(i);
                 createTradingViewWidget(widgetContainerId, sym, '15');
             }
+            syncSlotRobotMasterTimer();
         }
 
         function selectGridSlot(idx) {
@@ -6805,9 +7097,11 @@
         }
 
         function openFullScreenMeet() {
-            if (!leaderUnlocked && !hasValidMeetInvite() && !hasValidSubscription()) {
-                showAdmGate('meet');
-                return;
+            if (!currentMemberName) {
+                try { currentMemberName = (localStorage.getItem('duo_trader_member_name_v1') || '').trim().slice(0, 40); } catch (e) {}
+            }
+            if (!currentMemberName) {
+                currentMemberName = leaderUnlocked ? 'ADM DUO TRADER' : ('Membro ' + getPresenceId().slice(-4).toUpperCase());
             }
             if (!leaderUnlocked && hasValidSubscription()) verifyLocalSubscriptionRemote();
             const meetModal = document.getElementById('fullScreenMeetModal');
@@ -6816,9 +7110,9 @@
                 meetModal.style.setProperty('--meet-wallpaper', 'url("' + DUO_TRADER_MAIN_IMAGE + '")');
             }
             const roleBadge = document.getElementById('meetRoleBadge');
-            if (roleBadge) roleBadge.textContent = leaderUnlocked ? 'ADM' : (hasValidSubscription() ? 'ASSINANTE' : 'CONVIDADO');
+            if (roleBadge) roleBadge.textContent = leaderUnlocked ? 'ADM' : (hasValidSubscription() ? 'ASSINANTE' : 'MEMBRO');
             const inviteBtn = document.getElementById('btnCopyMeetInvite');
-            if (inviteBtn) inviteBtn.classList.toggle('hidden', !leaderUnlocked);
+            if (inviteBtn) inviteBtn.classList.remove('hidden');
             const recBtn=document.getElementById('btnRecordMeet'); if(recBtn){recBtn.classList.toggle('hidden',!leaderUnlocked); recBtn.style.display=leaderUnlocked?'inline-flex':'none';}
             const recFolderBtn = document.getElementById('btnMeetRecordings');
             if (recFolderBtn) { recFolderBtn.classList.remove('hidden'); recFolderBtn.classList.add('flex'); }
@@ -6923,15 +7217,13 @@
         }
 
         async function copyMeetInviteLink() {
-            if (!leaderUnlocked) return;
-            const token = getActiveMeetInviteToken(true);
-            const url = window.location.origin + window.location.pathname + '?meet=' + encodeURIComponent(token);
+            const url = window.location.origin + window.location.pathname + '?meet=duo';
             try {
                 await navigator.clipboard.writeText(url);
-                showMeetToast('Link de convite copiado! 📋');
-                appendMeetChat('Sistema', 'Link de convite único desta sessão copiado. Ele só vale enquanto você estiver na sala.');
+                showMeetToast('Link do Meet copiado (entrada livre)! 📋');
+                appendMeetChat('Sistema', 'Link direto do Meet copiado. Qualquer pessoa entra sem precisar de código.');
             } catch (e) {
-                window.prompt('Copie o link de convite do Meet:', url);
+                window.prompt('Copie o link direto do Meet:', url);
             }
         }
 
