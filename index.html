@@ -468,10 +468,10 @@
     <!-- ===================================================================== -->
     <!-- APLICAÇÃO PRINCIPAL (ABRE DIRETO, SEM LOGIN)                         -->
     <!-- ===================================================================== -->
-    <!-- Tela inicial: conectar ADM (quem não é ADM entra pelo X) -->
+    <!-- Tela inicial: conectar ADM ou Acesso por 30 dias / Assinante -->
     <div id="admEntryGate" class="fixed inset-0 z-[120] bg-black/85 backdrop-blur-md flex items-center justify-center p-3">
         <div class="relative w-full max-w-lg max-h-[96dvh] overflow-y-auto rounded-3xl bg-[#0a0a0f] border border-gold/45 shadow-2xl">
-            <button type="button" onclick="enterAsVisitor()" aria-label="Entrar direto no portal"
+            <button type="button" onclick="enterWith30DayTrial()" aria-label="Fechar e usar acesso por 30 dias"
                     class="absolute top-3 right-3 z-10 w-11 h-11 rounded-full bg-[#1a1a24] hover:bg-[#262635] border border-white/15 text-white text-lg font-black flex items-center justify-center cursor-pointer transition">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -485,11 +485,21 @@
                     </div>
                 </div>
                 <h2 id="gateTitle" class="mt-3 text-xl font-black uppercase tracking-wide text-white">Conectar <span class="gold-gradient-text">ADM</span></h2>
-                <p id="gatePendingText" class="mt-1.5 text-xs text-slate-400">Digite o código de administrador para liberar Membros e Meet.</p>
+                <p id="gatePendingText" class="mt-1.5 text-xs text-slate-400">Entre como ADM, teste grátis por 30 dias ou assine abaixo.</p>
             </div>
-            <div class="px-6 pb-4 grid grid-cols-2 gap-2">
-                <button type="button" id="gateTabAdm" onclick="showGateView('adm')" class="min-h-[44px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase tracking-wide cursor-pointer">ADM</button>
-                <button type="button" id="gateTabAssinante" onclick="showGateView('assinante')" class="min-h-[44px] rounded-xl bg-[#15151f] border border-gold/35 text-gold text-xs font-black uppercase tracking-wide cursor-pointer">Assinante</button>
+            <div class="px-6 pb-3 space-y-2.5">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="gateTabAdm" onclick="showGateView('adm')" class="min-h-[44px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase tracking-wide cursor-pointer">ADM</button>
+                    <button type="button" id="gateTabAssinante" onclick="showGateView('assinante')" class="min-h-[44px] rounded-xl bg-[#15151f] border border-gold/35 text-gold text-xs font-black uppercase tracking-wide cursor-pointer">Assinante</button>
+                </div>
+                <div id="trialExpiredAlert" class="hidden rounded-xl border border-rose-400/50 bg-rose-500/15 px-3.5 py-2.5 text-center text-xs font-bold text-rose-200">
+                    ⏰ Seu acesso gratuito de 30 dias expirou! Escolha um plano abaixo e assine para continuar usando o portal.
+                </div>
+                <button type="button" id="trial30AccessBtn" onclick="enterWith30DayTrial()"
+                        class="w-full min-h-[48px] rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/55 text-emerald-200 text-xs sm:text-sm font-black uppercase tracking-wide cursor-pointer transition flex items-center justify-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-clock-rotate-left text-emerald-300"></i>
+                    <span id="trial30AccessBtnLabel">Acesso por 30 dias</span>
+                </button>
             </div>
             <form id="gateAdmView" onsubmit="connectAdmFromGate(event)" class="px-6 pb-6 space-y-3">
                 <div>
@@ -507,13 +517,9 @@
                 <button type="submit" id="gateAdmSubmitBtn" class="w-full min-h-[50px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition">
                     Conectar ADM
                 </button>
-                <p class="text-center text-xs text-slate-400">Não é ADM? Toque em <span class="font-black text-gold">Assinante</span> ou no <span class="font-black text-white">X</span> para entrar direto.</p>
+                <p class="text-center text-xs text-slate-400">Quer experimentar? Toque em <span class="font-black text-emerald-300">Acesso por 30 dias</span> ou assine na aba <span class="font-black text-gold">Assinante</span>.</p>
             </form>
             <div id="gateSubscriptionView" class="hidden px-6 pb-6 space-y-3">
-                <button type="button" onclick="enterAsVisitor()" class="w-full min-h-[52px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition shadow-lg flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-right-to-bracket"></i>
-                    <span>Entrar direto no portal</span>
-                </button>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" id="planMensalBtn" onclick="selectSubscriptionPlan('mensal')"
                             class="text-left rounded-2xl border-2 border-gold bg-gold/10 p-3.5 cursor-pointer">
@@ -592,8 +598,8 @@
                     </button>
                 </div>
                 <div class="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-center text-[11px] leading-relaxed text-slate-400">
-                    ✅ Acesso direto ao portal sem senha pelo botão <span class="text-gold font-bold">Entrar direto no portal</span> acima (ou no <span class="text-white font-bold">X</span>).<br>
-                    Para liberar Membros e Meet VIP, assine via Pix ou conecte como <span class="text-white font-bold">ADM</span>.
+                    ⏱️ Use o botão <span class="text-emerald-300 font-bold">Acesso por 30 dias</span> acima para testar o portal com contagem regressiva no topo.<br>
+                    Após expirar ou para liberar Membros e Meet VIP, assine via Pix ou conecte como <span class="text-white font-bold">ADM</span>.
                 </div>
             </div>
         </div>
@@ -608,6 +614,20 @@
 
             <!-- Header Principal DUO TRADER -->
             <header class="duo-tech-header relative sm:sticky sm:top-0 z-40 px-2.5 sm:px-5 py-2.5">
+                <!-- Barra Cronômetro de Acesso Gratuito 30 Dias -->
+                <div id="trial30TopBar" class="hidden max-w-[1560px] mx-auto mb-2 rounded-xl border border-emerald-400/40 bg-[#0d1c16]/95 px-3 py-1.5 flex-wrap items-center justify-between gap-2 text-xs shadow-lg">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot shrink-0"></span>
+                        <span class="font-black uppercase tracking-wider text-emerald-300 text-[10px] sm:text-xs">Acesso gratuito 30 dias</span>
+                        <span class="text-slate-400 hidden sm:inline">•</span>
+                        <span class="text-[11px] text-slate-300">Expira em:</span>
+                        <span id="trial30TimerDisplay" class="px-2 py-0.5 rounded-md bg-black/50 border border-emerald-400/35 font-mono font-black text-gold-light tracking-wider">30d 00h 00m 00s</span>
+                    </div>
+                    <button type="button" onclick="openSubscriptionFromTrialBanner()"
+                            class="px-3 py-1 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] hover:brightness-110 text-obsidian text-[10px] sm:text-[11px] font-black uppercase tracking-wide cursor-pointer transition shrink-0">
+                        Assinar agora
+                    </button>
+                </div>
                 <div class="max-w-[1560px] mx-auto flex flex-col items-stretch gap-2.5 lg:flex-row lg:items-center lg:justify-between">
                     <!-- Esquerda: Emblema 3D + DUO TRADER + Pill + Status Online -->
                     <div class="flex items-center gap-3 min-w-0">
@@ -3105,8 +3125,170 @@
             }
         }
 
+        const TRIAL_30D_STORAGE_KEY = 'duo_trader_trial_30d_v1';
+        const TRIAL_30D_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
+        let trial30CountdownTimer = null;
+
+        function getTrial30State() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(TRIAL_30D_STORAGE_KEY) || 'null');
+                if (!raw || !Number.isFinite(Number(raw.startedAt)) || !Number.isFinite(Number(raw.expiresAt))) return null;
+                const startedAt = Number(raw.startedAt);
+                const expiresAt = Math.min(Number(raw.expiresAt), startedAt + TRIAL_30D_DURATION_MS);
+                const remainingMs = Math.max(0, expiresAt - Date.now());
+                return { startedAt, expiresAt, remainingMs, active: remainingMs > 0, expired: remainingMs <= 0 };
+            } catch (e) { return null; }
+        }
+
+        function hasActiveTrial30() {
+            const st = getTrial30State();
+            return Boolean(st && st.active);
+        }
+
+        function formatCountdown30d(ms) {
+            const total = Math.max(0, Math.floor(ms / 1000));
+            const days = Math.floor(total / 86400);
+            const hours = Math.floor((total % 86400) / 3600);
+            const mins = Math.floor((total % 3600) / 60);
+            const secs = total % 60;
+            return `${String(days).padStart(2, '0')}d ${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+        }
+
+        function syncTrial30GateUi() {
+            const btn = document.getElementById('trial30AccessBtn');
+            const label = document.getElementById('trial30AccessBtnLabel');
+            const alertBox = document.getElementById('trialExpiredAlert');
+            const st = getTrial30State();
+            if (st && st.expired && !leaderUnlocked && !hasValidSubscription()) {
+                if (alertBox) alertBox.classList.remove('hidden');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.className = 'w-full min-h-[48px] rounded-xl bg-rose-500/10 border border-rose-400/35 text-rose-200/75 text-xs sm:text-sm font-black uppercase tracking-wide cursor-not-allowed flex items-center justify-center gap-2 opacity-75';
+                }
+                if (label) label.textContent = 'Acesso de 30 dias expirado • Assine abaixo';
+            } else if (st && st.active) {
+                if (alertBox) alertBox.classList.add('hidden');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.className = 'w-full min-h-[48px] rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/55 text-emerald-200 text-xs sm:text-sm font-black uppercase tracking-wide cursor-pointer transition flex items-center justify-center gap-2 shadow-lg';
+                }
+                if (label) label.textContent = `Acesso por 30 dias (${formatCountdown30d(st.remainingMs)} restantes)`;
+            } else {
+                if (alertBox) alertBox.classList.add('hidden');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.className = 'w-full min-h-[48px] rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/55 text-emerald-200 text-xs sm:text-sm font-black uppercase tracking-wide cursor-pointer transition flex items-center justify-center gap-2 shadow-lg';
+                }
+                if (label) label.textContent = 'Acesso por 30 dias';
+            }
+        }
+
+        function expireTrial30Session() {
+            clearInterval(trial30CountdownTimer);
+            trial30CountdownTimer = null;
+            const bar = document.getElementById('trial30TopBar');
+            if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+            if (leaderUnlocked || hasValidSubscription() || hasValidMeetInvite()) return;
+            hasEnteredSite = false;
+            if (typeof closeFullScreenMeet === 'function') closeFullScreenMeet();
+            if (typeof closeLiderMembrosModal === 'function') closeLiderMembrosModal();
+            if (typeof closeGerenciamentoModal === 'function') closeGerenciamentoModal();
+            if (typeof closeMeetRecordings === 'function') closeMeetRecordings();
+            document.getElementById('publicChatPanel')?.classList.add('hidden');
+            const gate = document.getElementById('admEntryGate');
+            gate?.classList.remove('hidden');
+            showGateView('assinante');
+            syncTrial30GateUi();
+        }
+
+        function startTrial30CountdownUi() {
+            clearInterval(trial30CountdownTimer);
+            trial30CountdownTimer = null;
+            const bar = document.getElementById('trial30TopBar');
+            const display = document.getElementById('trial30TimerDisplay');
+            if (leaderUnlocked || hasValidSubscription() || hasValidMeetInvite()) {
+                if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+                return;
+            }
+            const st = getTrial30State();
+            if (!st || st.expired) {
+                if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+                if (st && st.expired) expireTrial30Session();
+                return;
+            }
+            if (bar) { bar.classList.remove('hidden'); bar.classList.add('flex'); }
+            const tick = () => {
+                if (leaderUnlocked || hasValidSubscription() || hasValidMeetInvite()) {
+                    clearInterval(trial30CountdownTimer);
+                    trial30CountdownTimer = null;
+                    if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+                    return;
+                }
+                const cur = getTrial30State();
+                if (!cur || cur.expired) {
+                    expireTrial30Session();
+                    return;
+                }
+                if (display) display.textContent = formatCountdown30d(cur.remainingMs);
+                if (bar) {
+                    const urgent = cur.remainingMs <= 24 * 3600 * 1000;
+                    const warn = cur.remainingMs <= 3 * 24 * 3600 * 1000;
+                    bar.className = 'max-w-[1560px] mx-auto mb-2 rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-lg border ' +
+                        (urgent ? 'border-rose-400/55 bg-rose-950/85' : (warn ? 'border-amber-400/50 bg-amber-950/80' : 'border-emerald-400/40 bg-[#0d1c16]/95'));
+                }
+            };
+            tick();
+            trial30CountdownTimer = setInterval(tick, 1000);
+        }
+
+        function openSubscriptionFromTrialBanner() {
+            const gate = document.getElementById('admEntryGate');
+            gate?.classList.remove('hidden');
+            showGateView('assinante');
+            syncTrial30GateUi();
+        }
+
+        function enterWith30DayTrial() {
+            if (leaderUnlocked || hasValidSubscription() || hasValidMeetInvite()) {
+                enterAsVisitor();
+                return;
+            }
+            let st = getTrial30State();
+            if (!st) {
+                const now = Date.now();
+                try {
+                    localStorage.setItem(TRIAL_30D_STORAGE_KEY, JSON.stringify({
+                        startedAt: now,
+                        expiresAt: now + TRIAL_30D_DURATION_MS
+                    }));
+                } catch (e) {}
+                st = getTrial30State();
+            }
+            if (st && st.expired) {
+                syncTrial30GateUi();
+                showGateView('assinante');
+                document.getElementById('trialExpiredAlert')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            enterAsVisitor();
+        }
+
+        window.addEventListener('focus', () => {
+            if (hasEnteredSite && !leaderUnlocked && !hasValidSubscription() && !hasValidMeetInvite()) {
+                const st = getTrial30State();
+                if (!st || st.expired) expireTrial30Session();
+            }
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && hasEnteredSite && !leaderUnlocked && !hasValidSubscription() && !hasValidMeetInvite()) {
+                const st = getTrial30State();
+                if (!st || st.expired) expireTrial30Session();
+            }
+        });
+
         function setupEntryGate() {
             loadSignalResults();
+            syncTrial30GateUi();
             const nameInput = document.getElementById('gateNameInput');
             try {
                 const savedName = localStorage.getItem('duo_trader_member_name_v1') || '';
@@ -3124,6 +3306,16 @@
                 if (!currentMemberName) currentMemberName = 'Assinante DUO TRADER';
                 finishSiteEntry();
                 verifyLocalSubscriptionRemote();
+                return;
+            }
+            const trial = getTrial30State();
+            if (!rawMeetInviteParam && trial && trial.active) {
+                leaderUnlocked = false;
+                if (!currentMemberName) currentMemberName = 'Acesso 30 Dias';
+                finishSiteEntry();
+            } else if (trial && trial.expired) {
+                showGateView('assinante');
+                syncTrial30GateUi();
             }
         }
 
@@ -4476,19 +4668,25 @@
                     verifyLocalSubscriptionRemote();
                 }, 180000);
             }
+            startTrial30CountdownUi();
             if (action === 'members' && (leaderUnlocked || hasValidSubscription())) openLiderMembrosModal();
             else if (action === 'meet' && (leaderUnlocked || hasValidSubscription())) openFullScreenMeet();
             else if (!leaderUnlocked && hasValidMeetInvite()) openFullScreenMeet();
         }
 
         function enterAsVisitor() {
+            if (!leaderUnlocked && !hasValidMeetInvite() && !hasValidSubscription() && !hasActiveTrial30()) {
+                syncTrial30GateUi();
+                showGateView('assinante');
+                return;
+            }
             const nameInput = document.getElementById('gateNameInput');
             const subNameInput = document.getElementById('subscriberNameInput');
             if (!hasEnteredSite) {
                 leaderUnlocked = false;
                 let savedSubName = '';
                 try { savedSubName = (JSON.parse(localStorage.getItem('duo_trader_subscription_v1') || 'null') || {}).name || ''; } catch (e) {}
-                currentMemberName = (nameInput?.value || subNameInput?.value || '').trim().slice(0, 40) || savedSubName || ('Assinante ' + getPresenceId().slice(-4).toUpperCase());
+                currentMemberName = (nameInput?.value || subNameInput?.value || '').trim().slice(0, 40) || savedSubName || ('Acesso 30D ' + getPresenceId().slice(-4).toUpperCase());
             }
             pendingAdmAction = null;
             finishSiteEntry();
