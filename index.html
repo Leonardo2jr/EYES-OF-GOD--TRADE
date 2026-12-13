@@ -2551,31 +2551,164 @@
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <div id="operacaoRealSavedLinks" class="flex flex-wrap items-center gap-1.5"></div>
-                <div id="operacaoRealFeedback" class="text-slate-400 truncate">
-                    Clique em uma corretora acima ou cole outro link para abrir na janela abaixo.
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="opRealViewSplitBtn" onclick="setOperacaoRealViewMode('split')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-black uppercase cursor-pointer">Dividir Tela</button>
+                    <button type="button" id="opRealViewRobotBtn" onclick="setOperacaoRealViewMode('robot')" class="px-2.5 py-1 rounded-lg bg-[#141925] border border-white/15 text-slate-300 text-[10px] font-black uppercase cursor-pointer">Só Robô IA</button>
+                    <button type="button" id="opRealViewBrokerBtn" onclick="setOperacaoRealViewMode('broker')" class="px-2.5 py-1 rounded-lg bg-[#141925] border border-white/15 text-slate-300 text-[10px] font-black uppercase cursor-pointer">Só Corretora</button>
                 </div>
+            </div>
+            <div id="operacaoRealFeedback" class="text-[11px] text-slate-400 truncate">
+                Ative o <b class="text-emerald-300">ROBÔ ON</b> à esquerda para traçar linhas, estratégias e operar ao vivo; clique em uma corretora acima para abrir na janela.
             </div>
         </form>
 
-        <!-- Janela Grande para Operar a Plataforma Dentro do Site -->
-        <div class="relative flex-1 min-h-0 bg-[#04060a] p-2 sm:p-3">
-            <div id="operacaoRealEmptyState" class="w-full h-full overflow-y-auto rounded-2xl border-2 border-dashed border-emerald-400/30 bg-gradient-to-b from-[#0b1216] to-[#06080d] flex flex-col items-center justify-center text-center p-5 sm:p-6 space-y-4">
-                <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-2xl">
-                    <i class="fa-solid fa-chart-line"></i>
+        <!-- Área Principal: Esquerda (Robô ON/OFF + Histórico) | Direita (Gráfico IA com Linhas + Corretora) -->
+        <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden bg-[#04060a]">
+            <!-- COLUNA ESQUERDA: ROBÔ ULTRA INTELIGENTE (ON/OFF) + HISTÓRICO DE OPERAÇÕES -->
+            <aside class="w-full lg:w-[370px] xl:w-[395px] shrink-0 flex flex-col border-b lg:border-b-0 lg:border-r border-emerald-400/25 bg-[#07090f] lg:min-h-0">
+                <!-- Controle ON / OFF + Configuração Rápida -->
+                <div class="p-3 border-b border-white/10 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span id="opRealRobotLed" class="w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0"></span>
+                                <span class="text-xs font-black uppercase tracking-wider text-white">Robô Ultra IA</span>
+                                <span class="px-1.5 py-0.5 rounded bg-gold/15 border border-gold/35 text-[9px] font-mono font-bold text-gold">SMC PRO</span>
+                            </div>
+                            <p id="opRealRobotStatusText" class="text-[10px] text-slate-400 truncate mt-0.5">Robô desligado • clique em ON para operar</p>
+                        </div>
+                        <button type="button" id="opRealRobotToggleBtn" onclick="toggleOpRealRobot()"
+                                class="min-h-[42px] px-4 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 text-xs font-black uppercase tracking-wider cursor-pointer transition flex items-center gap-2 shrink-0">
+                            <i class="fa-solid fa-power-off"></i>
+                            <span id="opRealRobotToggleLabel">ROBÔ OFF</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="opRealRobotAssetSelect" class="block text-[9px] font-black uppercase tracking-wider text-slate-400">Ativo</label>
+                            <select id="opRealRobotAssetSelect" onchange="changeOpRealRobotConfig()"
+                                    class="mt-0.5 w-full min-h-[36px] bg-[#0c1018] border border-white/15 focus:border-emerald-400 rounded-lg px-2 text-xs font-bold text-white focus:outline-none">
+                                <option value="XAU/USD">XAU/USD (Ouro)</option>
+                                <option value="BTC/USD">BTC/USD</option>
+                                <option value="ETH/USD">ETH/USD</option>
+                                <option value="SOL/USD">SOL/USD</option>
+                                <option value="EUR/USD">EUR/USD</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="opRealStakeInput" class="block text-[9px] font-black uppercase tracking-wider text-slate-400">Valor Entrada ($)</label>
+                            <input type="number" id="opRealStakeInput" min="1" max="100000" step="1" value="25" onchange="changeOpRealRobotConfig()"
+                                   class="mt-0.5 w-full min-h-[36px] bg-[#0c1018] border border-white/15 focus:border-emerald-400 rounded-lg px-2.5 text-xs font-mono font-bold text-emerald-300 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="opRealExpirySelect" class="block text-[9px] font-black uppercase tracking-wider text-slate-400">Expiração</label>
+                            <select id="opRealExpirySelect" onchange="changeOpRealRobotConfig()"
+                                    class="mt-0.5 w-full min-h-[36px] bg-[#0c1018] border border-white/15 focus:border-emerald-400 rounded-lg px-2 text-xs font-bold text-white focus:outline-none">
+                                <option value="30">30 segundos</option>
+                                <option value="60" selected>1 minuto</option>
+                                <option value="180">3 minutos</option>
+                                <option value="300">5 minutos</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="opRealModeSelect" class="block text-[9px] font-black uppercase tracking-wider text-slate-400">Perfil IA</label>
+                            <select id="opRealModeSelect" onchange="changeOpRealRobotConfig()"
+                                    class="mt-0.5 w-full min-h-[36px] bg-[#0c1018] border border-white/15 focus:border-emerald-400 rounded-lg px-2 text-xs font-bold text-white focus:outline-none">
+                                <option value="78">Ultra Preciso (≥78)</option>
+                                <option value="72" selected>Equilibrado (≥72)</option>
+                                <option value="64">Agressivo (≥64)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Placar Ao Vivo do Robô -->
+                    <div class="grid grid-cols-3 gap-1.5 text-center">
+                        <div class="rounded-xl bg-[#0c1018] border border-white/10 p-2">
+                            <div class="text-[9px] uppercase font-bold text-slate-400">Resultado</div>
+                            <div id="opRealRobotProfit" class="text-xs font-mono font-black text-emerald-300">$ 0.00</div>
+                        </div>
+                        <div class="rounded-xl bg-[#0c1018] border border-white/10 p-2">
+                            <div class="text-[9px] uppercase font-bold text-slate-400">Placar</div>
+                            <div id="opRealRobotWL" class="text-xs font-mono font-black text-white">0W • 0L</div>
+                        </div>
+                        <div class="rounded-xl bg-[#0c1018] border border-white/10 p-2">
+                            <div class="text-[9px] uppercase font-bold text-slate-400">Assertiv.</div>
+                            <div id="opRealRobotWinRate" class="text-xs font-mono font-black text-gold">--%</div>
+                        </div>
+                    </div>
+
+                    <div id="opRealActiveTradeCard" class="hidden rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-2.5 py-2 text-[11px] flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div id="opRealActiveTradeTitle" class="font-black text-emerald-200 truncate">COMPRA XAU/USD • $ 25.00</div>
+                            <div id="opRealActiveTradeMeta" class="text-[10px] font-mono text-slate-300 truncate">Entrada 0.00 • Estratégia...</div>
+                        </div>
+                        <span id="opRealActiveTradeTimer" class="px-2 py-1 rounded-lg bg-black/50 border border-emerald-400/40 font-mono font-black text-gold-light shrink-0">00:60</span>
+                    </div>
                 </div>
-                <div class="space-y-1.5">
-                    <h3 class="text-base sm:text-lg font-black text-white uppercase tracking-wide">Janela de Operação Real</h3>
-                    <p class="max-w-lg text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        Clique em uma corretora abaixo ou cole o link no campo acima para abrir diretamente aqui dentro na janela.
-                    </p>
+
+                <!-- Histórico de Operações do Robô (Lado Esquerdo com Valor e Hora) -->
+                <div class="flex-1 min-h-[220px] flex flex-col overflow-hidden">
+                    <div class="px-3 py-2 bg-[#0a0d16] border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-gold">
+                            <i class="fa-solid fa-clock-rotate-left mr-1"></i>Histórico do Robô
+                        </span>
+                        <button type="button" onclick="clearOpRealRobotHistory()" class="text-[10px] font-bold text-slate-400 hover:text-rose-300 cursor-pointer">Limpar</button>
+                    </div>
+                    <div id="opRealRobotHistoryList" class="flex-1 overflow-y-auto p-2.5 space-y-2">
+                        <div class="p-4 text-center text-[11px] text-slate-500">Nenhuma operação do robô ainda. Ligue o <b class="text-emerald-300">ROBÔ ON</b> para começar.</div>
+                    </div>
                 </div>
-                <div id="operacaoRealBrokersCards" class="w-full max-w-3xl grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
+            </aside>
+
+            <!-- COLUNA DIREITA: GRÁFICO IA TRAÇANDO LINHAS + JANELA DA CORRETORA -->
+            <div id="opRealRightWorkspace" class="flex-1 min-w-0 min-h-0 flex flex-col gap-2 p-2 sm:p-3 overflow-y-auto lg:overflow-hidden">
+                <!-- Painel 1: Gráfico Ultra Inteligente com Linhas Traçadas pelo Robô -->
+                <div id="opRealRobotChartPane" class="flex flex-col rounded-2xl border border-cyan-400/35 bg-[#060911] overflow-hidden min-h-[290px] flex-1">
+                    <div class="shrink-0 px-3 py-2 bg-[#0a0f1c] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <div class="flex flex-wrap items-center gap-2 min-w-0">
+                            <span class="font-black text-cyan-300 uppercase tracking-wider"><i class="fa-solid fa-brain mr-1"></i>Análise &amp; Linhas do Robô</span>
+                            <span id="opRealChartAssetBadge" class="px-2 py-0.5 rounded bg-gold/15 border border-gold/35 font-mono font-black text-gold">XAU/USD</span>
+                            <span id="opRealChartPriceBadge" class="px-2 py-0.5 rounded bg-white/5 font-mono font-bold text-white">--</span>
+                            <span id="opRealChartScoreBadge" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 font-mono font-black text-emerald-300">Score --/100</span>
+                        </div>
+                        <div id="opRealRobotStrategyTag" class="text-[10px] font-mono text-cyan-200 truncate">Traçando LTA/LTB, S/R, OB, FVG e EMA...</div>
+                    </div>
+                    <div class="relative flex-1 min-h-[210px]">
+                        <canvas id="opRealRobotCanvas" class="w-full h-full block"></canvas>
+                        <div class="pointer-events-none absolute left-2.5 bottom-2 flex flex-wrap gap-1.5 text-[9px] font-mono">
+                            <span class="px-1.5 py-0.5 rounded bg-black/70 border border-cyan-400/40 text-cyan-300">━ LTA/LTB</span>
+                            <span class="px-1.5 py-0.5 rounded bg-black/70 border border-amber-400/40 text-amber-300">┄ S/R</span>
+                            <span class="px-1.5 py-0.5 rounded bg-black/70 border border-emerald-400/40 text-emerald-300">■ OB/FVG</span>
+                            <span class="px-1.5 py-0.5 rounded bg-black/70 border border-purple-400/40 text-purple-300">〰 EMA 9/21</span>
+                        </div>
+                    </div>
+                    <div id="opRealConfluenceStrip" class="shrink-0 px-3 py-1.5 bg-[#090d16] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-300">
+                        <span>Aguardando leitura ao vivo...</span>
+                    </div>
+                </div>
+
+                <!-- Painel 2: Janela da Corretora / Plataforma -->
+                <div id="opRealBrokerPane" class="relative flex-1 min-h-[260px] rounded-2xl overflow-hidden">
+                    <div id="operacaoRealEmptyState" class="w-full h-full overflow-y-auto rounded-2xl border-2 border-dashed border-emerald-400/30 bg-gradient-to-b from-[#0b1216] to-[#06080d] flex flex-col items-center justify-center text-center p-4 sm:p-5 space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="text-sm sm:text-base font-black text-white uppercase tracking-wide">Janela da Corretora</h3>
+                            <p class="max-w-lg text-[11px] sm:text-xs text-slate-400 leading-relaxed">
+                                Clique em uma corretora abaixo ou cole o link no campo acima para operar ao lado do robô.
+                            </p>
+                        </div>
+                        <div id="operacaoRealBrokersCards" class="w-full max-w-3xl grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
+                    </div>
+                    <iframe id="operacaoRealFrame"
+                            title="Plataforma Operação Real"
+                            class="hidden w-full h-full rounded-2xl border border-emerald-400/35 bg-white"
+                            allow="clipboard-read; clipboard-write; fullscreen; autoplay"
+                            referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
             </div>
-            <iframe id="operacaoRealFrame"
-                    title="Plataforma Operação Real"
-                    class="hidden w-full h-full rounded-2xl border border-emerald-400/35 bg-white"
-                    allow="clipboard-read; clipboard-write; fullscreen; autoplay"
-                    referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
     </div>
 </div>
@@ -4817,6 +4950,7 @@
             if (typeof closeGerenciamentoModal === 'function') closeGerenciamentoModal();
             if (typeof closeMeetRecordings === 'function') closeMeetRecordings();
             if (typeof closeOperacaoRealModal === 'function') closeOperacaoRealModal();
+            if (typeof stopOpRealRobotLoops === 'function') stopOpRealRobotLoops();
             if (typeof closeSubscribersPanel === 'function') closeSubscribersPanel();
             document.getElementById('publicChatPanel')?.classList.add('hidden');
             document.getElementById('mobileBottomNav')?.classList.add('hidden');
@@ -4856,6 +4990,7 @@
             if (typeof closeGerenciamentoModal === 'function') closeGerenciamentoModal();
             if (typeof closeMeetRecordings === 'function') closeMeetRecordings();
             if (typeof closeOperacaoRealModal === 'function') closeOperacaoRealModal();
+            if (typeof stopOpRealRobotLoops === 'function') stopOpRealRobotLoops();
             if (typeof closeSubscribersPanel === 'function') closeSubscribersPanel();
             document.getElementById('publicChatPanel')?.classList.add('hidden');
             document.getElementById('mobileBottomNav')?.classList.add('hidden');
@@ -4989,6 +5124,7 @@
             if (typeof closeGerenciamentoModal === 'function') closeGerenciamentoModal();
             if (typeof closeMeetRecordings === 'function') closeMeetRecordings();
             if (typeof closeOperacaoRealModal === 'function') closeOperacaoRealModal();
+            if (typeof stopOpRealRobotLoops === 'function') stopOpRealRobotLoops();
             if (typeof closeSubscribersPanel === 'function') closeSubscribersPanel();
             document.getElementById('publicChatPanel')?.classList.add('hidden');
             document.getElementById('mobileBottomNav')?.classList.add('hidden');
@@ -6147,6 +6283,7 @@
             modal?.classList.add('flex');
             renderOperacaoRealBrokers();
             renderOperacaoRealSavedLinks();
+            initOpRealRobotUi();
             let saved = '';
             try { saved = localStorage.getItem(OPERACAO_REAL_URL_KEY) || ''; } catch (e) {}
             const input = document.getElementById('operacaoRealUrlInput');
@@ -6162,6 +6299,776 @@
             const modal = document.getElementById('operacaoRealModal');
             modal?.classList.add('hidden');
             modal?.classList.remove('flex');
+        }
+
+        // =====================================================================
+        // ROBÔ ULTRA INTELIGENTE (OPERAÇÃO REAL: LINHAS + ESTRATÉGIAS + HISTÓRICO)
+        // =====================================================================
+        const OP_REAL_HISTORY_KEY = 'duo_trader_op_real_robot_history_v1';
+        const OP_REAL_ASSET_PRODUCTS = {
+            'XAU/USD': { product: 'PAXG-USD', reference: 'Ouro PAXG/USD' },
+            'BTC/USD': { product: 'BTC-USD', reference: 'Coinbase BTC/USD' },
+            'ETH/USD': { product: 'ETH-USD', reference: 'Coinbase ETH/USD' },
+            'SOL/USD': { product: 'SOL-USD', reference: 'Coinbase SOL/USD' },
+            'EUR/USD': { product: 'EUR-USD', reference: 'Binance EUR/USDT' }
+        };
+        let opRealViewMode = 'split';
+        let opRealRobotEnabled = false;
+        let opRealRobotTickTimer = null;
+        let opRealRobotScanTimer = null;
+        let opRealRobotHistory = [];
+        let opRealRobotLastClosedAt = 0;
+        let opRealRobotState = {
+            asset: 'XAU/USD',
+            stake: 25,
+            payoutPct: 88,
+            expirySec: 60,
+            minScore: 72,
+            candles: [],
+            livePrice: 0,
+            atr: 0,
+            e9: [],
+            e21: [],
+            vwap: 0,
+            rsi: 50,
+            support: null,
+            resistance: null,
+            lta: null,
+            ltb: null,
+            ob: null,
+            fvg: null,
+            sweep: null,
+            score: 0,
+            side: 'COMPRA',
+            strategyName: 'Aguardando leitura...',
+            tags: [],
+            tpPrice: null,
+            slPrice: null,
+            isFallbackFeed: false,
+            lastScanAt: 0
+        };
+
+        function setOperacaoRealViewMode(mode) {
+            opRealViewMode = (mode === 'robot' || mode === 'broker') ? mode : 'split';
+            const chartPane = document.getElementById('opRealRobotChartPane');
+            const brokerPane = document.getElementById('opRealBrokerPane');
+            if (chartPane) chartPane.classList.toggle('hidden', opRealViewMode === 'broker');
+            if (brokerPane) brokerPane.classList.toggle('hidden', opRealViewMode === 'robot');
+            const activeCls = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-black uppercase cursor-pointer';
+            const inactiveCls = 'px-2.5 py-1 rounded-lg bg-[#141925] border border-white/15 text-slate-300 text-[10px] font-black uppercase cursor-pointer';
+            const splitBtn = document.getElementById('opRealViewSplitBtn');
+            const robotBtn = document.getElementById('opRealViewRobotBtn');
+            const brokerBtn = document.getElementById('opRealViewBrokerBtn');
+            if (splitBtn) splitBtn.className = opRealViewMode === 'split' ? activeCls : inactiveCls;
+            if (robotBtn) robotBtn.className = opRealViewMode === 'robot' ? activeCls : inactiveCls;
+            if (brokerBtn) brokerBtn.className = opRealViewMode === 'broker' ? activeCls : inactiveCls;
+            setTimeout(() => drawOpRealRobotChart(), 40);
+        }
+
+        function loadOpRealRobotHistory() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(OP_REAL_HISTORY_KEY) || '[]');
+                opRealRobotHistory = Array.isArray(raw) ? raw.slice(0, 60) : [];
+            } catch (e) { opRealRobotHistory = []; }
+        }
+
+        function saveOpRealRobotHistory() {
+            try { localStorage.setItem(OP_REAL_HISTORY_KEY, JSON.stringify(opRealRobotHistory.slice(0, 60))); } catch (e) {}
+        }
+
+        function clearOpRealRobotHistory() {
+            opRealRobotHistory = opRealRobotHistory.filter(t => t.status === 'OPEN');
+            saveOpRealRobotHistory();
+            renderOpRealRobotHistory();
+            renderOpRealRobotScoreboard();
+        }
+
+        function formatOpRealMoney(val) {
+            const n = Number(val || 0);
+            const sign = n > 0 ? '+' : (n < 0 ? '-' : '');
+            return `${sign}$ ${Math.abs(n).toFixed(2)}`;
+        }
+
+        function formatOpRealPrice(asset, val) {
+            const n = Number(val || 0);
+            if (!Number.isFinite(n)) return '--';
+            const dec = (asset === 'EUR/USD' || n < 10) ? 4 : 2;
+            return n.toFixed(dec);
+        }
+
+        function getOpenOpRealTrade() {
+            return opRealRobotHistory.find(t => t.status === 'OPEN') || null;
+        }
+
+        function renderOpRealRobotScoreboard() {
+            const settled = opRealRobotHistory.filter(t => t.status === 'WIN' || t.status === 'LOSS');
+            const wins = settled.filter(t => t.status === 'WIN').length;
+            const losses = settled.filter(t => t.status === 'LOSS').length;
+            const profit = settled.reduce((acc, t) => acc + Number(t.pnl || 0), 0);
+            const winRate = settled.length ? Math.round((wins / settled.length) * 100) : null;
+
+            const profitEl = document.getElementById('opRealRobotProfit');
+            const wlEl = document.getElementById('opRealRobotWL');
+            const wrEl = document.getElementById('opRealRobotWinRate');
+            if (profitEl) {
+                profitEl.textContent = formatOpRealMoney(profit);
+                profitEl.className = 'text-xs font-mono font-black ' + (profit > 0 ? 'text-emerald-300' : (profit < 0 ? 'text-rose-300' : 'text-slate-200'));
+            }
+            if (wlEl) wlEl.textContent = `${wins}W • ${losses}L`;
+            if (wrEl) wrEl.textContent = winRate === null ? '--%' : `${winRate}%`;
+        }
+
+        function renderOpRealRobotHistory() {
+            const list = document.getElementById('opRealRobotHistoryList');
+            const activeCard = document.getElementById('opRealActiveTradeCard');
+            const activeTitle = document.getElementById('opRealActiveTradeTitle');
+            const activeMeta = document.getElementById('opRealActiveTradeMeta');
+            const activeTimer = document.getElementById('opRealActiveTradeTimer');
+
+            const openTrade = getOpenOpRealTrade();
+            if (activeCard) {
+                activeCard.classList.toggle('hidden', !openTrade);
+                activeCard.classList.toggle('flex', Boolean(openTrade));
+            }
+            if (openTrade) {
+                const remSec = Math.max(0, Math.ceil((openTrade.expiresAt - Date.now()) / 1000));
+                const mins = Math.floor(remSec / 60);
+                const secs = remSec % 60;
+                if (activeTitle) activeTitle.textContent = `${openTrade.side} ${openTrade.asset} • $ ${Number(openTrade.stake).toFixed(2)}`;
+                if (activeMeta) activeMeta.textContent = `Ent ${formatOpRealPrice(openTrade.asset, openTrade.entryPrice)} • ${openTrade.strategy}`;
+                if (activeTimer) activeTimer.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            renderOpRealRobotScoreboard();
+            if (!list) return;
+            if (!opRealRobotHistory.length) {
+                list.innerHTML = '<div class="p-4 text-center text-[11px] text-slate-500">Nenhuma operação do robô ainda. Ligue o <b class="text-emerald-300">ROBÔ ON</b> para começar.</div>';
+                return;
+            }
+            list.innerHTML = opRealRobotHistory.map(t => {
+                const isBuy = t.side === 'COMPRA';
+                const isOpen = t.status === 'OPEN';
+                const isWin = t.status === 'WIN';
+                const borderCls = isOpen
+                    ? 'border-cyan-400/50 bg-cyan-500/[0.08]'
+                    : (isWin ? 'border-emerald-400/35 bg-emerald-500/[0.06]' : 'border-rose-400/35 bg-rose-500/[0.06]');
+                const resultBadge = isOpen
+                    ? `<span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-mono font-black text-[10px]">OPERANDO</span>`
+                    : (isWin
+                        ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-black text-[10px]">WIN ${formatOpRealMoney(t.pnl)}</span>`
+                        : `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono font-black text-[10px]">LOSS ${formatOpRealMoney(t.pnl)}</span>`);
+                return `
+                    <div class="rounded-xl border ${borderCls} p-2.5 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-black ${isBuy ? 'text-emerald-300' : 'text-rose-300'}">${isBuy ? '▲ COMPRA' : '▼ VENDA'} • ${escapeHtml(t.asset)}</span>
+                            ${resultBadge}
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+                            <span class="text-white font-bold">Valor: $ ${Number(t.stake || 0).toFixed(2)}</span>
+                            <span class="text-slate-300"><i class="fa-regular fa-clock mr-1 text-gold"></i>${escapeHtml(t.timeStr || '--:--:--')}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400">
+                            <span class="truncate">${escapeHtml(t.strategy || 'SMC + Linhas')}</span>
+                            <span class="shrink-0 font-mono text-gold">Score ${Number(t.score || 0)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function syncOpRealRobotToggleUi() {
+            const btn = document.getElementById('opRealRobotToggleBtn');
+            const label = document.getElementById('opRealRobotToggleLabel');
+            const led = document.getElementById('opRealRobotLed');
+            const statusText = document.getElementById('opRealRobotStatusText');
+            if (opRealRobotEnabled) {
+                if (btn) btn.className = 'min-h-[42px] px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-300 hover:brightness-110 text-obsidian text-xs font-black uppercase tracking-wider cursor-pointer transition flex items-center gap-2 shrink-0 shadow-lg';
+                if (label) label.textContent = 'ROBÔ ON';
+                if (led) led.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot shrink-0';
+                if (statusText) statusText.textContent = `Operando ${opRealRobotState.asset} • Traçando linhas & estratégias`;
+            } else {
+                if (btn) btn.className = 'min-h-[42px] px-4 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 text-xs font-black uppercase tracking-wider cursor-pointer transition flex items-center gap-2 shrink-0';
+                if (label) label.textContent = 'ROBÔ OFF';
+                if (led) led.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0';
+                if (statusText) statusText.textContent = 'Robô desligado • clique em ON para operar';
+            }
+        }
+
+        function changeOpRealRobotConfig() {
+            const assetSel = document.getElementById('opRealRobotAssetSelect');
+            const stakeInp = document.getElementById('opRealStakeInput');
+            const expSel = document.getElementById('opRealExpirySelect');
+            const modeSel = document.getElementById('opRealModeSelect');
+
+            const newAsset = assetSel?.value || 'XAU/USD';
+            const assetChanged = newAsset !== opRealRobotState.asset;
+            opRealRobotState.asset = newAsset;
+            opRealRobotState.stake = Math.max(1, Math.min(100000, Number(stakeInp?.value || 25) || 25));
+            opRealRobotState.expirySec = Math.max(15, Number(expSel?.value || 60) || 60);
+            opRealRobotState.minScore = Math.max(55, Math.min(90, Number(modeSel?.value || 72) || 72));
+            syncOpRealRobotToggleUi();
+            if (assetChanged) {
+                runOpRealRobotCycle(true);
+            }
+        }
+
+        function toggleOpRealRobot() {
+            changeOpRealRobotConfig();
+            opRealRobotEnabled = !opRealRobotEnabled;
+            syncOpRealRobotToggleUi();
+            if (opRealRobotEnabled) {
+                startOpRealRobotLoops();
+                runOpRealRobotCycle(true);
+            } else {
+                // Para de abrir novas entradas; mantém loop de leitura apenas se o modal estiver aberto
+                renderOpRealRobotHistory();
+            }
+        }
+
+        function computeAutoTrendlines(candles) {
+            if (!candles || candles.length < 24) return { lta: null, ltb: null };
+            const n = candles.length;
+            const swingLows = [];
+            const swingHighs = [];
+            for (let i = 2; i < n - 2; i++) {
+                const c = candles[i];
+                if (c.low <= candles[i - 1].low && c.low <= candles[i - 2].low && c.low <= candles[i + 1].low && c.low <= candles[i + 2].low) {
+                    swingLows.push({ i, price: c.low });
+                }
+                if (c.high >= candles[i - 1].high && c.high >= candles[i - 2].high && c.high >= candles[i + 1].high && c.high >= candles[i + 2].high) {
+                    swingHighs.push({ i, price: c.high });
+                }
+            }
+            let lta = null;
+            if (swingLows.length >= 2) {
+                const p2 = swingLows[swingLows.length - 1];
+                for (let k = swingLows.length - 2; k >= 0; k--) {
+                    const p1 = swingLows[k];
+                    if (p2.i - p1.i >= 4 && p2.price >= p1.price) {
+                        const slope = (p2.price - p1.price) / (p2.i - p1.i);
+                        lta = { i1: p1.i, p1: p1.price, i2: n - 1, p2: p1.price + slope * (n - 1 - p1.i), slope };
+                        break;
+                    }
+                }
+            }
+            let ltb = null;
+            if (swingHighs.length >= 2) {
+                const p2 = swingHighs[swingHighs.length - 1];
+                for (let k = swingHighs.length - 2; k >= 0; k--) {
+                    const p1 = swingHighs[k];
+                    if (p2.i - p1.i >= 4 && p2.price <= p1.price) {
+                        const slope = (p2.price - p1.price) / (p2.i - p1.i);
+                        ltb = { i1: p1.i, p1: p1.price, i2: n - 1, p2: p1.price + slope * (n - 1 - p1.i), slope };
+                        break;
+                    }
+                }
+            }
+            return { lta, ltb };
+        }
+
+        function computeSupportResistanceLevels(candles, price) {
+            if (!candles || candles.length < 15) return { support: null, resistance: null };
+            const tail = candles.slice(-55);
+            const lows = tail.map(c => c.low).sort((a, b) => a - b);
+            const highs = tail.map(c => c.high).sort((a, b) => b - a);
+            const supPool = lows.filter(l => l <= price);
+            const resPool = highs.filter(h => h >= price);
+            const support = supPool.length ? supPool[Math.min(supPool.length - 1, Math.floor(supPool.length * 0.2))] : lows[0];
+            const resistance = resPool.length ? resPool[Math.min(resPool.length - 1, Math.floor(resPool.length * 0.2))] : highs[0];
+            return { support, resistance };
+        }
+
+        function generateOpRealFallbackCandles(asset) {
+            const baseMap = { 'XAU/USD': 2665.5, 'BTC/USD': 96400, 'ETH/USD': 3420, 'SOL/USD': 198.5, 'EUR/USD': 1.0845 };
+            const base = baseMap[asset] || 100;
+            const step = base * 0.0012;
+            const out = [];
+            let cur = base;
+            const nowSec = Math.floor(Date.now() / 1000);
+            for (let i = 75; i >= 0; i--) {
+                const wave = Math.sin(i * 0.31) * step * 0.8 + (Math.cos(i * 0.17) * step * 0.5);
+                const open = cur;
+                const close = Math.max(base * 0.5, open + wave * 0.45);
+                const high = Math.max(open, close) + step * 0.55;
+                const low = Math.min(open, close) - step * 0.55;
+                out.push({ time: nowSec - i * 300, open, high, low, close, volume: 120 + (i % 7) * 15 });
+                cur = close;
+            }
+            return out;
+        }
+
+        async function runOpRealRobotCycle(forceAnalyse = false) {
+            const asset = opRealRobotState.asset || 'XAU/USD';
+            const cfg = OP_REAL_ASSET_PRODUCTS[asset] || OP_REAL_ASSET_PRODUCTS['XAU/USD'];
+            let candles = [];
+            let isFallback = false;
+            try {
+                candles = await fetchCandles(cfg.product, 300);
+            } catch (e) {
+                isFallback = true;
+                const cached = candleCache.get(`${cfg.product}|300`);
+                candles = (cached && Array.isArray(cached.data) && cached.data.length >= 30)
+                    ? cached.data
+                    : generateOpRealFallbackCandles(asset);
+            }
+            const viewCandles = candles.slice(-65).map(c => ({ ...c }));
+            const closes = viewCandles.map(c => c.close);
+            const price = closes[closes.length - 1];
+            const atr = Math.max(atr14(viewCandles), price * 0.0005, 1e-8);
+            const e9 = emaSeries(closes, 9);
+            const e21 = emaSeries(closes, 21);
+            const e50 = emaSeries(closes, 50);
+            const rsi = rsi14(closes);
+            const volSum = viewCandles.reduce((a, c) => a + (c.volume || 1), 0);
+            const vwap = volSum ? viewCandles.reduce((a, c) => a + ((c.high + c.low + c.close) / 3) * (c.volume || 1), 0) / volSum : price;
+
+            const { lta, ltb } = computeAutoTrendlines(viewCandles);
+            const { support, resistance } = computeSupportResistanceLevels(viewCandles, price);
+            const sweep = detectLiquiditySweep(viewCandles, atr);
+            const fvg = detectFairValueGaps(viewCandles, atr, price);
+            const ob = detectOrderBlocks(viewCandles, atr, price);
+
+            // Tenta análise multi-timeframe completa (H1+M15+M5) igual/acima das IAs do site
+            let baseScore = 58;
+            let side = (e9.at(-1) >= e21.at(-1)) ? 'COMPRA' : 'VENDA';
+            const tags = [];
+            try {
+                const mtf = await analyzeAsset({ asset, product: cfg.product, reference: cfg.reference });
+                if (mtf && Number.isFinite(mtf.score)) {
+                    baseScore = mtf.score;
+                    side = mtf.side;
+                    if (Array.isArray(mtf.smcTags)) tags.push(...mtf.smcTags);
+                }
+            } catch (e) {
+                // Confluência local caso H1/M15 indisponível
+                const e9v = e9.at(-1), e21v = e21.at(-1), e50v = e50.at(-1);
+                if (e9v > e21v && e21v > e50v) { side = 'COMPRA'; baseScore += 14; tags.push('EMA 9/21/50 Alta'); }
+                else if (e9v < e21v && e21v < e50v) { side = 'VENDA'; baseScore += 14; tags.push('EMA 9/21/50 Baixa'); }
+            }
+
+            const dir = side === 'COMPRA' ? 1 : -1;
+            let ultraBonus = 0;
+
+            // Confluências extras das linhas traçadas no gráfico: LTA / LTB + Suporte / Resistência + VWAP + RSI
+            if (dir > 0 && lta && Math.abs(price - lta.p2) <= 0.65 * atr) {
+                ultraBonus += 7;
+                tags.push('Toque LTA');
+            }
+            if (dir < 0 && ltb && Math.abs(price - ltb.p2) <= 0.65 * atr) {
+                ultraBonus += 7;
+                tags.push('Toque LTB');
+            }
+            if (dir > 0 && support && Math.abs(price - support) <= 0.6 * atr) {
+                ultraBonus += 6;
+                tags.push('Suporte S/R');
+            }
+            if (dir < 0 && resistance && Math.abs(price - resistance) <= 0.6 * atr) {
+                ultraBonus += 6;
+                tags.push('Resistência S/R');
+            }
+            if ((dir > 0 && price > vwap && e9.at(-1) > e21.at(-1)) || (dir < 0 && price < vwap && e9.at(-1) < e21.at(-1))) {
+                ultraBonus += 4;
+                tags.push('VWAP + EMA9/21');
+            }
+            if (sweep && sweep.dir === dir && !tags.includes('Liquidity Sweep')) {
+                ultraBonus += 6;
+                tags.push('Sweep Liquidez');
+            }
+            if ((dir > 0 && ob.nearBull) || (dir < 0 && ob.nearBear)) {
+                if (!tags.includes('Order Block')) tags.push('Order Block');
+                ultraBonus += 4;
+            }
+            if ((dir > 0 && fvg.nearBull) || (dir < 0 && fvg.nearBear)) {
+                if (!tags.includes('FVG')) tags.push('FVG');
+                ultraBonus += 3;
+            }
+
+            const finalScore = Math.round(Math.max(40, Math.min(97, baseScore + ultraBonus)));
+            const strategyName = (tags.slice(0, 3).join(' + ') || (dir > 0 ? 'Tendência Alta EMA9/21 + S/R' : 'Tendência Baixa EMA9/21 + S/R'));
+            const tpPrice = dir > 0 ? price + 1.35 * atr : price - 1.35 * atr;
+            const slPrice = dir > 0 ? price - 0.95 * atr : price + 0.95 * atr;
+
+            opRealRobotState = {
+                ...opRealRobotState,
+                candles: viewCandles,
+                livePrice: price,
+                atr,
+                e9,
+                e21,
+                vwap,
+                rsi,
+                support,
+                resistance,
+                lta,
+                ltb,
+                ob,
+                fvg,
+                sweep,
+                score: finalScore,
+                side,
+                strategyName,
+                tags,
+                tpPrice,
+                slPrice,
+                isFallbackFeed: isFallback,
+                lastScanAt: Date.now()
+            };
+
+            updateOpRealChartBadges();
+            drawOpRealRobotChart();
+
+            // Se ROBÔ ON e sem operação aberta -> avalia entrada automática!
+            if (opRealRobotEnabled && !getOpenOpRealTrade() && (Date.now() - opRealRobotLastClosedAt >= 5000)) {
+                if (finalScore >= opRealRobotState.minScore) {
+                    openOpRealRobotTrade();
+                }
+            }
+        }
+
+        function updateOpRealChartBadges() {
+            const st = opRealRobotState;
+            const assetEl = document.getElementById('opRealChartAssetBadge');
+            const priceEl = document.getElementById('opRealChartPriceBadge');
+            const scoreEl = document.getElementById('opRealChartScoreBadge');
+            const stratEl = document.getElementById('opRealRobotStrategyTag');
+            const stripEl = document.getElementById('opRealConfluenceStrip');
+
+            if (assetEl) assetEl.textContent = st.asset;
+            if (priceEl) priceEl.textContent = formatOpRealPrice(st.asset, st.livePrice);
+            if (scoreEl) {
+                scoreEl.textContent = `Score ${st.score}/100 • ${st.side}`;
+                scoreEl.className = 'px-2 py-0.5 rounded font-mono font-black border ' + (st.score >= st.minScore
+                    ? (st.side === 'COMPRA' ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-rose-500/20 border-rose-400/50 text-rose-300')
+                    : 'bg-amber-500/15 border-amber-400/35 text-amber-300');
+            }
+            if (stratEl) stratEl.textContent = `Estratégia: ${st.strategyName}`;
+            if (stripEl) {
+                const supTxt = st.support ? formatOpRealPrice(st.asset, st.support) : '--';
+                const resTxt = st.resistance ? formatOpRealPrice(st.asset, st.resistance) : '--';
+                stripEl.innerHTML = `
+                    <span>RSI(14): <b class="text-white">${Number(st.rsi || 50).toFixed(1)}</b></span>
+                    <span>Suporte: <b class="text-emerald-300">${supTxt}</b></span>
+                    <span>Resistência: <b class="text-rose-300">${resTxt}</b></span>
+                    <span>LTA: <b class="text-cyan-300">${st.lta ? 'Traçada' : 'Buscando'}</b></span>
+                    <span>LTB: <b class="text-amber-300">${st.ltb ? 'Traçada' : 'Buscando'}</b></span>
+                    <span>${st.isFallbackFeed ? 'Feed Simulado' : 'Dados Reais Ao Vivo'}</span>
+                `;
+            }
+        }
+
+        function openOpRealRobotTrade() {
+            const st = opRealRobotState;
+            if (!st.livePrice || getOpenOpRealTrade()) return;
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('pt-BR', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const trade = {
+                id: 'opr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+                asset: st.asset,
+                side: st.side,
+                stake: Number(st.stake || 25),
+                payoutPct: Number(st.payoutPct || 88),
+                entryPrice: st.livePrice,
+                tpPrice: st.tpPrice,
+                slPrice: st.slPrice,
+                openedAt: Date.now(),
+                expiresAt: Date.now() + Number(st.expirySec || 60) * 1000,
+                timeStr,
+                strategy: st.strategyName,
+                score: st.score,
+                status: 'OPEN',
+                closePrice: null,
+                pnl: 0
+            };
+            opRealRobotHistory.unshift(trade);
+            opRealRobotHistory = opRealRobotHistory.slice(0, 60);
+            saveOpRealRobotHistory();
+            renderOpRealRobotHistory();
+            drawOpRealRobotChart();
+        }
+
+        function settleOpRealRobotTrade(trade, closePrice) {
+            if (!trade || trade.status !== 'OPEN') return;
+            const price = Number(closePrice || opRealRobotState.livePrice || trade.entryPrice);
+            const isWin = trade.side === 'COMPRA' ? (price > trade.entryPrice) : (price < trade.entryPrice);
+            trade.status = isWin ? 'WIN' : 'LOSS';
+            trade.closePrice = price;
+            trade.closedAt = Date.now();
+            trade.pnl = isWin ? Number((trade.stake * (trade.payoutPct / 100)).toFixed(2)) : -Number(trade.stake.toFixed(2));
+            opRealRobotLastClosedAt = Date.now();
+            saveOpRealRobotHistory();
+            renderOpRealRobotHistory();
+            drawOpRealRobotChart();
+        }
+
+        async function refreshOpRealLivePriceTick() {
+            const st = opRealRobotState;
+            if (!st.candles.length) return;
+            const cfg = OP_REAL_ASSET_PRODUCTS[st.asset] || OP_REAL_ASSET_PRODUCTS['XAU/USD'];
+            const binSym = BINANCE_SYMBOL_MAP[cfg.product];
+            let newPrice = null;
+            if (binSym && !st.isFallbackFeed) {
+                try {
+                    const res = await fetch(`https://data-api.binance.vision/api/v3/ticker/price?symbol=${encodeURIComponent(binSym)}`);
+                    if (res.ok) {
+                        const j = await res.json();
+                        if (j && Number.isFinite(Number(j.price))) newPrice = Number(j.price);
+                    }
+                } catch (e) {}
+            }
+            if (newPrice === null && st.isFallbackFeed) {
+                // Pequena oscilação realista caso sem acesso externo
+                const last = st.candles[st.candles.length - 1];
+                const drift = (Math.random() - 0.49) * Math.max(st.atr * 0.14, last.close * 0.00018);
+                newPrice = Math.max(last.close * 0.5, last.close + drift);
+            }
+            if (newPrice !== null) {
+                st.livePrice = newPrice;
+                const last = st.candles[st.candles.length - 1];
+                last.close = newPrice;
+                if (newPrice > last.high) last.high = newPrice;
+                if (newPrice < last.low) last.low = newPrice;
+                updateOpRealChartBadges();
+                drawOpRealRobotChart();
+            }
+        }
+
+        function tickOpRealRobot1s() {
+            const openTrade = getOpenOpRealTrade();
+            if (openTrade) {
+                const now = Date.now();
+                const p = opRealRobotState.livePrice || openTrade.entryPrice;
+                if (now >= openTrade.expiresAt) {
+                    settleOpRealRobotTrade(openTrade, p);
+                } else {
+                    renderOpRealRobotHistory();
+                }
+            }
+        }
+
+        function startOpRealRobotLoops() {
+            if (!opRealRobotTickTimer) {
+                opRealRobotTickTimer = setInterval(() => {
+                    tickOpRealRobot1s();
+                }, 1000);
+            }
+            if (!opRealRobotScanTimer) {
+                let tickCounter = 0;
+                opRealRobotScanTimer = setInterval(() => {
+                    const modalOpen = !document.getElementById('operacaoRealModal')?.classList.contains('hidden');
+                    if (!modalOpen && !opRealRobotEnabled) return;
+                    tickCounter += 1;
+                    if (tickCounter % 4 === 0) runOpRealRobotCycle(false);
+                    else refreshOpRealLivePriceTick();
+                }, 3000);
+            }
+        }
+
+        function stopOpRealRobotLoops() {
+            opRealRobotEnabled = false;
+            clearInterval(opRealRobotTickTimer);
+            clearInterval(opRealRobotScanTimer);
+            opRealRobotTickTimer = null;
+            opRealRobotScanTimer = null;
+            syncOpRealRobotToggleUi();
+        }
+
+        function initOpRealRobotUi() {
+            loadOpRealRobotHistory();
+            syncOpRealRobotToggleUi();
+            renderOpRealRobotHistory();
+            startOpRealRobotLoops();
+            if (!opRealRobotState.candles.length || Date.now() - opRealRobotState.lastScanAt > 8000) {
+                runOpRealRobotCycle(true);
+            } else {
+                setTimeout(() => drawOpRealRobotChart(), 40);
+            }
+        }
+
+        function drawOpRealRobotChart() {
+            const canvas = document.getElementById('opRealRobotCanvas');
+            if (!canvas || typeof canvas.getContext !== 'function') return;
+            const st = opRealRobotState;
+            const candles = st.candles;
+            if (!candles || candles.length < 5) return;
+
+            const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { width: 720, height: 260 };
+            const w = Math.max(320, Math.floor(rect.width || 720));
+            const h = Math.max(200, Math.floor(rect.height || 260));
+            const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(2, window.devicePixelRatio) : 1;
+            if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+            }
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            // Fundo dark institucional
+            ctx.fillStyle = '#05080f';
+            ctx.fillRect(0, 0, w, h);
+
+            const padL = 10, padR = 64, padT = 14, padB = 22;
+            const plotW = Math.max(80, w - padL - padR);
+            const plotH = Math.max(80, h - padT - padB);
+
+            const prices = [];
+            candles.forEach(c => { prices.push(c.low, c.high); });
+            if (st.support) prices.push(st.support);
+            if (st.resistance) prices.push(st.resistance);
+            const openTrade = getOpenOpRealTrade();
+            if (openTrade) {
+                prices.push(openTrade.entryPrice);
+                if (openTrade.tpPrice) prices.push(openTrade.tpPrice);
+                if (openTrade.slPrice) prices.push(openTrade.slPrice);
+            }
+            let minP = Math.min(...prices);
+            let maxP = Math.max(...prices);
+            const range = Math.max(maxP - minP, st.livePrice * 0.001, 1e-6);
+            minP -= range * 0.08;
+            maxP += range * 0.08;
+
+            const yOf = p => padT + ((maxP - p) / (maxP - minP)) * plotH;
+            const xOf = idx => padL + ((idx + 0.5) / candles.length) * plotW;
+
+            // Grid horizontal
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            ctx.lineWidth = 1;
+            ctx.font = '10px monospace';
+            for (let g = 0; g <= 4; g++) {
+                const gy = padT + (plotH * g) / 4;
+                const gp = maxP - ((maxP - minP) * g) / 4;
+                ctx.beginPath();
+                ctx.moveTo(padL, gy);
+                ctx.lineTo(w - padR, gy);
+                ctx.stroke();
+                ctx.fillStyle = 'rgba(148,163,184,0.8)';
+                ctx.fillText(formatOpRealPrice(st.asset, gp), w - padR + 5, gy + 3);
+            }
+
+            // Zonas OB & FVG
+            if (st.ob && st.ob.bullish) {
+                const y1 = yOf(st.ob.bullish.high), y2 = yOf(st.ob.bullish.low);
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+                ctx.fillRect(padL, Math.min(y1, y2), plotW, Math.max(4, Math.abs(y2 - y1)));
+            }
+            if (st.ob && st.ob.bearish) {
+                const y1 = yOf(st.ob.bearish.high), y2 = yOf(st.ob.bearish.low);
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.12)';
+                ctx.fillRect(padL, Math.min(y1, y2), plotW, Math.max(4, Math.abs(y2 - y1)));
+            }
+            if (st.fvg && st.fvg.bullish) {
+                const y1 = yOf(st.fvg.bullish.high), y2 = yOf(st.fvg.bullish.low);
+                ctx.fillStyle = 'rgba(34, 211, 238, 0.10)';
+                ctx.fillRect(padL, Math.min(y1, y2), plotW, Math.max(3, Math.abs(y2 - y1)));
+            }
+
+            // Suporte & Resistência tracejados
+            const drawHLine = (priceVal, color, label) => {
+                if (!Number.isFinite(priceVal)) return;
+                const yy = yOf(priceVal);
+                ctx.save();
+                ctx.setLineDash([5, 4]);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.25;
+                ctx.beginPath();
+                ctx.moveTo(padL, yy);
+                ctx.lineTo(w - padR, yy);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = color;
+                ctx.fillText(label, padL + 4, Math.max(padT + 10, yy - 3));
+                ctx.restore();
+            };
+            drawHLine(st.resistance, 'rgba(251,113,133,0.85)', 'RES ' + formatOpRealPrice(st.asset, st.resistance));
+            drawHLine(st.support, 'rgba(52,211,153,0.85)', 'SUP ' + formatOpRealPrice(st.asset, st.support));
+
+            // LTA e LTB traçadas pelo robô
+            if (st.lta) {
+                ctx.save();
+                ctx.strokeStyle = '#22d3ee';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(xOf(st.lta.i1), yOf(st.lta.p1));
+                ctx.lineTo(xOf(st.lta.i2), yOf(st.lta.p2));
+                ctx.stroke();
+                ctx.fillStyle = '#22d3ee';
+                ctx.fillText('LTA', xOf(st.lta.i2) - 24, yOf(st.lta.p2) + 12);
+                ctx.restore();
+            }
+            if (st.ltb) {
+                ctx.save();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(xOf(st.ltb.i1), yOf(st.ltb.p1));
+                ctx.lineTo(xOf(st.ltb.i2), yOf(st.ltb.p2));
+                ctx.stroke();
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('LTB', xOf(st.ltb.i2) - 24, yOf(st.ltb.p2) - 5);
+                ctx.restore();
+            }
+
+            // EMA 9 e EMA 21
+            const drawSeries = (arr, color) => {
+                if (!arr || arr.length !== candles.length) return;
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                arr.forEach((v, i) => {
+                    const xx = xOf(i), yy = yOf(v);
+                    if (i === 0) ctx.moveTo(xx, yy);
+                    else ctx.lineTo(xx, yy);
+                });
+                ctx.stroke();
+                ctx.restore();
+            };
+            drawSeries(st.e9, 'rgba(192,132,252,0.85)');
+            drawSeries(st.e21, 'rgba(212,175,55,0.9)');
+
+            // Velas
+            const stepX = plotW / candles.length;
+            const bodyW = Math.max(2.2, stepX * 0.62);
+            candles.forEach((c, i) => {
+                const xx = xOf(i);
+                const isBull = c.close >= c.open;
+                const col = isBull ? '#10b981' : '#f43f5e';
+                ctx.strokeStyle = col;
+                ctx.fillStyle = col;
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(xx, yOf(c.high));
+                ctx.lineTo(xx, yOf(c.low));
+                ctx.stroke();
+                const yOpen = yOf(c.open), yClose = yOf(c.close);
+                const top = Math.min(yOpen, yClose);
+                const bh = Math.max(1.5, Math.abs(yClose - yOpen));
+                ctx.fillRect(xx - bodyW / 2, top, bodyW, bh);
+            });
+
+            // Linhas da operação aberta (ENTRADA, TP, SL)
+            if (openTrade) {
+                drawHLine(openTrade.entryPrice, '#38bdf8', `${openTrade.side} ${formatOpRealPrice(st.asset, openTrade.entryPrice)}`);
+                drawHLine(openTrade.tpPrice, '#34d399', 'TP');
+                drawHLine(openTrade.slPrice, '#fb7185', 'SL');
+                const lastX = xOf(candles.length - 1);
+                const lastY = yOf(openTrade.entryPrice);
+                ctx.fillStyle = openTrade.side === 'COMPRA' ? '#34d399' : '#fb7185';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText(openTrade.side === 'COMPRA' ? '▲' : '▼', lastX - 5, lastY + (openTrade.side === 'COMPRA' ? 14 : -6));
+            }
+
+            // Preço atual destacado à direita
+            if (st.livePrice) {
+                const curY = yOf(st.livePrice);
+                ctx.fillStyle = '#D4AF37';
+                ctx.fillRect(w - padR + 2, curY - 8, padR - 4, 16);
+                ctx.fillStyle = '#07070a';
+                ctx.font = 'bold 9.5px monospace';
+                ctx.fillText(formatOpRealPrice(st.asset, st.livePrice), w - padR + 5, curY + 3);
+            }
+            ctx.restore();
         }
         async function submitAdminPanelSetup() {
             const setupCode = document.getElementById('adminSetupCodeInput')?.value || '';
