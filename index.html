@@ -1190,6 +1190,12 @@
                             <span>BOTS AO VIVO</span>
                         </button>
 
+                        <button type="button" id="btnOperacaoReal" onclick="openOperacaoRealModal()"
+                                class="duo-tech-btn px-3.5 py-1.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/55 text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px] shadow">
+                            <i class="fa-solid fa-display text-emerald-300 text-xs"></i>
+                            <span>OPERAÇÃO REAL</span>
+                        </button>
+
                         <button type="button" id="btnSubscribersAdmOnly" onclick="openSubscribersPanel()"
                                 class="duo-tech-btn hidden px-3.5 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-gold border border-gold/45 text-[11px] sm:text-xs font-extrabold items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
                             <i class="fa-solid fa-user-check text-xs"></i>
@@ -1723,6 +1729,14 @@
                             <span class="min-w-0">
                                 <span class="block text-xs font-black text-white truncate">BOTS AO VIVO</span>
                                 <span class="block text-[10px] text-cyan-300 truncate">Sala 3D de sinais</span>
+                            </span>
+                        </button>
+                        <button type="button" onclick="openOperacaoRealModal()"
+                                class="min-h-[54px] rounded-xl bg-emerald-500/15 border border-emerald-400/50 px-3 py-2 text-left flex items-center gap-2.5 cursor-pointer active:scale-[0.98]">
+                            <span class="w-9 h-9 rounded-lg bg-emerald-500/25 text-emerald-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-display"></i></span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-black text-emerald-200 truncate">OPERAÇÃO REAL</span>
+                                <span class="block text-[10px] text-emerald-300/80 truncate">Abrir corretora</span>
                             </span>
                         </button>
                         <button type="button" onclick="openIaXauUsdPortal()"
@@ -2467,6 +2481,94 @@
                     <div id="adminOnlineLessonsList" class="space-y-2"></div>
                 </section>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA OPERAÇÃO REAL (JANELA GRANDE + LINK DA PLATAFORMA NO SITE)     -->
+<!-- ===================================================================== -->
+<div id="operacaoRealModal" class="hidden fixed inset-0 z-[119] bg-black/92 backdrop-blur-md items-center justify-center p-1.5 sm:p-3">
+    <div class="w-full max-w-[1560px] h-[95dvh] flex flex-col bg-[#080a10] border border-emerald-400/45 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden">
+        <!-- Cabeçalho da Página Operação Real -->
+        <div class="shrink-0 px-3 sm:px-5 py-2.5 sm:py-3 bg-[#0c1018]/95 border-b border-emerald-400/30 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-display"></i>
+                </span>
+                <div class="min-w-0">
+                    <h2 class="text-sm sm:text-base font-black text-white uppercase tracking-wide flex items-center gap-2">
+                        <span>OPERAÇÃO <span class="text-emerald-300">REAL</span></span>
+                        <span id="operacaoRealStatusBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-mono text-emerald-300">Pronto para operar</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400 truncate">Cole o link da sua corretora ou plataforma abaixo para operar direto dentro do portal</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" onclick="reloadOperacaoRealFrame()" title="Recarregar plataforma"
+                        class="min-h-[38px] px-3 rounded-xl bg-[#151a26] hover:bg-[#1e2638] border border-white/15 text-slate-200 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition">
+                    <i class="fa-solid fa-rotate-right text-xs"></i>
+                    <span class="hidden sm:inline">Recarregar</span>
+                </button>
+                <button type="button" onclick="openOperacaoRealExternal()" title="Abrir em nova aba (caso a corretora bloqueie janela incorporada)"
+                        class="min-h-[38px] px-3 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/45 text-gold text-[11px] font-black flex items-center gap-1.5 cursor-pointer transition">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    <span class="hidden sm:inline">Abrir em nova aba</span>
+                </button>
+                <button type="button" onclick="closeOperacaoRealModal()" aria-label="Fechar Operação Real"
+                        class="w-10 h-10 rounded-xl bg-[#191924] hover:bg-rose-500/25 border border-white/15 text-white cursor-pointer flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Barra de Campo de Texto para Inserir o Link da Plataforma -->
+        <form onsubmit="loadOperacaoRealUrl(event)" class="shrink-0 px-3 sm:px-5 py-2.5 bg-[#0a0d14] border-b border-white/10 space-y-2">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <div class="relative flex-1">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-400 text-xs">
+                        <i class="fa-solid fa-link"></i>
+                    </span>
+                    <input type="url" id="operacaoRealUrlInput" maxlength="2048"
+                           placeholder="Cole aqui o link da plataforma que irá operar (ex.: https://app.corretora.com)"
+                           class="w-full min-h-[44px] bg-[#06080d] border border-emerald-400/35 focus:border-emerald-400 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none">
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="submit"
+                            class="flex-1 sm:flex-none min-h-[44px] px-5 rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-300 hover:brightness-110 text-obsidian text-xs font-black uppercase tracking-wide cursor-pointer transition flex items-center justify-center gap-1.5 shadow">
+                        <i class="fa-solid fa-play text-[11px]"></i>
+                        <span>Abrir Plataforma</span>
+                    </button>
+                    <button type="button" onclick="clearOperacaoRealUrl()"
+                            class="min-h-[44px] px-3.5 rounded-xl bg-[#151822] hover:bg-[#1e2330] border border-white/15 text-slate-300 text-xs font-bold cursor-pointer transition">
+                        Limpar
+                    </button>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div id="operacaoRealSavedLinks" class="flex flex-wrap items-center gap-1.5"></div>
+                <div id="operacaoRealFeedback" class="text-slate-400 truncate">
+                    Se a corretora bloquear visualização em janela interna, use <b class="text-gold">Abrir em nova aba</b>.
+                </div>
+            </div>
+        </form>
+
+        <!-- Janela Grande para Operar a Plataforma Dentro do Site -->
+        <div class="relative flex-1 min-h-0 bg-[#04060a] p-2 sm:p-3">
+            <div id="operacaoRealEmptyState" class="w-full h-full rounded-2xl border-2 border-dashed border-emerald-400/30 bg-gradient-to-b from-[#0b1216] to-[#06080d] flex flex-col items-center justify-center text-center p-6 space-y-3">
+                <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <h3 class="text-base sm:text-lg font-black text-white uppercase tracking-wide">Janela de Operação Real</h3>
+                <p class="max-w-lg text-xs sm:text-sm text-slate-400 leading-relaxed">
+                    Cole o link da sua corretora ou plataforma de trade no campo acima e toque em <b class="text-emerald-300">Abrir Plataforma</b> para operar aqui dentro em tela grande.
+                </p>
+            </div>
+            <iframe id="operacaoRealFrame"
+                    title="Plataforma Operação Real"
+                    class="hidden w-full h-full rounded-2xl border border-emerald-400/35 bg-white"
+                    allow="clipboard-read; clipboard-write; fullscreen; autoplay"
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
     </div>
 </div>
@@ -4707,6 +4809,8 @@
             if (typeof closeLiderMembrosModal === 'function') closeLiderMembrosModal();
             if (typeof closeGerenciamentoModal === 'function') closeGerenciamentoModal();
             if (typeof closeMeetRecordings === 'function') closeMeetRecordings();
+            if (typeof closeOperacaoRealModal === 'function') closeOperacaoRealModal();
+            if (typeof closeSubscribersPanel === 'function') closeSubscribersPanel();
             document.getElementById('publicChatPanel')?.classList.add('hidden');
             document.getElementById('mobileBottomNav')?.classList.add('hidden');
             const gate = document.getElementById('admEntryGate');
@@ -4744,6 +4848,8 @@
             if (typeof closeLiderMembrosModal === 'function') closeLiderMembrosModal();
             if (typeof closeGerenciamentoModal === 'function') closeGerenciamentoModal();
             if (typeof closeMeetRecordings === 'function') closeMeetRecordings();
+            if (typeof closeOperacaoRealModal === 'function') closeOperacaoRealModal();
+            if (typeof closeSubscribersPanel === 'function') closeSubscribersPanel();
             document.getElementById('publicChatPanel')?.classList.add('hidden');
             document.getElementById('mobileBottomNav')?.classList.add('hidden');
             const gate = document.getElementById('admEntryGate');
@@ -4875,6 +4981,8 @@
             if (typeof closeLiderMembrosModal === 'function') closeLiderMembrosModal();
             if (typeof closeGerenciamentoModal === 'function') closeGerenciamentoModal();
             if (typeof closeMeetRecordings === 'function') closeMeetRecordings();
+            if (typeof closeOperacaoRealModal === 'function') closeOperacaoRealModal();
+            if (typeof closeSubscribersPanel === 'function') closeSubscribersPanel();
             document.getElementById('publicChatPanel')?.classList.add('hidden');
             document.getElementById('mobileBottomNav')?.classList.add('hidden');
             const gate = document.getElementById('admEntryGate');
@@ -5351,7 +5459,7 @@
         let admOtpCooldownUntil = 0;
 
         function hasAdminSessionAuth() {
-            return Boolean(adminJwtToken || adminPanelPassword);
+            return Boolean(leaderUnlocked || adminJwtToken || adminPanelPassword);
         }
 
         async function supabaseRpc(fnName, payload, overrideToken = '') {
@@ -5812,39 +5920,19 @@
                 ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-200'
                 : 'border-amber-400/40 bg-amber-500/10 text-amber-200');
         }
-        async function openSubscribersPanel(allowFirstTimeSetup = false) {
-            if (!leaderUnlocked && !allowFirstTimeSetup) return;
+        async function openSubscribersPanel() {
+            // Usuários assinantes ou visitantes nunca veem nem acessam a página de Assinantes do ADM
+            if (!leaderUnlocked) {
+                closeSubscribersPanel();
+                return;
+            }
             const modal = document.getElementById('subscribersPanelModal');
             modal?.classList.remove('hidden');
             modal?.classList.add('flex');
             setAdminPanelFeedback('');
-            if (hasAdminSessionAuth() && leaderUnlocked) {
-                showAdminPanelContent(true);
-                await loadAdminPanelData();
-                return;
-            }
-            showAdminPanelContent(false);
-            const authText = document.getElementById('adminPanelAuthText');
-            const setupForm = document.getElementById('adminPanelSetupForm');
-            const loginForm = document.getElementById('adminPanelLoginForm');
-            setupForm?.classList.add('hidden');
-            loginForm?.classList.add('hidden');
-            if (authText) authText.textContent = 'Verificando configuração do painel...';
-            try {
-                const configured = await supabaseRpc('admin_panel_status', {});
-                if (configured === true) {
-                    if (!leaderUnlocked) { closeSubscribersPanel(); return; }
-                    if (authText) authText.textContent = 'Digite a senha própria do painel para ver assinantes, agenda e aulas online.';
-                    loginForm?.classList.remove('hidden');
-                    setTimeout(() => document.getElementById('adminPanelPasswordInput')?.focus(), 60);
-                } else {
-                    if (authText) authText.textContent = 'Primeira configuração: digite o código temporário recebido e crie a senha do painel. Depois, use só essa senha.';
-                    setupForm?.classList.remove('hidden');
-                    setTimeout(() => document.getElementById('adminSetupCodeInput')?.focus(), 60);
-                }
-            } catch (e) {
-                if (authText) authText.textContent = duoRpcFriendlyError(e, 'Não consegui verificar o painel agora.');
-            }
+            // ADM entra direto sem pedir senha, acesso ou códigos adicionais
+            showAdminPanelContent(true);
+            await loadAdminPanelData();
         }
         function closeSubscribersPanel() {
             const modal = document.getElementById('subscribersPanelModal');
@@ -5854,17 +5942,162 @@
         function showAdminPanelContent(show) {
             document.getElementById('adminPanelAuth')?.classList.toggle('hidden', show);
             document.getElementById('adminPanelContent')?.classList.toggle('hidden', !show);
-            document.getElementById('adminPanelLockBtn')?.classList.toggle('hidden', !show);
+            document.getElementById('adminPanelLockBtn')?.classList.add('hidden');
         }
         function lockAdminPanelPassword() {
-            adminPanelPassword = '';
-            adminJwtToken = '';
-            adminSubscribersCache = [];
-            adminClassesCache = [];
-            adminOnlineLessonsCache = [];
-            showAdminPanelContent(false);
-            const modal = document.getElementById('subscribersPanelModal');
-            if (modal && !modal.classList.contains('hidden')) openSubscribersPanel();
+            closeSubscribersPanel();
+        }
+
+        // =====================================================================
+        // PÁGINA OPERAÇÃO REAL (JANELA GRANDE + LINK DA PLATAFORMA NO SITE)
+        // =====================================================================
+        const OPERACAO_REAL_URL_KEY = 'duo_trader_operacao_real_url_v1';
+        const OPERACAO_REAL_HISTORY_KEY = 'duo_trader_operacao_real_history_v1';
+        let currentOperacaoRealUrl = '';
+
+        function normalizeOperacaoRealUrl(raw) {
+            let val = String(raw || '').trim();
+            if (!val) return '';
+            if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(val)) {
+                val = 'https://' + val;
+            }
+            try {
+                const parsed = new URL(val);
+                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+                return parsed.href;
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function getOperacaoRealHistory() {
+            try {
+                const arr = JSON.parse(localStorage.getItem(OPERACAO_REAL_HISTORY_KEY) || '[]');
+                return Array.isArray(arr) ? arr.filter(u => typeof u === 'string' && /^https?:\/\//i.test(u)).slice(0, 5) : [];
+            } catch (e) { return []; }
+        }
+
+        function saveOperacaoRealHistory(url) {
+            if (!url) return;
+            const list = [url, ...getOperacaoRealHistory().filter(u => u !== url)].slice(0, 5);
+            try { localStorage.setItem(OPERACAO_REAL_HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
+            try { localStorage.setItem(OPERACAO_REAL_URL_KEY, url); } catch (e) {}
+            renderOperacaoRealSavedLinks();
+        }
+
+        function renderOperacaoRealSavedLinks() {
+            const box = document.getElementById('operacaoRealSavedLinks');
+            if (!box) return;
+            const list = getOperacaoRealHistory();
+            if (!list.length) {
+                box.innerHTML = '<span class="text-slate-500">Nenhum link salvo ainda.</span>';
+                return;
+            }
+            box.innerHTML = '<span class="text-slate-400 font-bold mr-1">Recentes:</span>' + list.map((url, idx) => {
+                let host = url;
+                try { host = new URL(url).hostname; } catch (e) {}
+                return `<button type="button" onclick="selectSavedOperacaoRealUrl(${idx})" class="px-2.5 py-1 rounded-lg bg-[#141925] hover:bg-emerald-500/20 border border-white/15 hover:border-emerald-400/45 text-[11px] font-mono text-emerald-200 cursor-pointer transition">${escapeHtml(host)}</button>`;
+            }).join('');
+        }
+
+        function selectSavedOperacaoRealUrl(idx) {
+            const list = getOperacaoRealHistory();
+            const url = list[idx];
+            if (!url) return;
+            const input = document.getElementById('operacaoRealUrlInput');
+            if (input) input.value = url;
+            applyOperacaoRealFrameUrl(url);
+        }
+
+        function applyOperacaoRealFrameUrl(url) {
+            const frame = document.getElementById('operacaoRealFrame');
+            const empty = document.getElementById('operacaoRealEmptyState');
+            const badge = document.getElementById('operacaoRealStatusBadge');
+            const feedback = document.getElementById('operacaoRealFeedback');
+            currentOperacaoRealUrl = url || '';
+            if (!url) {
+                if (frame) { frame.src = 'about:blank'; frame.classList.add('hidden'); }
+                if (empty) empty.classList.remove('hidden');
+                if (badge) badge.textContent = 'Pronto para operar';
+                if (feedback) feedback.innerHTML = 'Se a corretora bloquear visualização em janela interna, use <b class="text-gold">Abrir em nova aba</b>.';
+                return;
+            }
+            saveOperacaoRealHistory(url);
+            if (empty) empty.classList.add('hidden');
+            if (frame) {
+                frame.classList.remove('hidden');
+                frame.src = url;
+            }
+            let host = url;
+            try { host = new URL(url).hostname; } catch (e) {}
+            if (badge) badge.textContent = 'Conectado: ' + host;
+            if (feedback) feedback.innerHTML = `Plataforma carregada (<b class="text-emerald-300">${escapeHtml(host)}</b>). Se ficar em branco por bloqueio do site, clique em <b class="text-gold">Abrir em nova aba</b>.`;
+        }
+
+        function loadOperacaoRealUrl(event) {
+            if (event) event.preventDefault();
+            const input = document.getElementById('operacaoRealUrlInput');
+            const normalized = normalizeOperacaoRealUrl(input?.value);
+            const feedback = document.getElementById('operacaoRealFeedback');
+            if (!normalized) {
+                if (feedback) feedback.innerHTML = '<span class="text-rose-300 font-bold">Informe um link válido começando com http:// ou https://.</span>';
+                input?.focus();
+                return;
+            }
+            if (input) input.value = normalized;
+            applyOperacaoRealFrameUrl(normalized);
+        }
+
+        function clearOperacaoRealUrl() {
+            const input = document.getElementById('operacaoRealUrlInput');
+            if (input) input.value = '';
+            try { localStorage.removeItem(OPERACAO_REAL_URL_KEY); } catch (e) {}
+            applyOperacaoRealFrameUrl('');
+            input?.focus();
+        }
+
+        function reloadOperacaoRealFrame() {
+            const frame = document.getElementById('operacaoRealFrame');
+            if (!currentOperacaoRealUrl || !frame) return;
+            frame.src = currentOperacaoRealUrl;
+        }
+
+        function openOperacaoRealExternal() {
+            const inputUrl = normalizeOperacaoRealUrl(document.getElementById('operacaoRealUrlInput')?.value);
+            const target = currentOperacaoRealUrl || inputUrl;
+            if (!target) {
+                const feedback = document.getElementById('operacaoRealFeedback');
+                if (feedback) feedback.innerHTML = '<span class="text-amber-300 font-bold">Cole o link da plataforma antes de abrir em nova aba.</span>';
+                return;
+            }
+            window.open(target, '_blank', 'noopener,noreferrer');
+        }
+
+        function openOperacaoRealModal() {
+            if (!hasEnteredSite) {
+                showGateView('trial');
+                document.getElementById('admEntryGate')?.classList.remove('hidden');
+                return;
+            }
+            const modal = document.getElementById('operacaoRealModal');
+            modal?.classList.remove('hidden');
+            modal?.classList.add('flex');
+            renderOperacaoRealSavedLinks();
+            let saved = '';
+            try { saved = localStorage.getItem(OPERACAO_REAL_URL_KEY) || ''; } catch (e) {}
+            const input = document.getElementById('operacaoRealUrlInput');
+            if (saved && !currentOperacaoRealUrl) {
+                if (input && !input.value) input.value = saved;
+                applyOperacaoRealFrameUrl(saved);
+            } else if (!currentOperacaoRealUrl) {
+                setTimeout(() => input?.focus(), 60);
+            }
+        }
+
+        function closeOperacaoRealModal() {
+            const modal = document.getElementById('operacaoRealModal');
+            modal?.classList.add('hidden');
+            modal?.classList.remove('flex');
         }
         async function submitAdminPanelSetup() {
             const setupCode = document.getElementById('adminSetupCodeInput')?.value || '';
@@ -5909,30 +6142,33 @@
             }
         }
         async function loadAdminPanelData() {
-            if (!hasAdminSessionAuth()) return;
+            if (!leaderUnlocked && !hasAdminSessionAuth()) return;
             try {
-                const [subscribers, classes, lessons] = await Promise.all([
+                const [subRes, clsRes, lesRes] = await Promise.allSettled([
                     supabaseRpc('admin_list_subscribers', { p_password: adminPanelPassword || '' }),
                     supabaseRpc('admin_list_classes', { p_password: adminPanelPassword || '' }),
                     supabaseRpc('list_online_lessons', { p_access_token: '', p_admin_password: adminPanelPassword || '' })
                 ]);
-                adminSubscribersCache = Array.isArray(subscribers) ? subscribers : [];
-                adminClassesCache = Array.isArray(classes) ? classes : [];
-                adminOnlineLessonsCache = Array.isArray(lessons) ? lessons : [];
+                adminSubscribersCache = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
+                adminClassesCache = clsRes.status === 'fulfilled' && Array.isArray(clsRes.value) ? clsRes.value : [];
+                adminOnlineLessonsCache = lesRes.status === 'fulfilled' && Array.isArray(lesRes.value) ? lesRes.value : [];
                 renderAdminSubscribers();
                 renderAdminClasses();
                 renderAdminOnlineLessons();
-            } catch (e) {
-                const msg = String((e && e.message) || '');
-                if (adminJwtToken && !adminPanelPassword && /invalid admin password|access denied/i.test(msg)) {
-                    adminJwtToken = '';
-                    showAdminPanelContent(false);
-                    const modal = document.getElementById('subscribersPanelModal');
-                    if (modal && !modal.classList.contains('hidden')) await openSubscribersPanel();
-                    setAdminPanelFeedback('Login por e-mail OK! Digite a senha do painel abaixo para listar assinantes (ou ative verify_adm_jwt nas funções do banco).');
-                    return;
+                if (subRes.status === 'rejected' && clsRes.status === 'rejected' && lesRes.status === 'rejected') {
+                    const firstErr = subRes.reason || clsRes.reason || lesRes.reason;
+                    const msg = String((firstErr && firstErr.message) || '');
+                    if (/invalid admin password|access denied/i.test(msg)) {
+                        setAdminPanelFeedback('Painel ADM aberto sem exigir senha local. Caso o Supabase esteja configurado com senha no banco, libere as RPCs para o ADM no SQL.', true);
+                    } else {
+                        setAdminPanelFeedback(duoRpcFriendlyError(firstErr, 'Painel ADM aberto. Alguns dados do banco não responderam no momento.'));
+                    }
                 }
-                setAdminPanelFeedback(duoRpcFriendlyError(e, 'Não consegui carregar os dados do painel agora.'));
+            } catch (e) {
+                renderAdminSubscribers();
+                renderAdminClasses();
+                renderAdminOnlineLessons();
+                setAdminPanelFeedback(duoRpcFriendlyError(e, 'Painel ADM aberto.'));
             }
         }
         function setAdminSubscriberFilter(filter) {
