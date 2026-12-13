@@ -1421,13 +1421,48 @@
                         </div>
 
                         <div id="duoCentralPanel-alerts" class="duo-central-panel hidden">
-                            <div class="rounded-xl border border-white/10 bg-[#0d1525]/85 p-3.5 flex items-start gap-3">
-                                <div class="flex-1 min-w-0">
-                                    <div class="text-sm font-black text-white">Alerta de sinal forte</div>
-                                    <p class="mt-1 text-xs leading-relaxed text-slate-400">Desligado por padrão. Ao ligar, o site avisa com som curto, aviso na tela e notificação do navegador (se você permitir) somente quando surgir sinal novo válido de COMPRA/VENDA com score 80 ou mais.</p>
-                                    <div id="strongSignalAlertStatus" class="mt-2 text-[11px] font-bold text-slate-400">Alertas desligados neste aparelho.</div>
+                            <div class="rounded-2xl border border-gold/35 bg-gradient-to-br from-[#0d1525]/95 via-[#090d16]/95 to-[#06080e]/95 p-3.5 sm:p-4 space-y-3">
+                                <div class="flex items-start gap-3">
+                                    <img src="./duo-icon-512.png" alt="Logo DUO TRADER" class="w-11 h-11 rounded-2xl border border-gold/55 object-cover shrink-0 shadow-lg">
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <div class="text-sm font-black text-white">Sinal Forte • Notificações no Celular</div>
+                                            <span class="px-2 py-0.5 rounded-full bg-gold/15 border border-gold/40 text-[10px] font-mono font-black text-gold">FORA DO APP</span>
+                                        </div>
+                                        <p class="mt-1 text-xs leading-relaxed text-slate-300">
+                                            Ao ativar o <b>Sinal Forte</b>, todo sinal válido emitido pelo app envia automaticamente uma notificação no seu telefone — mesmo com você <b>fora do app</b> ou na tela bloqueada — com layout premium, logo do app e:
+                                        </p>
+                                        <div class="mt-1.5 flex flex-wrap gap-1.5 text-[10px] font-mono font-bold text-gold-light">
+                                            <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10">ATIVO</span>
+                                            <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10">COMPRA OU VENDA</span>
+                                            <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10">HORÁRIO</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" id="strongSignalAlertToggle" class="duo-switch shrink-0" role="switch" aria-checked="false" aria-label="Ativar alerta de sinal forte" onclick="toggleStrongSignalAlerts()"></button>
                                 </div>
-                                <button type="button" id="strongSignalAlertToggle" class="duo-switch" role="switch" aria-checked="false" aria-label="Ativar alerta de sinal forte" onclick="toggleStrongSignalAlerts()"></button>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+                                    <div>
+                                        <label for="strongSignalMinScoreSelect" class="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">Quando notificar no celular</label>
+                                        <select id="strongSignalMinScoreSelect" onchange="changeStrongSignalMinScore()" class="duo-admin-input text-xs">
+                                            <option value="74">Todos os sinais válidos do app (Score 74+)</option>
+                                            <option value="80">Somente sinais ultra fortes (Score 80+)</option>
+                                        </select>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2 sm:pt-4">
+                                        <button type="button" onclick="testStrongSignalNotification(0)" class="flex-1 min-h-[40px] px-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-[11px] font-black uppercase cursor-pointer hover:brightness-110">
+                                            🔔 Testar Agora
+                                        </button>
+                                        <button type="button" onclick="testStrongSignalNotification(5000)" class="flex-1 min-h-[40px] px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-[11px] font-black uppercase cursor-pointer">
+                                            📱 Testar Fora (5s)
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div id="strongSignalAlertStatus" class="rounded-xl bg-black/35 border border-white/10 px-3 py-2 text-[11px] font-bold text-slate-300">Alertas desligados neste aparelho.</div>
+                                <p class="text-[10px] leading-relaxed text-slate-400">
+                                    <b>Dica celular:</b> No Android, toque em <b>Permitir</b> quando o navegador pedir. No iPhone (iOS), toque em <b>Compartilhar → Adicionar à Tela de Início</b> e abra pelo ícone para receber notificações fora do Safari.
+                                </p>
                             </div>
                         </div>
                     </section>
@@ -2048,12 +2083,15 @@
     </div>
 
 
-    <div id="strongSignalToast" class="hidden fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-[140] w-[min(94vw,460px)] -translate-x-1/2 rounded-2xl border border-gold/55 bg-[#0c0c13]/95 backdrop-blur-md shadow-2xl p-3.5 opacity-0 pointer-events-none">
+    <div id="strongSignalToast" class="hidden fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-[140] w-[min(94vw,460px)] -translate-x-1/2 rounded-2xl border border-gold/65 bg-gradient-to-br from-[#0b0e18]/98 via-[#080a10]/98 to-[#050609]/98 backdrop-blur-xl shadow-[0_18px_50px_rgba(0,0,0,0.85)] p-3.5 opacity-0 pointer-events-none">
         <div class="flex items-start gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gold/15 border border-gold/40 text-gold flex items-center justify-center shrink-0"><i class="fa-solid fa-bell"></i></div>
-            <div class="min-w-0">
-                <div id="strongSignalToastTitle" class="text-sm font-black text-white">Sinal forte</div>
-                <div id="strongSignalToastBody" class="mt-0.5 text-xs leading-relaxed text-slate-300"></div>
+            <img src="./duo-icon-512.png" alt="DUO TRADER" class="w-12 h-12 rounded-2xl border-2 border-gold/65 object-cover shrink-0 shadow-lg">
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                    <div id="strongSignalToastTitle" class="text-xs font-black uppercase tracking-wider text-gold-light truncate">SINAL FORTE • DUO TRADER</div>
+                    <span id="strongSignalToastBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[10px] font-mono font-black text-emerald-300 shrink-0">SCORE --</span>
+                </div>
+                <div id="strongSignalToastBody" class="mt-1.5 space-y-0.5 text-xs leading-snug text-slate-200 font-mono"></div>
             </div>
         </div>
     </div>
@@ -5626,28 +5664,108 @@
             }
         }
 
-        // ----- Alerta de sinal forte -----
+        // ----- Alerta de sinal forte (Notificações no Celular com Logo + Design Top) -----
+        const STRONG_ALERTS_KEY = 'duo_trader_strong_signal_alerts_v1';
+        const STRONG_MIN_SCORE_KEY = 'duo_trader_strong_signal_min_score_v1';
+        let strongSignalLogoImgCache = null;
+
         function strongSignalAlertsEnabled() {
-            try { return localStorage.getItem('duo_trader_strong_signal_alerts_v1') === '1'; }
+            try { return localStorage.getItem(STRONG_ALERTS_KEY) === '1'; }
             catch (e) { return false; }
+        }
+        function getStrongSignalMinScore() {
+            try {
+                const v = Number(localStorage.getItem(STRONG_MIN_SCORE_KEY) || 74);
+                return v === 80 ? 80 : 74;
+            } catch (e) {
+                return 74;
+            }
+        }
+        function changeStrongSignalMinScore() {
+            const sel = document.getElementById('strongSignalMinScoreSelect');
+            const val = Number(sel?.value || 74) === 80 ? 80 : 74;
+            try { localStorage.setItem(STRONG_MIN_SCORE_KEY, String(val)); } catch (e) {}
+            syncStrongSignalAlertsToSw();
+            initStrongSignalAlertsUi();
+        }
+        function formatSignalHorarioBrt(rawTime) {
+            if (rawTime && String(rawTime).trim() && String(rawTime).trim() !== '--:--') {
+                const clean = String(rawTime).trim();
+                return clean.includes('BRT') ? clean : `${clean} (BRT)`;
+            }
+            try {
+                return new Date().toLocaleTimeString('pt-BR', {
+                    timeZone: 'America/Sao_Paulo',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }) + ' (BRT)';
+            } catch (e) {
+                return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            }
+        }
+        async function syncStrongSignalAlertsToSw() {
+            const enabled = strongSignalAlertsEnabled();
+            const minScore = getStrongSignalMinScore();
+            try {
+                if ('serviceWorker' in navigator) {
+                    const reg = await navigator.serviceWorker.ready;
+                    if (reg && reg.active) {
+                        reg.active.postMessage({
+                            type: 'DUO_SET_ALERTS_ENABLED',
+                            enabled,
+                            minScore
+                        });
+                    }
+                    if (enabled && reg && 'periodicSync' in reg) {
+                        try {
+                            await reg.periodicSync.register('duo-strong-signal-scan', { minInterval: 15 * 60 * 1000 });
+                        } catch (e) {}
+                    }
+                }
+            } catch (e) {}
         }
         function initStrongSignalAlertsUi() {
             const enabled = strongSignalAlertsEnabled();
+            const minScore = getStrongSignalMinScore();
             const toggle = document.getElementById('strongSignalAlertToggle');
+            const sel = document.getElementById('strongSignalMinScoreSelect');
             const status = document.getElementById('strongSignalAlertStatus');
             if (toggle) {
                 toggle.classList.toggle('on', enabled);
                 toggle.setAttribute('aria-checked', enabled ? 'true' : 'false');
             }
+            if (sel) sel.value = String(minScore);
             if (status) {
-                status.textContent = enabled
-                    ? 'Alertas ligados neste aparelho para sinal novo válido com score 80+. O som libera após o primeiro toque na tela.'
-                    : 'Alertas desligados neste aparelho.';
+                const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+                if (!enabled) {
+                    status.textContent = 'Alertas desligados neste aparelho. Ative o botão ao lado para receber os sinais no celular.';
+                } else if (perm === 'granted') {
+                    status.textContent = `✅ Notificações no celular ATIVAS (Score ${minScore}+) — você será avisado mesmo fora do app.`;
+                } else if (perm === 'denied') {
+                    status.textContent = '⚠️ Permissão bloqueada no navegador. Libere "Notificações" nas configurações do site no celular (cadeado da barra).';
+                } else {
+                    status.textContent = `Alertas ligados (Score ${minScore}+). Toque em "Permitir" se o celular pedir permissão.`;
+                }
             }
             if (enabled) {
                 const unlock = () => { ensureStrongSignalAudio(); };
                 window.addEventListener('pointerdown', unlock, { once: true });
+                syncStrongSignalAlertsToSw();
+                if (typeof duoAiActive !== 'undefined' && !duoAiActive && typeof toggleDuoAiEngine === 'function') {
+                    toggleDuoAiEngine();
+                }
             }
+        }
+        if (typeof document !== 'undefined' && !window.__duoSignalVisibilityBound) {
+            window.__duoSignalVisibilityBound = true;
+            document.addEventListener('visibilitychange', () => {
+                if (strongSignalAlertsEnabled()) {
+                    syncStrongSignalAlertsToSw();
+                    if (document.visibilityState === 'visible' && typeof refreshTechnicalSignals === 'function') {
+                        refreshTechnicalSignals(true);
+                    }
+                }
+            });
         }
         function ensureStrongSignalAudio() {
             try {
@@ -5662,60 +5780,310 @@
             const ctx = ensureStrongSignalAudio();
             if (!ctx) return;
             try {
-                [880, 1174.66].forEach((freq, index) => {
+                [880, 1174.66, 1396.91].forEach((freq, index) => {
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
-                    const start = ctx.currentTime + index * 0.16;
+                    const start = ctx.currentTime + index * 0.14;
                     osc.type = 'sine';
                     osc.frequency.setValueAtTime(freq, start);
                     gain.gain.setValueAtTime(0.0001, start);
-                    gain.gain.exponentialRampToValueAtTime(0.16, start + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.13);
                     osc.connect(gain).connect(ctx.destination);
                     osc.start(start);
-                    osc.stop(start + 0.16);
+                    osc.stop(start + 0.14);
                 });
             } catch (e) {}
         }
+        function loadDuoLogoImageForCard() {
+            if (strongSignalLogoImgCache && strongSignalLogoImgCache.complete) return Promise.resolve(strongSignalLogoImgCache);
+            return new Promise((resolve) => {
+                try {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => { strongSignalLogoImgCache = img; resolve(img); };
+                    img.onerror = () => resolve(null);
+                    img.src = './duo-icon-512.png';
+                } catch (e) { resolve(null); }
+            });
+        }
+        async function buildStrongSignalNotificationCardUrl(payload) {
+            try {
+                if (typeof document === 'undefined' || typeof caches === 'undefined') return './duo-logo.png';
+                const canvas = document.createElement('canvas');
+                canvas.width = 960;
+                canvas.height = 480;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return './duo-logo.png';
+
+                const isBuy = String(payload.side || 'COMPRA').toUpperCase() === 'COMPRA';
+                const accent = isBuy ? '#34d399' : '#fb7185';
+                const accentSoft = isBuy ? 'rgba(16, 185, 129, 0.22)' : 'rgba(244, 63, 94, 0.22)';
+
+                // Fundo obsidian luxo + brilho direcional
+                const bg = ctx.createLinearGradient(0, 0, 960, 480);
+                bg.addColorStop(0, '#05070c');
+                bg.addColorStop(0.55, '#0b1220');
+                bg.addColorStop(1, '#06080f');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, 960, 480);
+
+                const glow = ctx.createRadialGradient(780, 210, 30, 780, 210, 360);
+                glow.addColorStop(0, accentSoft);
+                glow.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, 0, 960, 480);
+
+                // Grade sutil institucional
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+                ctx.lineWidth = 1;
+                for (let x = 40; x < 960; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 480); ctx.stroke(); }
+                for (let y = 40; y < 480; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(960, y); ctx.stroke(); }
+
+                // Moldura dourada dupla
+                ctx.strokeStyle = '#D4AF37';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(14, 14, 932, 452);
+                ctx.strokeStyle = 'rgba(243, 229, 171, 0.28)';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(24, 24, 912, 432);
+
+                // Logo oficial DUO TRADER no topo esquerdo
+                const logo = await loadDuoLogoImageForCard();
+                if (logo) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(92, 92, 44, 0, Math.PI * 2);
+                    ctx.closePath();
+                    ctx.clip();
+                    ctx.drawImage(logo, 48, 48, 88, 88);
+                    ctx.restore();
+                    ctx.strokeStyle = '#F3E5AB';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(92, 92, 45, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Cabeçalho Marca + Score
+                ctx.fillStyle = '#F3E5AB';
+                ctx.font = 'bold 30px sans-serif';
+                ctx.fillText('DUO TRADER', 156, 86);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 20px monospace';
+                ctx.fillText('SINAL FORTE • ALERTA NO CELULAR', 156, 118);
+
+                const scoreText = payload.score ? `SCORE ${payload.score}/100` : 'SINAL FORTE';
+                ctx.fillStyle = 'rgba(212, 175, 55, 0.18)';
+                ctx.fillRect(685, 54, 226, 54);
+                ctx.strokeStyle = '#D4AF37';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(685, 54, 226, 54);
+                ctx.fillStyle = '#F3E5AB';
+                ctx.font = 'bold 24px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(scoreText, 798, 89);
+                ctx.textAlign = 'left';
+
+                // Cartão central com os 3 campos solicitados
+                ctx.fillStyle = 'rgba(8, 13, 24, 0.92)';
+                ctx.fillRect(46, 158, 868, 224);
+                ctx.strokeStyle = accent;
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(46, 158, 868, 224);
+
+                // ATIVO
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 20px monospace';
+                ctx.fillText('ATIVO:', 74, 212);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 38px sans-serif';
+                ctx.fillText(String(payload.asset || 'XAU/USD'), 200, 215);
+
+                // COMPRA OU VENDA
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 20px monospace';
+                ctx.fillText('COMPRA OU VENDA:', 74, 282);
+                ctx.fillStyle = accent;
+                ctx.font = 'bold 42px sans-serif';
+                ctx.fillText(`${isBuy ? '▲' : '▼'} ${String(payload.side || 'COMPRA').toUpperCase()}`, 326, 286);
+
+                // HORÁRIO
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 20px monospace';
+                ctx.fillText('HORÁRIO:', 74, 348);
+                ctx.fillStyle = '#F3E5AB';
+                ctx.font = 'bold 30px monospace';
+                ctx.fillText(String(payload.horario || formatSignalHorarioBrt()), 214, 350);
+
+                // Rodapé técnico
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = 'bold 19px monospace';
+                const footer = payload.footer || 'Confluência Institucional SMC • Abra o DUO TRADER para acompanhar';
+                ctx.fillText(footer.slice(0, 76), 48, 424);
+
+                const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+                if (!blob) return './duo-logo.png';
+                const cache = await caches.open('duo-trader-notify-assets');
+                await cache.put('./duo-signal-card.png', new Response(blob, {
+                    headers: { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }
+                }));
+                return `./duo-signal-card.png?v=${Date.now()}`;
+            } catch (e) {
+                return './duo-logo.png';
+            }
+        }
+        async function dispatchPhoneSignalNotification(payload) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+            const horario = formatSignalHorarioBrt(payload.horario || payload.time);
+            const side = String(payload.side || 'COMPRA').toUpperCase();
+            const isBuy = side === 'COMPRA';
+            const cardUrl = await buildStrongSignalNotificationCardUrl({ ...payload, side, horario });
+            const title = payload.title || `${isBuy ? '🟢' : '🔴'} DUO TRADER • SINAL FORTE (${side})`;
+            const lines = [
+                `ATIVO: ${payload.asset}`,
+                `COMPRA OU VENDA: ${side}`,
+                `HORÁRIO: ${horario}`
+            ];
+            if (payload.score || payload.priceText) {
+                lines.push(`${payload.score ? `Score ${payload.score}/100` : 'Sinal Institucional'}${payload.priceText ? ` • Ref ${payload.priceText}` : ''}`);
+            }
+            const options = {
+                body: lines.join('\n'),
+                icon: './duo-icon-512.png',
+                badge: './duo-emblem.png',
+                image: cardUrl,
+                tag: payload.tag || `duo-strong-${String(payload.asset || 'XAU').replace(/[^a-z0-9]/gi, '_')}-${side}`,
+                renotify: true,
+                requireInteraction: true,
+                vibrate: [240, 80, 240, 80, 360],
+                actions: [{ action: 'open_app', title: '📊 Abrir DUO TRADER' }],
+                data: { url: './index.html', asset: payload.asset, side, horario, score: payload.score || 0 }
+            };
+
+            try {
+                if ('serviceWorker' in navigator) {
+                    const reg = await navigator.serviceWorker.ready;
+                    if (reg && typeof reg.showNotification === 'function') {
+                        await reg.showNotification(title, options);
+                        return true;
+                    }
+                    if (reg && reg.active) {
+                        reg.active.postMessage({
+                            type: 'DUO_SHOW_SIGNAL_NOTIFICATION',
+                            payload: { ...payload, side, horario, cardUrl, title }
+                        });
+                        return true;
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                new Notification(title, options);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
         async function toggleStrongSignalAlerts() {
             const next = !strongSignalAlertsEnabled();
-            try { localStorage.setItem('duo_trader_strong_signal_alerts_v1', next ? '1' : '0'); } catch (e) {}
+            try { localStorage.setItem(STRONG_ALERTS_KEY, next ? '1' : '0'); } catch (e) {}
             if (next) {
                 ensureStrongSignalAudio();
                 if ('Notification' in window && Notification.permission === 'default') {
                     try { await Notification.requestPermission(); } catch (e) {}
                 }
+                if (typeof duoAiActive !== 'undefined' && !duoAiActive && typeof toggleDuoAiEngine === 'function') {
+                    toggleDuoAiEngine();
+                }
+            }
+            await syncStrongSignalAlertsToSw();
+            initStrongSignalAlertsUi();
+            if (next && 'Notification' in window && Notification.permission === 'granted') {
+                const sampleHorario = formatSignalHorarioBrt();
+                dispatchPhoneSignalNotification({
+                    asset: 'XAU/USD',
+                    side: 'COMPRA',
+                    horario: sampleHorario,
+                    score: 88,
+                    priceText: 'Exemplo Ativo',
+                    footer: 'Notificações no celular ATIVADAS ✅ Você receberá fora do app!',
+                    tag: 'duo-strong-welcome'
+                });
+            }
+        }
+        async function testStrongSignalNotification(delayMs = 0) {
+            ensureStrongSignalAudio();
+            if ('Notification' in window && Notification.permission === 'default') {
+                try { await Notification.requestPermission(); } catch (e) {}
             }
             initStrongSignalAlertsUi();
             const status = document.getElementById('strongSignalAlertStatus');
-            if (status && next) {
-                const permission = ('Notification' in window) ? Notification.permission : 'unsupported';
-                status.textContent = permission === 'granted'
-                    ? 'Alertas ligados: som, aviso na tela e notificação do navegador para score 80+.'
-                    : 'Alertas ligados com som e aviso na tela. A notificação do navegador não foi permitida neste aparelho.';
+            if (delayMs > 0 && status) {
+                status.textContent = '📱 Saia do app agora (minimize ou bloqueie a tela)! Enviando notificação de teste em 5 segundos...';
             }
+            const run = async () => {
+                const sample = lastXauTechnicalAnalysis && lastXauTechnicalAnalysis.price
+                    ? lastXauTechnicalAnalysis
+                    : { asset: 'XAU/USD', side: 'COMPRA', score: 86, price: 2658.4, stop: 2651.2, tp1: 2670.0, valid: true };
+                const side = (sample.side === 'COMPRA' || sample.side === 'VENDA') ? sample.side : 'COMPRA';
+                const horario = formatSignalHorarioBrt();
+                const priceText = sample.price ? formatPrice(sample.price) : '';
+                playStrongSignalSound();
+                showStrongSignalToast({ ...sample, side, time: horario });
+                const sent = await dispatchPhoneSignalNotification({
+                    asset: sample.asset || 'XAU/USD',
+                    side,
+                    horario,
+                    score: sample.score || 86,
+                    priceText,
+                    footer: priceText ? `Ref ${priceText} • Teste de Notificação no Celular` : 'Teste de Notificação DUO TRADER',
+                    tag: 'duo-strong-test-' + Date.now()
+                });
+                if (status) {
+                    status.textContent = sent
+                        ? '✅ Notificação enviada para a barra do celular! Veja no topo ou na tela de bloqueio.'
+                        : '⚠️ O navegador não autorizou notificações do sistema. Permita notificações nas configurações do site.';
+                }
+            };
+            if (delayMs > 0) setTimeout(run, delayMs);
+            else await run();
         }
         function showStrongSignalToast(analysis) {
             const toast = document.getElementById('strongSignalToast');
             const title = document.getElementById('strongSignalToastTitle');
+            const badge = document.getElementById('strongSignalToastBadge');
             const body = document.getElementById('strongSignalToastBody');
             if (!toast || !title || !body) return;
-            title.textContent = '🔔 Sinal forte: ' + analysis.side + ' ' + analysis.asset;
-            body.textContent = 'Score ' + analysis.score + '/100 • Ref ' + formatPrice(analysis.price) + ' • Stop ' + formatPrice(analysis.stop) + '. Confira a leitura completa antes de decidir.';
+            const side = String(analysis.side || 'COMPRA').toUpperCase();
+            const isBuy = side === 'COMPRA';
+            const horario = formatSignalHorarioBrt(analysis.horario || analysis.time);
+            title.textContent = `SINAL FORTE • DUO TRADER`;
+            if (badge) {
+                badge.textContent = `SCORE ${analysis.score || 80}/100`;
+                badge.className = `px-2 py-0.5 rounded-full text-[10px] font-mono font-black shrink-0 border ${isBuy ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-300' : 'bg-rose-500/20 border-rose-400/45 text-rose-300'}`;
+            }
+            body.innerHTML = `
+                <div><span class="text-slate-400">ATIVO:</span> <span class="font-black text-white">${escapeHtml(analysis.asset || 'XAU/USD')}</span></div>
+                <div><span class="text-slate-400">COMPRA OU VENDA:</span> <span class="font-black ${isBuy ? 'text-emerald-300' : 'text-rose-300'}">${isBuy ? '▲ COMPRA' : '▼ VENDA'}</span></div>
+                <div><span class="text-slate-400">HORÁRIO:</span> <span class="font-black text-gold-light">${escapeHtml(horario)}</span></div>
+            `;
             toast.classList.remove('hidden');
             requestAnimationFrame(() => { toast.style.opacity = '1'; });
             clearTimeout(strongSignalToastTimer);
             strongSignalToastTimer = setTimeout(() => {
                 toast.style.opacity = '0';
                 setTimeout(() => toast.classList.add('hidden'), 280);
-            }, 8000);
+            }, 9000);
         }
         function maybeStrongSignalAlert(analysis) {
             if (!hasEnteredSite || !strongSignalAlertsEnabled()) return;
-            if (!analysis || !analysis.valid || analysis.stale || analysis.score < 80) return;
-            if (analysis.side !== 'COMPRA' && analysis.side !== 'VENDA') return;
+            const minScore = getStrongSignalMinScore();
+            if (!analysis || !analysis.valid || analysis.stale || Number(analysis.score || 0) < minScore) return;
+            const side = String(analysis.side || analysis.direction || '').toUpperCase();
+            if (side !== 'COMPRA' && side !== 'VENDA') return;
             const bucket = Math.floor(Date.now() / (15 * 60 * 1000));
-            const key = analysis.asset + '|' + analysis.side + '|' + bucket;
+            const key = analysis.asset + '|' + side + '|' + bucket;
             let state = { keys: [], lastAt: 0 };
             try { state = JSON.parse(localStorage.getItem('duo_trader_strong_alert_state_v1') || '{"keys":[],"lastAt":0}'); } catch (e) {}
             const keys = Array.isArray(state.keys) ? state.keys.filter(k => {
@@ -5723,21 +6091,26 @@
                 return Number.isFinite(b) && b >= bucket - 4;
             }) : [];
             if (keys.includes(key)) return;
-            if (Date.now() - Number(state.lastAt || 0) < 5 * 60 * 1000) return;
+            if (Date.now() - Number(state.lastAt || 0) < 60 * 1000) return;
             keys.push(key);
             try {
                 localStorage.setItem('duo_trader_strong_alert_state_v1', JSON.stringify({ keys: keys.slice(-30), lastAt: Date.now() }));
             } catch (e) {}
+            const horario = formatSignalHorarioBrt(analysis.horario || analysis.time);
+            const priceText = analysis.price ? formatPrice(analysis.price) : '';
+            const stopText = analysis.stop ? formatPrice(analysis.stop) : '';
+            const tp1Text = analysis.tp1 ? formatPrice(analysis.tp1) : '';
             playStrongSignalSound();
-            showStrongSignalToast(analysis);
-            try {
-                if ('Notification' in window && Notification.permission === 'granted') {
-                    new Notification('DUO TRADER • Sinal forte ' + analysis.side + ' ' + analysis.asset, {
-                        body: 'Score ' + analysis.score + '/100. Confira a leitura completa no site. Sem promessa de lucro.',
-                        tag: 'duo-strong-' + key
-                    });
-                }
-            } catch (e) {}
+            showStrongSignalToast({ ...analysis, side, horario });
+            dispatchPhoneSignalNotification({
+                asset: analysis.asset,
+                side,
+                horario,
+                score: analysis.score,
+                priceText,
+                footer: priceText ? `Ref ${priceText}${stopText ? ` • Stop ${stopText}` : ''}${tp1Text ? ` • TP1 ${tp1Text}` : ''}` : '',
+                tag: 'duo-strong-' + key
+            });
         }
 
         // ----- Agenda pública -----
@@ -7386,6 +7759,7 @@
                     st.lastCandleTime = analysis.m15CandleTime;
                     st.cooldownUntil = now + SLOT_ROBOT_COOLDOWN_MS;
                     st.status = 'ACTIVE_ORDER';
+                    if (typeof maybeStrongSignalAlert === 'function') maybeStrongSignalAlert(analysis);
                 } else {
                     st.status = 'WAIT';
                     if (analysis.valid && !newCandle) {
@@ -8955,7 +9329,10 @@
                     if (!meta || !meta.product) continue;
                     try {
                         const res = await analyzeAsset({ asset, product: meta.product, reference: 'Coinbase ' + meta.product });
-                        if (res) botsRoomState.latestAnalyses.set(asset, res);
+                        if (res) {
+                            botsRoomState.latestAnalyses.set(asset, res);
+                            if (typeof maybeStrongSignalAlert === 'function') maybeStrongSignalAlert(res);
+                        }
                     } catch (e) {}
                 }
             }
