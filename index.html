@@ -32,8 +32,11 @@
     <!-- TradingView Widget Script -->
     <script defer src="https://s3.tradingview.com/tv.js"></script>
 
-    <!-- Backend em tempo real (presença/chat) e vídeo da Live -->
+    <!-- Backend em tempo real (presença/chat) -->
     <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+    <!-- Motor 3D Isométrico para Sala BOTS AO VIVO -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
     <!-- FontAwesome & Google Fonts -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -378,45 +381,72 @@
             0% { transform: scale(.94); opacity: .9; }
             100% { transform: scale(1.22); opacity: 0; }
         }
-        #fullScreenLiveModal {
-            background:
-                linear-gradient(rgba(3,3,6,.76), rgba(3,3,6,.88)),
-                var(--live-wallpaper, none) center / cover no-repeat,
-                #060609;
+        /* ===== Sala 3D BOTS AO VIVO (exclusiva ao clicar no botão) ===== */
+        #botsLiveRoomModal {
+            background: radial-gradient(circle at 50% 42%, #111827 0%, #06080f 65%, #030407 100%);
         }
-        #fullScreenLiveModal header {
-            background: linear-gradient(180deg, rgba(6,6,9,.85) 0%, rgba(6,6,9,.35) 75%, transparent 100%) !important;
+        #botsRoomCanvasWrap {
+            touch-action: none;
+            cursor: grab;
         }
-        #liveSidebar {
-            background: rgba(11,11,18,.94) !important;
-            backdrop-filter: blur(20px);
-            display: none;
+        #botsRoomCanvasWrap:active {
+            cursor: grabbing;
         }
-        #liveSidebar.live-sidebar-open {
-            display: flex;
+        .bot-signal-bubble {
             position: absolute;
-            top: 4rem;
-            right: 0.6rem;
-            bottom: 4.5rem;
-            width: min(92vw, 370px);
-            z-index: 45;
-            border-radius: 1.5rem;
-            border: 1px solid rgba(212,175,55,.28);
-            box-shadow: -18px 0 48px rgba(0,0,0,.72);
+            transform: translate(-50%, -100%);
+            min-width: 158px;
+            max-width: 215px;
+            border-radius: 1rem;
+            padding: 0.45rem 0.65rem;
+            background: rgba(9, 12, 22, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(212, 175, 55, 0.55);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72), 0 0 18px rgba(212, 175, 55, 0.16);
+            pointer-events: auto;
+            cursor: pointer;
+            transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            animation: botBubbleFloat 3.2s ease-in-out infinite;
         }
-        .meet-tile.meet-speaking { border-color: #34d399; box-shadow: 0 0 0 2px rgba(52,211,153,.55), 0 0 28px rgba(52,211,153,.25); }
-        .meet-reaction-float {
-            position: absolute; bottom: 110px; right: 16px; font-size: 2.3rem; pointer-events: none; z-index: 40;
-            animation: meetReactionFloat 2.4s ease-out forwards; filter: drop-shadow(0 6px 14px rgba(0,0,0,.65));
+        .bot-signal-bubble:hover {
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85), 0 0 24px rgba(34, 211, 238, 0.28);
+            border-color: rgba(34, 211, 238, 0.85);
+            z-index: 35 !important;
         }
-        @keyframes meetReactionFloat {
-            0% { transform: translateY(0) translateX(0) scale(.6); opacity: 0; }
-            18% { opacity: 1; transform: translateY(-45px) translateX(-10px) scale(1.18); }
-            60% { opacity: .95; transform: translateY(-170px) translateX(10px) scale(1.05); }
-            100% { transform: translateY(-320px) translateX(-8px) scale(.9); opacity: 0; }
+        .bot-signal-bubble.bot-bubble-buy {
+            border-color: rgba(52, 211, 153, 0.85);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75), 0 0 22px rgba(16, 185, 129, 0.28);
+        }
+        .bot-signal-bubble.bot-bubble-sell {
+            border-color: rgba(251, 113, 133, 0.85);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75), 0 0 22px rgba(244, 63, 94, 0.28);
+        }
+        .bot-signal-bubble::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: -7px;
+            width: 12px;
+            height: 12px;
+            transform: translateX(-50%) rotate(45deg);
+            background: rgba(9, 12, 22, 0.96);
+            border-right: 1.5px solid inherit;
+            border-bottom: 1.5px solid inherit;
+            border-color: inherit;
+            border-top: 0;
+            border-left: 0;
+        }
+        @keyframes botBubbleFloat {
+            0%, 100% { margin-top: 0px; }
+            50% { margin-top: -5px; }
         }
         @media (max-width: 640px) {
-            .meet-control { width: 2.65rem; height: 2.65rem; font-size: .95rem; }
+            .bot-signal-bubble {
+                min-width: 128px;
+                max-width: 162px;
+                padding: 0.35rem 0.5rem;
+                border-radius: 0.8rem;
+            }
         }
         @media (max-width: 380px) {
             .hero-person-subtitle {
@@ -1017,10 +1047,10 @@
                             <span id="membersOnlineBadge" class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-mono font-black text-emerald-300">0</span>
                         </button>
 
-                        <button type="button" id="btnLivePortal" onclick="openFullScreenLive()"
-                                class="duo-tech-btn duo-tech-btn-cyan px-3.5 py-1.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/45 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
-                            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                            <span>LIVE</span>
+                        <button type="button" id="btnLivePortal" onclick="openBotsLiveRoom()"
+                                class="duo-tech-btn duo-tech-btn-cyan px-3.5 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
+                            <i class="fa-solid fa-robot text-cyan-300 animate-pulse text-xs"></i>
+                            <span>BOTS AO VIVO</span>
                         </button>
 
                         <button type="button" id="btnSubscribersAdmOnly" onclick="openSubscribersPanel()"
@@ -1212,9 +1242,9 @@
                                 </div>
                                 <div class="shrink-0 flex flex-wrap sm:flex-col items-start sm:items-end gap-2">
                                     <div id="agendaCountdown" class="inline-flex px-3 py-1 rounded-full bg-gold/10 border border-gold/35 text-[11px] font-mono font-black text-gold-light">--</div>
-                                    <button type="button" onclick="openFullScreenLive()" class="min-h-[42px] px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer hover:brightness-110 shadow-lg flex items-center gap-1.5">
-                                        <i class="fa-solid fa-tower-broadcast"></i>
-                                        <span>Entrar na Live</span>
+                                    <button type="button" onclick="openBotsLiveRoom()" class="min-h-[42px] px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer hover:brightness-110 shadow-lg flex items-center gap-1.5">
+                                        <i class="fa-solid fa-robot"></i>
+                                        <span>BOTS AO VIVO</span>
                                     </button>
                                 </div>
                             </div>
@@ -1550,12 +1580,12 @@
                                 <span class="block text-[10px] text-slate-400 truncate">Planilha de banca</span>
                             </span>
                         </button>
-                        <button type="button" onclick="openFullScreenLive()"
-                                class="min-h-[54px] rounded-xl bg-[#131b2e] border border-rose-400/40 px-3 py-2 text-left flex items-center gap-2.5 cursor-pointer active:scale-[0.98]">
-                            <span class="w-9 h-9 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-tower-broadcast"></i></span>
+                        <button type="button" onclick="openBotsLiveRoom()"
+                                class="min-h-[54px] rounded-xl bg-[#131b2e] border border-cyan-400/45 px-3 py-2 text-left flex items-center gap-2.5 cursor-pointer active:scale-[0.98]">
+                            <span class="w-9 h-9 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-robot"></i></span>
                             <span class="min-w-0">
-                                <span class="block text-xs font-black text-white truncate">DUO LIVE</span>
-                                <span class="block text-[10px] text-slate-400 truncate">Transmissão ao vivo</span>
+                                <span class="block text-xs font-black text-white truncate">BOTS AO VIVO</span>
+                                <span class="block text-[10px] text-cyan-300 truncate">Sala 3D de sinais</span>
                             </span>
                         </button>
                         <button type="button" onclick="openIaXauUsdPortal()"
@@ -2206,7 +2236,7 @@
                     <div class="grid sm:grid-cols-3 gap-2 text-[11px] text-slate-300">
                         <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">Painel ADM protegido</b>A lista de assinantes, agenda e aulas exigem a senha do painel no Supabase.</div>
                         <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">Sessões validadas</b>Assinantes bloqueados ou com cache forjado têm o acesso derrubado pelo servidor.</div>
-                        <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">Convite Live por sessão</b>Link gerado ao vivo para entrar na DUO Live sem código fixo.</div>
+                        <div class="rounded-xl bg-[#0a0a0f]/80 border border-white/10 p-2.5"><b class="text-white block">Sala 3D • Bots ao Vivo</b>4 robôs operando em tempo real com balões de sinais enviados à tela principal.</div>
                     </div>
                 </section>
                 <section class="space-y-3">
@@ -2262,201 +2292,13 @@
     </div>
 </div>
 
-<!-- ===================================================================== -->
-<!-- ===================================================================== -->
-<!-- TELA CHEIA: DUO LIVE INSPIRADO NO TIKTOK LIVE (GRAVAR + TELA + CHAT)  -->
-<!-- ===================================================================== -->
-    <div id="fullScreenLiveModal" class="hidden fixed inset-0 z-[110] w-full h-[100dvh] bg-[#060609] flex flex-col overflow-hidden">
-        <div id="liveRemoteAudioPool" class="hidden" aria-hidden="true"></div>
-
-        <div class="relative flex-1 flex flex-col lg:flex-row lg:p-3 lg:gap-3 min-h-0 overflow-hidden">
-            <div class="relative flex-1 min-w-0 flex flex-col overflow-hidden lg:rounded-3xl lg:border lg:border-white/10 lg:bg-black/75 lg:shadow-2xl">
-                <header class="absolute top-0 left-0 right-0 px-3 sm:px-5 pt-[max(0.65rem,env(safe-area-inset-top))] lg:pt-3.5 pb-3 flex items-center justify-between gap-2 z-30 pointer-events-none">
-                    <div class="pointer-events-auto flex items-center gap-2 min-w-0 px-2 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 shadow-lg max-w-[62%] sm:max-w-md">
-                        <div id="liveHostAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#F3E5AB] to-[#AA8220] ring-2 ring-[#fe2c55] text-obsidian text-xs font-black flex items-center justify-center shrink-0">DUO</div>
-                        <div class="min-w-0 pr-1">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-xs sm:text-sm font-black text-white tracking-tight truncate">DUO LIVE</span>
-                                <span class="tiktok-live-badge inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-black text-white uppercase shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>LIVE</span>
-                                <span id="liveRoleBadge" class="hidden sm:inline px-1.5 py-0.5 rounded-full bg-gold/15 border border-gold/40 text-[9px] font-mono font-black text-gold shrink-0">ADM</span>
-                                <span id="liveRecIndicator" class="hidden shrink-0 items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-600/85 border border-rose-300/60 text-white text-[9px] font-black"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>REC <span id="liveRecTimer">00:00</span></span>
-                            </div>
-                            <p class="text-[10px] text-slate-300/90 font-mono truncate flex items-center gap-1.5">
-                                <span id="liveDurationTimer">00:00:00</span>
-                                <span>•</span>
-                                <span id="liveBackendStatus" class="truncate text-slate-300">Ao vivo</span>
-                            </p>
-                        </div>
-                    </div>
-                    <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
-                        <button type="button" id="btnLiveAudioStatus" onclick="unlockAllLiveRemoteAudio(true); showLiveToast('🔊 Áudio da Live ativado!')" title="Ativar/verificar áudio dos participantes"
-                                class="h-9 px-2.5 rounded-full bg-black/55 hover:bg-emerald-500/20 backdrop-blur-md border border-emerald-400/40 text-emerald-300 text-xs font-black flex items-center gap-1 cursor-pointer transition">
-                            <i class="fa-solid fa-volume-high text-[11px]"></i>
-                            <span class="hidden sm:inline text-[10px]">Som</span>
-                        </button>
-                        <button type="button" onclick="toggleLiveSidebar()" title="Espectadores e Chat"
-                                class="lg:hidden relative h-9 px-2.5 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-white/15 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer transition">
-                            <i class="fa-solid fa-eye text-[11px] text-gold"></i>
-                            <span id="liveParticipantCount">1</span>
-                            <span id="liveChatUnreadTopDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#fe2c55] border border-[#060609]"></span>
-                        </button>
-                        <button type="button" id="btnLiveRecordings" onclick="openLiveRecordings()" title="Lives gravadas e aulas"
-                                class="hidden w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-gold/40 text-gold items-center justify-center cursor-pointer transition">
-                            <i class="fa-solid fa-folder-open text-xs"></i>
-                        </button>
-                        <button type="button" id="btnCopyLiveInvite" onclick="copyLiveInviteLink()" title="Compartilhar link da Live"
-                                class="w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-white/15 text-white flex items-center justify-center cursor-pointer transition">
-                            <i class="fa-solid fa-share text-xs"></i>
-                        </button>
-                        <button type="button" onclick="closeFullScreenLive()" aria-label="Sair da Live" title="Sair da Live"
-                                class="w-9 h-9 rounded-full bg-black/60 hover:bg-rose-600/80 backdrop-blur-md border border-white/15 text-white flex items-center justify-center cursor-pointer transition">
-                            <i class="fa-solid fa-xmark text-sm"></i>
-                        </button>
-                    </div>
-                </header>
-
-                <div id="liveReactionLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-40"></div>
-                <div id="liveToast" class="hidden absolute left-1/2 top-16 -translate-x-1/2 z-50 max-w-[90%] px-4 py-2 rounded-full bg-[#12121b]/95 border border-gold/45 text-white text-xs font-bold text-center shadow-2xl backdrop-blur-md"></div>
-                <div id="liveSpeakingBanner" class="hidden absolute left-3 top-16 z-30 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/55 text-emerald-200 text-[11px] font-black backdrop-blur-md flex items-center gap-1.5 shadow-lg">
-                    <span class="wa-voice-bars"><span></span><span></span><span></span></span>
-                    <span id="liveSpeakingBannerText">Falando...</span>
-                </div>
-                <button type="button" id="liveAudioUnlockPill" onclick="unlockAllLiveRemoteAudio(true)"
-                        class="hidden absolute left-1/2 top-28 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase tracking-wide shadow-2xl cursor-pointer hover:brightness-110 flex items-center gap-2">
-                    <i class="fa-solid fa-volume-high"></i> Toque para ativar o áudio da Live
-                </button>
-
-                <section class="relative flex-1 min-w-0 flex flex-col overflow-hidden">
-                    <div id="liveVideoGrid" class="wa-meet-solo flex-1 min-h-0">
-                        <div id="localLiveTile" onclick="handleLiveTileClick(this)" class="meet-tile">
-                            <video id="liveStageVideo" autoplay playsinline muted class="hidden meet-ultra-filter"></video>
-                            <div id="liveUltraBadge" class="hidden absolute left-3 top-24 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-gold/45 text-[10px] font-mono font-black text-gold-light">LIVE HD</div>
-                            <button type="button" id="localLiveFlipBtn" onclick="event.stopPropagation(); flipLiveCamera()" aria-label="Virar câmera"
-                                    class="hidden absolute right-3 top-16 w-9 h-9 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-white items-center justify-center text-xs cursor-pointer hover:border-gold/50 z-20">
-                                <i class="fa-solid fa-camera-rotate"></i>
-                            </button>
-                            <div id="liveStagePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center pb-24 lg:pb-6">
-                                <div id="localLiveAvatar" class="wa-avatar-pulse wa-pip-avatar w-24 h-24 rounded-full bg-gradient-to-br from-[#F3E5AB] to-[#AA8220] text-obsidian text-2xl font-black flex items-center justify-center shadow-2xl ring-4 ring-[#fe2c55]/70">ADM</div>
-                                <div>
-                                    <div id="localLiveName" class="font-black text-white text-base sm:text-lg">Você</div>
-                                    <div class="wa-pip-sub text-xs text-slate-300 mt-0.5">Ligue a câmera, compartilhe sua tela ou grave a Live</div>
-                                </div>
-                            </div>
-                            <div class="hidden">
-                                <span id="localLiveVoiceBars" class="wa-voice-bars hidden"><span></span><span></span><span></span></span>
-                                <span id="localLiveLabel" class="truncate">Você</span>
-                                <span id="localLiveHand" class="hidden">✋</span>
-                                <div id="localLiveMicBadge"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Janelinhas flutuantes estilo TikTok para câmeras dos clientes/convidados na tela principal -->
-                    <div id="liveGuestPipRail" class="hidden absolute right-2.5 lg:right-4 top-16 z-25 flex flex-col gap-2 max-h-[55dvh] overflow-y-auto pointer-events-auto"></div>
-
-                    <!-- Feed flutuante de comentários estilo TikTok Live (mobile) -->
-                    <div id="liveStageComments" class="lg:hidden tiktok-live-comments pointer-events-none absolute left-3 right-20 bottom-3 max-h-[30dvh] overflow-y-auto flex flex-col gap-1.5 z-20 pr-1"></div>
-
-                    <!-- Barra de ações: vertical à direita no mobile / barra estúdio horizontal abaixo do vídeo no PC -->
-                    <div class="absolute right-2.5 bottom-3 z-30 flex flex-col items-center gap-2.5 lg:static lg:w-full lg:flex-row lg:justify-center lg:items-center lg:gap-5 lg:px-5 lg:py-2.5 lg:bg-[#0c0c15]/95 lg:border-t lg:border-white/10">
-                        <div class="flex flex-col items-center">
-                            <button type="button" onclick="sendLiveReaction('❤️')" aria-label="Curtir Live" class="meet-control !border-rose-400/40 text-rose-400 hover:!bg-rose-500/20">
-                                <i class="fa-solid fa-heart"></i>
-                            </button>
-                            <span class="tiktok-rail-label">Curtir</span>
-                        </div>
-                        <div class="flex flex-col items-center">
-                            <button type="button" id="btnShareScreenLive" onclick="toggleScreenShareLive()" aria-label="Compartilhar tela" class="meet-control">
-                                <i class="fa-solid fa-display"></i>
-                            </button>
-                            <span class="tiktok-rail-label">Tela</span>
-                        </div>
-                        <div class="flex flex-col items-center">
-                            <button type="button" id="btnRecordLive" onclick="toggleLiveRecording()" aria-label="Gravar Live" title="Gravar Live" class="meet-control !border-rose-400/50 text-rose-400">
-                                <i class="fa-solid fa-record-vinyl"></i>
-                            </button>
-                            <span id="btnRecordLiveLabel" class="tiktok-rail-label">Gravar</span>
-                        </div>
-                        <div class="flex flex-col items-center">
-                            <button type="button" id="btnToggleCamLive" onclick="toggleCamLive()" aria-label="Câmera" class="meet-control meet-control-off">
-                                <i class="fa-solid fa-video-slash"></i>
-                            </button>
-                            <span class="tiktok-rail-label">Câmera</span>
-                        </div>
-                        <div class="flex flex-col items-center">
-                            <button type="button" id="btnToggleMicLive" onclick="toggleMicLive()" aria-label="Microfone" class="meet-control meet-control-muted-alert">
-                                <i class="fa-solid fa-microphone-slash"></i>
-                            </button>
-                            <span class="tiktok-rail-label">Mic</span>
-                        </div>
-                        <div class="flex flex-col items-center">
-                            <button type="button" id="btnLiveMoreTray" onclick="toggleLiveMoreTray()" aria-label="Mais opções" class="meet-control">
-                                <i class="fa-solid fa-ellipsis"></i>
-                            </button>
-                            <span class="tiktok-rail-label">Mais</span>
-                        </div>
-                        <div class="hidden lg:flex flex-col items-center">
-                            <button type="button" onclick="toggleLiveFullscreen()" aria-label="Tela cheia" class="meet-control">
-                                <i class="fa-solid fa-expand"></i>
-                            </button>
-                            <span class="tiktok-rail-label">Tela cheia</span>
-                        </div>
-                        <div class="hidden lg:flex flex-col items-center">
-                            <button type="button" onclick="closeFullScreenLive()" aria-label="Sair da Live" class="meet-control !bg-rose-600/90 hover:!bg-rose-500 !border-rose-400/50 text-white">
-                                <i class="fa-solid fa-power-off"></i>
-                            </button>
-                            <span class="tiktok-rail-label">Sair</span>
-                        </div>
-                    </div>
-                </section>
-            </div>
-
-            <aside id="liveSidebar" class="w-80 xl:w-96 shrink-0 flex-col min-h-0">
-                <div class="p-3 border-b border-white/10 flex items-center gap-2">
-                    <div class="flex-1 grid grid-cols-2 gap-1 p-1 rounded-full bg-[#171722] border border-white/10">
-                        <button type="button" id="liveTabParticipants" onclick="setLiveSidebarTab('participants')" class="min-h-[36px] rounded-full text-slate-200 text-xs font-black cursor-pointer transition">Espectadores (<span id="liveSidebarViewerCount">1</span>)</button>
-                        <button type="button" id="liveTabChat" onclick="setLiveSidebarTab('chat')" class="relative min-h-[36px] rounded-full bg-gold text-obsidian text-xs font-black cursor-pointer transition">Chat ao vivo <span id="liveChatUnreadBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black items-center justify-center">0</span></button>
-                    </div>
-                    <button type="button" onclick="toggleLiveSidebar(false)" aria-label="Fechar painel" class="lg:hidden w-9 h-9 rounded-full bg-[#171722] border border-white/10 text-white cursor-pointer flex items-center justify-center hover:border-gold/40"><i class="fa-solid fa-xmark text-sm"></i></button>
-                </div>
-                <div id="liveParticipantsPanel" class="hidden flex-1 overflow-y-auto p-3 space-y-4 min-h-0">
-                    <div>
-                        <div class="text-[11px] font-black uppercase tracking-wider text-rose-400 mb-2">Na Live agora</div>
-                        <div id="liveParticipantsList" class="space-y-2"></div>
-                    </div>
-                    <div>
-                        <div class="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2">Online no portal</div>
-                        <div id="liveOnlineOutsideList" class="space-y-2"></div>
-                    </div>
-                </div>
-                <div id="liveChatPanel" class="flex-1 flex flex-col min-h-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-                    <div id="liveChatMessages" class="flex-1 space-y-2 overflow-y-auto pr-1 text-xs mb-2 min-h-0 flex flex-col"></div>
-                    <div class="flex gap-1 mb-2 overflow-x-auto pb-1">
-                        <button type="button" onclick="insertLiveEmoji('🔥')" class="shrink-0 w-9 h-9 rounded-full bg-[#171722] border border-white/10 text-base cursor-pointer">🔥</button>
-                        <button type="button" onclick="insertLiveEmoji('🚀')" class="shrink-0 w-9 h-9 rounded-full bg-[#171722] border border-white/10 text-base cursor-pointer">🚀</button>
-                        <button type="button" onclick="insertLiveEmoji('👏')" class="shrink-0 w-9 h-9 rounded-full bg-[#171722] border border-white/10 text-base cursor-pointer">👏</button>
-                        <button type="button" onclick="insertLiveEmoji('❤️')" class="shrink-0 w-9 h-9 rounded-full bg-[#171722] border border-white/10 text-base cursor-pointer">❤️</button>
-                        <button type="button" onclick="insertLiveEmoji('😂')" class="shrink-0 w-9 h-9 rounded-full bg-[#171722] border border-white/10 text-base cursor-pointer">😂</button>
-                        <button type="button" onclick="insertLiveEmoji('👍')" class="shrink-0 w-9 h-9 rounded-full bg-[#171722] border border-white/10 text-base cursor-pointer">👍</button>
-                        <button type="button" onclick="insertLiveEmoji('💰')" class="shrink-0 w-9 h-9 rounded-full bg-[#171722] border border-white/10 text-base cursor-pointer">💰</button>
-                        <button type="button" onclick="insertLiveEmoji('📈')" class="shrink-0 w-9 h-9 rounded-full bg-[#171722] border border-white/10 text-base cursor-pointer">📈</button>
-                    </div>
-                    <form onsubmit="sendLiveChatMessage(event)" class="flex items-center gap-2">
-                        <input type="text" id="liveChatInput" maxlength="500" placeholder="Comentar na Live..."
-                               class="flex-1 min-w-0 min-h-[44px] bg-[#14141f] border border-white/15 focus:border-gold rounded-full px-4 py-2 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none">
-                        <button type="submit" aria-label="Enviar mensagem" class="w-11 h-11 shrink-0 rounded-full bg-gold text-obsidian font-black cursor-pointer flex items-center justify-center shadow-lg hover:brightness-110"><i class="fa-solid fa-paper-plane text-sm"></i></button>
-                    </form>
-                </div>
-            </aside>
-        </div>
-
         <div id="liveRecordingsPanel" class="hidden fixed inset-0 z-[130] bg-black/80 backdrop-blur-sm items-center justify-center p-3">
             <div class="w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-3xl bg-[#0c0c12] border border-gold/35 p-4 sm:p-5 shadow-2xl">
                 <div class="flex items-center justify-between gap-3 mb-1">
-                    <h3 class="text-white font-black text-base">📁 Lives gravadas &amp; Aulas</h3>
+                    <h3 class="text-white font-black text-base">📁 Aulas gravadas &amp; Online 24h</h3>
                     <button type="button" onclick="closeLiveRecordings()" aria-label="Fechar" class="w-11 h-11 rounded-xl bg-[#171722] border border-white/10 text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
                 </div>
-                <p class="text-[11px] text-slate-400 mb-3">Todas as Lives e aulas gravadas ficam salvas aqui. Toque em assistir ou baixar.</p>
+                <p class="text-[11px] text-slate-400 mb-3">Aulas e gravações salvas disponíveis para assistir ou baixar.</p>
                 <video id="liveRecordingPlayer" controls playsinline class="hidden w-full rounded-2xl bg-black mb-3" style="max-height:46dvh"></video>
 
                 <section class="mb-4 rounded-3xl border border-gold/35 bg-gold/[0.045] p-3.5 sm:p-4 space-y-3">
@@ -2478,57 +2320,70 @@
                     <div id="onlineLessonsFeedback" class="hidden text-xs font-bold text-amber-300"></div>
                     <div id="onlineLessonsList" class="space-y-2"></div>
                 </section>
-                <h4 class="text-white font-black text-sm mb-2">📁 Gravações da Live &amp; Aulas neste aparelho</h4>
+                <h4 class="text-white font-black text-sm mb-2">📁 Gravações neste aparelho</h4>
                 <div id="liveRecordingsList" class="space-y-2"></div>
             </div>
         </div>
 
-        <div id="liveMoreTray" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 wa-meet-tray w-[92vw] max-w-[400px] rounded-3xl p-3.5 space-y-3">
-            <div id="liveReactionBar" class="flex items-center justify-between gap-1 px-1">
-                <button type="button" onclick="sendLiveReaction('🔥'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">🔥</button>
-                <button type="button" onclick="sendLiveReaction('🚀'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">🚀</button>
-                <button type="button" onclick="sendLiveReaction('👏'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">👏</button>
-                <button type="button" onclick="sendLiveReaction('❤️'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">❤️</button>
-                <button type="button" onclick="sendLiveReaction('😂'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">😂</button>
-                <button type="button" onclick="sendLiveReaction('👍'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">👍</button>
-                <button type="button" onclick="sendLiveReaction('💰'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">💰</button>
-                <button type="button" onclick="sendLiveReaction('📈'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">📈</button>
+<!-- ===================================================================== -->
+<!-- TELA EXCLUSIVA: SALA 3D BOTS AO VIVO (SÓ VISUALIZADA AQUI DENTRO)      -->
+<!-- ===================================================================== -->
+    <div id="botsLiveRoomModal" class="hidden fixed inset-0 z-[115] w-full h-[100dvh] flex flex-col overflow-hidden">
+        <!-- Barra Superior com Botão Voltar + Controles de Câmera -->
+        <header class="relative shrink-0 px-3 sm:px-5 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2.5 bg-[#070910]/95 border-b border-gold/30 backdrop-blur-xl flex flex-wrap items-center justify-between gap-2 z-30">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button type="button" id="btnBotsRoomBack" onclick="closeBotsLiveRoom()"
+                        class="min-h-[40px] px-3.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] hover:brightness-110 text-obsidian text-xs font-black uppercase tracking-wide flex items-center gap-1.5 cursor-pointer shadow-lg shrink-0">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Voltar</span>
+                </button>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs sm:text-sm font-black text-white tracking-tight truncate">SALA 3D • BOTS AO VIVO</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[9px] font-mono font-black text-emerald-300 uppercase shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>ONLINE
+                        </span>
+                    </div>
+                    <p id="botsRoomSubtitle" class="text-[10px] sm:text-[11px] text-slate-400 font-mono truncate">4 Bots operando nos terminais • Sinais transmitidos para a Tela Principal</p>
+                </div>
             </div>
-            <div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
-                <button type="button" id="btnRaiseHandLive" onclick="toggleRaiseHandLive(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
-                    <i class="fa-solid fa-hand text-sm"></i><span>Levantar mão</span>
-                </button>
-                <button type="button" onclick="flipLiveCamera(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
-                    <i class="fa-solid fa-camera-rotate text-sm"></i><span>Virar câmera</span>
-                </button>
-                <button type="button" onclick="toggleLiveFullscreen(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
-                    <i class="fa-solid fa-expand text-sm"></i><span>Tela cheia</span>
-                </button>
-                <button type="button" onclick="openLiveRecordings(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
-                    <i class="fa-solid fa-folder-open text-sm text-gold"></i><span>Lives gravadas</span>
-                </button>
-                <a href="https://leonardo2jr.github.io/EYES-OF-GOD--TRADE/" target="_blank" rel="noopener" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px] no-underline">
-                    <i class="fa-brands fa-chrome text-sm text-gold"></i><span>Abrir Chrome</span>
-                </a>
-                <button type="button" onclick="copyLiveInviteLink(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
-                    <i class="fa-solid fa-share-nodes text-sm text-gold"></i><span>Convidar</span>
-                </button>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <button type="button" data-bot-cam="iso" onclick="setBotsRoomCamera('iso')" class="bots-cam-btn px-2.5 py-1.5 rounded-lg bg-gold text-obsidian text-[11px] font-black cursor-pointer shrink-0">Isométrica</button>
+                <button type="button" data-bot-cam="0" onclick="setBotsRoomCamera(0)" class="bots-cam-btn px-2.5 py-1.5 rounded-lg bg-[#141926] border border-white/15 text-slate-200 hover:border-gold/50 text-[11px] font-bold cursor-pointer shrink-0">XAU</button>
+                <button type="button" data-bot-cam="1" onclick="setBotsRoomCamera(1)" class="bots-cam-btn px-2.5 py-1.5 rounded-lg bg-[#141926] border border-white/15 text-slate-200 hover:border-gold/50 text-[11px] font-bold cursor-pointer shrink-0">BTC</button>
+                <button type="button" data-bot-cam="2" onclick="setBotsRoomCamera(2)" class="bots-cam-btn px-2.5 py-1.5 rounded-lg bg-[#141926] border border-white/15 text-slate-200 hover:border-gold/50 text-[11px] font-bold cursor-pointer shrink-0">SOL</button>
+                <button type="button" data-bot-cam="3" onclick="setBotsRoomCamera(3)" class="bots-cam-btn px-2.5 py-1.5 rounded-lg bg-[#141926] border border-white/15 text-slate-200 hover:border-gold/50 text-[11px] font-bold cursor-pointer shrink-0">ETH</button>
+                <button type="button" id="btnBotsAutoTour" onclick="toggleBotsAutoTour()" class="px-2.5 py-1.5 rounded-lg bg-[#141926] border border-cyan-400/40 text-cyan-300 text-[11px] font-bold cursor-pointer shrink-0"><i class="fa-solid fa-video mr-1"></i>Tour</button>
+                <button type="button" onclick="forceBotsScanAndTransmit()" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-[11px] font-black cursor-pointer shrink-0"><i class="fa-solid fa-satellite-dish mr-1"></i>Varredura</button>
+            </div>
+        </header>
+
+        <!-- Palco 3D + Balões Flutuantes de Sinais Acima dos Bots -->
+        <div class="relative flex-1 min-h-0 overflow-hidden">
+            <div id="botsRoomCanvasWrap" class="absolute inset-0 w-full h-full"></div>
+            <div id="botsSignalBubblesLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+
+            <!-- Toast de Transmissão para Tela Principal -->
+            <div id="botsRoomToast" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-[#0b121e]/95 border border-emerald-400/60 text-emerald-200 text-xs font-black shadow-2xl backdrop-blur-md text-center max-w-[92vw]"></div>
+
+            <!-- Legenda discreta de interação -->
+            <div class="hidden sm:flex absolute left-3 bottom-3 z-25 px-3 py-1.5 rounded-full bg-black/60 border border-white/10 text-[10px] font-mono text-slate-300 backdrop-blur-md items-center gap-2 pointer-events-none">
+                <i class="fa-solid fa-hand-pointer text-gold"></i>
+                <span>Arraste para girar a sala 3D • Toque em um Bot ou Balão para transmitir o sinal na Tela Principal</span>
             </div>
         </div>
 
-        <footer class="lg:hidden relative shrink-0 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col items-center z-30 wa-meet-dock">
-            <!-- Barra inferior mobile estilo TikTok Live (Comentar + Reações + Chat + Sair) -->
-            <div class="w-full max-w-4xl flex items-center gap-2">
-                <form onsubmit="sendLiveChatMessage(event, 'liveQuickChatInput')" class="flex-1 min-w-0 flex items-center gap-1.5 bg-white/10 border border-white/15 focus-within:border-gold/60 rounded-full pl-3.5 pr-1.5 py-1 backdrop-blur-md">
-                    <input type="text" id="liveQuickChatInput" maxlength="500" placeholder="Comentar na live..."
-                           class="flex-1 min-w-0 bg-transparent text-sm text-white placeholder-slate-300/75 focus:outline-none py-1.5">
-                    <button type="submit" aria-label="Enviar comentário" class="w-8 h-8 shrink-0 rounded-full bg-gold text-obsidian font-black cursor-pointer flex items-center justify-center hover:brightness-110"><i class="fa-solid fa-paper-plane text-xs"></i></button>
-                </form>
-                <button type="button" onclick="sendLiveReaction('🔥')" aria-label="Enviar fogo" class="w-10 h-10 shrink-0 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-base flex items-center justify-center cursor-pointer transition">🔥</button>
-                <button type="button" onclick="sendLiveReaction('🚀')" aria-label="Enviar foguete" class="hidden sm:flex w-10 h-10 shrink-0 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-base items-center justify-center cursor-pointer transition">🚀</button>
-                <button type="button" id="btnToggleChatLive" onclick="toggleLiveSidebar()" aria-label="Chat e espectadores" class="relative w-10 h-10 shrink-0 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center cursor-pointer transition"><i class="fa-solid fa-comment-dots text-sm"></i><span id="liveChatUnreadDockBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#fe2c55] text-white text-[10px] font-black items-center justify-center">0</span></button>
-                <button type="button" onclick="closeFullScreenLive()" aria-label="Sair da Live" class="h-10 px-3.5 shrink-0 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-wide flex items-center gap-1.5 cursor-pointer shadow-lg"><i class="fa-solid fa-power-off text-[11px]"></i><span class="hidden sm:inline">Sair</span></button>
+        <!-- Barra Inferior: Transmissão ao vivo para a Tela Principal + Voltar -->
+        <footer class="relative shrink-0 px-3 sm:px-5 py-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] bg-[#070910]/95 border-t border-gold/25 backdrop-blur-xl flex flex-wrap items-center justify-between gap-2 z-30">
+            <div id="botsMainTransmissionStrip" class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px]">
+                <span class="px-2.5 py-1 rounded-lg bg-gold/15 border border-gold/40 text-gold font-black shrink-0"><i class="fa-solid fa-tower-broadcast mr-1"></i>TELA PRINCIPAL:</span>
+                <span id="botsTxSummaryText" class="text-slate-200 font-mono truncate">Sincronizando robôs com Painel 01, Painel 02 e IA XAU/USD...</span>
             </div>
+            <button type="button" onclick="closeBotsLiveRoom()" class="min-h-[38px] px-4 rounded-xl bg-[#161b29] hover:bg-[#1f263a] border border-gold/45 text-gold text-xs font-black uppercase tracking-wide cursor-pointer shrink-0 flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Voltar para Tela Principal</span>
+            </button>
         </footer>
     </div>
 
@@ -2638,8 +2493,8 @@
             },
             {
                 id: 'slide_default_5',
-                title: 'Live ao Vivo',
-                subtitle: 'Transmissões, gravação e tela compartilhada',
+                title: 'BOTS AO VIVO 3D',
+                subtitle: 'Sala 3D com robôs gerando sinais em tempo real',
                 src: DUO_CAROUSEL_MEET
             },
             {
@@ -3322,6 +3177,7 @@
                 renderSideSignalPanel('right', ranked[1], rightSignalFeed);
                 const xau = results.find(a => a.asset === 'XAU/USD');
                 if (xau) { lastXauTechnicalAnalysis = xau; aplicarLeituraTecnicaXau(xau); }
+                if (typeof syncBotsLiveSignals === 'function') syncBotsLiveSignals(results);
             } finally { technicalRefreshInFlight = false; }
         }
         function startUltraSmartSidePanelsAuto() {
@@ -3569,9 +3425,7 @@
         }
 
         function currentPresencePayload(status = 'ONLINE') {
-            const inMeet = !document.getElementById('fullScreenLiveModal')?.classList.contains('hidden');
-            const hasCamVideo = Boolean(meetCamStream && meetCamStream.getVideoTracks().some(t => t.readyState === 'live'));
-            const hasScreenVideo = Boolean(meetScreenStream && meetScreenStream.getVideoTracks().some(t => t.readyState === 'live'));
+            const inBotsRoom = !document.getElementById('botsLiveRoomModal')?.classList.contains('hidden');
             const actualPeerId = (meetPeer && !meetPeer.destroyed && meetPeer.id)
                 ? meetPeer.id
                 : (presencePeerIsHost ? 'duo-trader-host-' + BACKEND_NAMESPACE : 'duo-trader-' + getPresenceId());
@@ -3582,12 +3436,12 @@
                 isAdm: leaderUnlocked,
                 device: deviceLabel(),
                 status,
-                inMeet: status === 'ONLINE' && inMeet,
-                inLive: status === 'ONLINE' && inMeet,
-                hand: status === 'ONLINE' && inMeet && meetHandRaised,
-                mic: status === 'ONLINE' && inMeet && !meetMicMuted,
-                cam: status === 'ONLINE' && inMeet && (hasCamVideo || hasScreenVideo),
-                screen: status === 'ONLINE' && inMeet && hasScreenVideo,
+                inMeet: status === 'ONLINE' && inBotsRoom,
+                inLive: status === 'ONLINE' && inBotsRoom,
+                hand: false,
+                mic: false,
+                cam: false,
+                screen: false,
                 peerId: actualPeerId,
                 enteredAt: window.__duoEnteredAt || Date.now(),
                 lastSeen: Date.now()
@@ -3687,12 +3541,12 @@
             const now = Date.now();
             const age = now - Number(nextMember.lastSeen || 0);
             const isRecentOnline = nextMember.status === 'ONLINE' && age < 55000;
-            const isLiveNow = Boolean(isRecentOnline && (nextMember.inMeet || nextMember.inLive));
+            const isBotsNow = Boolean(isRecentOnline && (nextMember.inMeet || nextMember.inLive));
             const wasSiteKnown = admKnownSiteOnlineIds.has(nextMember.id);
             const wasLiveKnown = admKnownLiveMemberIds.has(nextMember.id);
             const displayName = nextMember.name || 'Cliente';
             const device = nextMember.device || 'Navegador';
-            const liveOpen = !document.getElementById('fullScreenLiveModal')?.classList.contains('hidden');
+            const botsRoomOpen = !document.getElementById('botsLiveRoomModal')?.classList.contains('hidden');
 
             if (!isRecentOnline) {
                 admKnownSiteOnlineIds.delete(nextMember.id);
@@ -3704,30 +3558,20 @@
                 admKnownSiteOnlineIds.add(nextMember.id);
                 if (leaderUnlocked && age < 25000) {
                     showAdmEntryToast(`🟢 ${displayName} entrou no site`, `${device} • Agora mesmo`, false);
-                    if (liveOpen) showLiveToast(`🟢 ${displayName} entrou no site`);
+                    if (botsRoomOpen) showLiveToast(`🟢 ${displayName} entrou no site`);
                 }
             }
 
-            if (isLiveNow && !wasLiveKnown) {
+            if (isBotsNow && !wasLiveKnown) {
                 admKnownLiveMemberIds.add(nextMember.id);
                 if (leaderUnlocked && age < 25000) {
-                    showAdmEntryToast(`🔴 ${displayName} entrou na Live!`, `${device} • Assistindo ao vivo`, true);
+                    showAdmEntryToast(`🤖 ${displayName} entrou em BOTS AO VIVO!`, `${device} • Sala 3D ativa`, true);
                 }
-                if (liveOpen && age < 25000) {
-                    showLiveToast(`🔴 ${displayName} entrou na Live!`);
-                    appendLiveStageComment('Entrada', `${displayName} entrou na Live 👋`);
+                if (botsRoomOpen && age < 25000) {
+                    showLiveToast(`🤖 ${displayName} entrou na Sala 3D dos Bots`);
                 }
-            } else if (!isLiveNow && wasLiveKnown) {
+            } else if (!isBotsNow && wasLiveKnown) {
                 admKnownLiveMemberIds.delete(nextMember.id);
-            }
-
-            if (isLiveNow && liveOpen && prevMember) {
-                if (!prevMember.mic && nextMember.mic) {
-                    showLiveToast(`🎙️ ${displayName} ligou o microfone`);
-                }
-                if (!prevMember.cam && nextMember.cam) {
-                    showLiveToast(`📹 ${displayName} abriu a câmera`);
-                }
             }
         }
 
@@ -3902,12 +3746,7 @@
                 }
             });
             meetPeer.on('call', call => {
-                const inMeet = !document.getElementById('fullScreenLiveModal')?.classList.contains('hidden');
-                if (!inMeet) { try { call.close(); } catch (e) {} return; }
-                try {
-                    call.answer(getMeetOutgoingStream());
-                    registerMeetCall(call);
-                } catch (e) {}
+                try { call.close(); } catch (e) {}
             });
             meetPeer.on('error', error => {
                 if (error && error.type !== 'unavailable-id') return;
@@ -5743,7 +5582,7 @@
                                     <span class="font-bold text-sm text-white truncate">${escapeHtml(m.name || 'Membro')}</span>
                                     ${isSelf ? '<span class="text-[10px] font-mono text-slate-400">(você)</span>' : ''}
                                     ${m.isAdm ? '<span class="px-2 py-0.5 rounded bg-gold/15 border border-gold/40 text-[10px] font-mono font-black text-gold">ADM</span>' : '<span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono text-slate-300">MEMBRO</span>'}
-                                    ${(m.inMeet || m.inLive) && m.isOnlineNow ? '<span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-400/35 text-[10px] font-mono font-black text-rose-300">NA LIVE</span>' : ''}
+                                    ${(m.inMeet || m.inLive) && m.isOnlineNow ? '<span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-mono font-black text-cyan-300">SALA 3D</span>' : ''}
                                 </div>
                                 <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.device || 'Navegador')}${seen ? ' • visto às ' + seen : ''}</div>
                             </div>
@@ -7482,1278 +7321,1408 @@
         }
         const closeMeetRecordings = closeLiveRecordings;
 
-        let meetFirstEnteredAt = 0;
-
-        function openFullScreenLive() {
-            if (!currentMemberName) {
-                try { currentMemberName = (localStorage.getItem('duo_trader_member_name_v1') || '').trim().slice(0, 40); } catch (e) {}
-            }
-            if (!currentMemberName) {
-                currentMemberName = leaderUnlocked ? 'ADM DUO TRADER' : ('Membro ' + getPresenceId().slice(-4).toUpperCase());
-            }
-            if (!leaderUnlocked && hasValidSubscription()) verifyLocalSubscriptionRemote();
-            meetFirstEnteredAt = Date.now();
-            const liveModal = document.getElementById('fullScreenLiveModal');
-            liveModal?.classList.remove('hidden');
-            if (liveModal && typeof DUO_TRADER_MAIN_IMAGE !== 'undefined') {
-                liveModal.style.setProperty('--live-wallpaper', 'url("' + DUO_TRADER_MAIN_IMAGE + '")');
-            }
-            const hostAvatar = document.getElementById('liveHostAvatar');
-            if (hostAvatar) hostAvatar.textContent = memberInitials(currentMemberName);
-            const roleBadge = document.getElementById('liveRoleBadge');
-            if (roleBadge) roleBadge.textContent = leaderUnlocked ? 'ADM' : (hasValidSubscription() ? 'ASSINANTE' : 'MEMBRO');
-            const inviteBtn = document.getElementById('btnCopyLiveInvite');
-            if (inviteBtn) inviteBtn.classList.remove('hidden');
-            const recBtn = document.getElementById('btnRecordLive');
-            if (recBtn) { recBtn.classList.remove('hidden'); recBtn.style.display = 'inline-flex'; }
-            const recFolderBtn = document.getElementById('btnLiveRecordings');
-            if (recFolderBtn) { recFolderBtn.classList.remove('hidden'); recFolderBtn.classList.add('flex'); }
-            const avatar = document.getElementById('localLiveAvatar');
-            const nameEl = document.getElementById('localLiveName');
-            const labelEl = document.getElementById('localLiveLabel');
-            if (avatar) avatar.textContent = memberInitials(currentMemberName);
-            if (nameEl) nameEl.textContent = currentMemberName || 'Você';
-            if (labelEl) labelEl.textContent = (currentMemberName || 'Você') + (leaderUnlocked ? ' • ADM' : '');
-            const stageComments = document.getElementById('liveStageComments');
-            if (stageComments && !stageComments.children.length) {
-                appendLiveStageComment('Sistema', 'Bem-vindo à DUO LIVE! Comente abaixo, compartilhe a tela ou grave a Live.');
-            }
-            setLiveSidebarTab('chat');
-            startMeetTimer();
-            ensureMeetDummyTracks();
-            unlockAllMeetRemoteAudio(true);
-            initMeetPeer();
-            publishPresence('ONLINE');
-            renderMeetParticipants();
-            syncMeetVideoGrid();
-            syncMeetControls();
-            updateMeetRecordUi();
-            setTimeout(maybeCallMeetPeers, 400);
-            setTimeout(maybeCallMeetPeers, 2200);
-        }
+        // =====================================================================
+        // COMPATIBILIDADE LEGADA (LIVE REMOVIDA -> REDIRECIONA PARA BOTS AO VIVO)
+        // =====================================================================
+        function openFullScreenLive() { openBotsLiveRoom(); }
         const openFullScreenMeet = openFullScreenLive;
-
-        let meetStageSwapped = false;
-        let meetPinnedPeerKey = null;
-
-        function closeFullScreenLive() {
-            const modal = document.getElementById('fullScreenLiveModal');
-            if (!modal || modal.classList.contains('hidden')) return;
-            meetCalls.forEach(call => { try { call.close(); } catch (e) {} });
-            meetCalls.clear();
-            meetRemoteStreams.clear();
-            meetHandRaised = false;
-            meetStageSwapped = false;
-            meetPinnedPeerKey = null;
-            if (meetRecorder && meetRecorder.state !== 'inactive') { try { meetRecorder.stop(); } catch (e) {} }
-            stopMeetStreams();
-            stopMeetTimer();
-            modal.classList.add('hidden');
-            toggleLiveMoreTray(false);
-            toggleLiveSidebar(false);
-            if (hasEnteredSite) publishPresence('ONLINE');
-        }
+        function closeFullScreenLive() { closeBotsLiveRoom(); }
         const closeFullScreenMeet = closeFullScreenLive;
-
-        function setLiveSidebarTab(tab) {
-            const participants = document.getElementById('liveParticipantsPanel');
-            const chat = document.getElementById('liveChatPanel');
-            const btnP = document.getElementById('liveTabParticipants');
-            const btnC = document.getElementById('liveTabChat');
-            const showChat = tab === 'chat';
-            if (showChat) {
-                meetChatUnread = 0;
-                const badge = document.getElementById('liveChatUnreadBadge');
-                const dockBadge = document.getElementById('liveChatUnreadDockBadge');
-                const topDot = document.getElementById('liveChatUnreadTopDot');
-                badge?.classList.add('hidden');
-                badge?.classList.remove('flex');
-                dockBadge?.classList.add('hidden');
-                dockBadge?.classList.remove('flex');
-                topDot?.classList.add('hidden');
-            }
-            participants?.classList.toggle('hidden', showChat);
-            chat?.classList.toggle('hidden', !showChat);
-            chat?.classList.toggle('flex', showChat);
-            if (btnP) btnP.className = 'min-h-[36px] rounded-full text-xs font-black cursor-pointer transition ' + (!showChat ? 'bg-gold text-obsidian' : 'text-slate-200');
-            if (btnC) btnC.className = 'relative min-h-[36px] rounded-full text-xs font-black cursor-pointer transition ' + (showChat ? 'bg-gold text-obsidian' : 'text-slate-200');
-        }
-        const setMeetSidebarTab = setLiveSidebarTab;
-
-        function toggleLiveSidebar(force) {
-            const sidebar = document.getElementById('liveSidebar');
-            if (!sidebar) return;
-            const open = typeof force === 'boolean' ? force : !sidebar.classList.contains('live-sidebar-open');
-            sidebar.classList.toggle('live-sidebar-open', open);
-            const chatDockBtn = document.getElementById('btnToggleChatLive');
-            if (chatDockBtn) chatDockBtn.classList.toggle('meet-control-active', open);
-            if (open) {
-                const chatPanel = document.getElementById('liveChatPanel');
-                if (chatPanel && !chatPanel.classList.contains('hidden')) {
-                    setLiveSidebarTab('chat');
-                }
-            }
-        }
-        const toggleMeetSidebar = toggleLiveSidebar;
-
-        function toggleLiveMoreTray(force) {
-            const tray = document.getElementById('liveMoreTray');
-            const btn = document.getElementById('btnLiveMoreTray');
-            if (!tray) return;
-            const open = typeof force === 'boolean' ? force : tray.classList.contains('hidden');
-            tray.classList.toggle('hidden', !open);
-            if (btn) btn.classList.toggle('meet-control-active', open);
-        }
-        const toggleMeetMoreTray = toggleLiveMoreTray;
-
-        function handleLiveTileClick(tile) {
-            if (!tile) return;
-            const key = tile.id === 'localLiveTile' ? '__local__' : tile.getAttribute('data-meet-peer');
-            if (!key) return;
-            if (tile.classList.contains('tiktok-guest-pip')) {
-                meetPinnedPeerKey = key;
-                syncMeetVideoGrid();
-                return;
-            }
-            if (meetPinnedPeerKey) {
-                meetPinnedPeerKey = null;
-                syncMeetVideoGrid();
-            }
-        }
-        const handleMeetTileClick = handleLiveTileClick;
-
-        async function copyLiveInviteLink() {
-            const url = window.location.origin + window.location.pathname + '?live=duo';
-            try {
-                await navigator.clipboard.writeText(url);
-                showMeetToast('Link da Live copiado (entrada livre)! 📋');
-                appendMeetChat('Sistema', 'Link direto da Live copiado. Qualquer pessoa entra sem precisar de código.');
-            } catch (e) {
-                window.prompt('Copie o link direto da Live:', url);
-            }
-        }
-        const copyMeetInviteLink = copyLiveInviteLink;
-
-        function initMeetPeer() {
-            initPresencePeer();
-            connectToHostPeer();
-        }
-
-        function tuneMeetCallSenders(call) {
-            const apply = () => {
-                try {
-                    const pc = call && call.peerConnection;
-                    if (!pc || !pc.getSenders) return;
-                    const sharingScreen = Boolean(meetScreenStream && meetScreenStream.getVideoTracks().some(t => t.readyState === 'live'));
-                    pc.getSenders().forEach(sender => {
-                        if (!sender.track || sender.track.kind !== 'video') return;
-                        try { sender.track.contentHint = sharingScreen ? 'detail' : 'motion'; } catch (e) {}
-                        try {
-                            const params = sender.getParameters ? sender.getParameters() : {};
-                            if (!params.encodings || !params.encodings.length) params.encodings = [{}];
-                            params.encodings[0].maxBitrate = sharingScreen ? 2500000 : 1200000;
-                            params.encodings[0].maxFramerate = 30;
-                            try { params.degradationPreference = sharingScreen ? 'maintain-resolution' : 'maintain-framerate'; } catch (e) {}
-                            if (sender.setParameters) sender.setParameters(params).catch(() => {});
-                        } catch (e) {}
-                    });
-                } catch (e) {}
-            };
-            apply();
-            setTimeout(apply, 600);
-            setTimeout(apply, 2000);
-        }
-
-        function ensureMeetDummyTracks() {
-            if (!meetDummyAudioTrack || meetDummyAudioTrack.readyState !== 'live') {
-                try {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) {
-                        meetDummyAudioCtx = meetDummyAudioCtx || new AudioCtx();
-                        const osc = meetDummyAudioCtx.createOscillator();
-                        const gain = meetDummyAudioCtx.createGain();
-                        osc.frequency.value = 180;
-                        gain.gain.value = 0.00001;
-                        const dest = meetDummyAudioCtx.createMediaStreamDestination();
-                        osc.connect(gain);
-                        gain.connect(dest);
-                        try { osc.start(); } catch (e) {}
-                        const track = dest.stream.getAudioTracks()[0];
-                        if (track) meetDummyAudioTrack = track;
-                    }
-                } catch (e) {}
-            }
-            if (!meetDummyVideoTrack || meetDummyVideoTrack.readyState !== 'live') {
-                try {
-                    if (!meetDummyCanvas) {
-                        meetDummyCanvas = document.createElement('canvas');
-                        meetDummyCanvas.width = 2;
-                        meetDummyCanvas.height = 2;
-                    }
-                    const ctx = meetDummyCanvas.getContext('2d');
-                    if (ctx) {
-                        ctx.fillStyle = '#000000';
-                        ctx.fillRect(0, 0, 2, 2);
-                    }
-                    if (typeof meetDummyCanvas.captureStream === 'function') {
-                        const cs = meetDummyCanvas.captureStream(1);
-                        const vTrack = cs.getVideoTracks()[0];
-                        if (vTrack) {
-                            vTrack.enabled = false;
-                            meetDummyVideoTrack = vTrack;
-                        }
-                    }
-                } catch (e) {}
-            }
-        }
-
-        function getDesiredMeetTracks() {
-            ensureMeetDummyTracks();
-            const micTracks = meetCamStream ? meetCamStream.getAudioTracks().filter(t => t.readyState === 'live') : [];
-            const screenAudioTracks = meetScreenStream ? meetScreenStream.getAudioTracks().filter(t => t.readyState === 'live') : [];
-            const screenVideoTracks = meetScreenStream ? meetScreenStream.getVideoTracks().filter(t => t.readyState === 'live') : [];
-            const camVideoTracks = meetCamStream ? meetCamStream.getVideoTracks().filter(t => t.readyState === 'live') : [];
-
-            let audioTrack = null;
-            if (micTracks.length && screenAudioTracks.length) {
-                micTracks.forEach(t => { t.enabled = !meetMicMuted; });
-                try {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) {
-                        meetAudioMixCtx = meetAudioMixCtx || new AudioCtx();
-                        if (meetAudioMixCtx.state === 'suspended') meetAudioMixCtx.resume().catch(() => {});
-                        meetAudioMixDest = meetAudioMixCtx.createMediaStreamDestination();
-                        if (!meetMicMuted) {
-                            meetAudioMixCtx.createMediaStreamSource(new MediaStream([micTracks[0]])).connect(meetAudioMixDest);
-                        }
-                        meetAudioMixCtx.createMediaStreamSource(new MediaStream([screenAudioTracks[0]])).connect(meetAudioMixDest);
-                        audioTrack = meetAudioMixDest.stream.getAudioTracks()[0] || micTracks[0];
-                    } else {
-                        audioTrack = micTracks[0];
-                    }
-                } catch (e) {
-                    audioTrack = micTracks[0];
-                }
-            } else if (micTracks.length) {
-                micTracks.forEach(t => { t.enabled = !meetMicMuted; });
-                audioTrack = micTracks[0];
-            } else if (screenAudioTracks.length) {
-                audioTrack = screenAudioTracks[0];
-            } else if (meetDummyAudioTrack && meetDummyAudioTrack.readyState === 'live') {
-                audioTrack = meetDummyAudioTrack;
-            }
-
-            let videoTrack = null;
-            if (screenVideoTracks.length) {
-                try { screenVideoTracks[0].contentHint = 'detail'; } catch (e) {}
-                screenVideoTracks[0].enabled = true;
-                videoTrack = screenVideoTracks[0];
-            } else if (camVideoTracks.length) {
-                try { camVideoTracks[0].contentHint = 'motion'; } catch (e) {}
-                camVideoTracks[0].enabled = true;
-                videoTrack = camVideoTracks[0];
-            } else if (meetDummyVideoTrack && meetDummyVideoTrack.readyState === 'live') {
-                meetDummyVideoTrack.enabled = false;
-                videoTrack = meetDummyVideoTrack;
-            }
-
-            return { audioTrack, videoTrack };
-        }
-
-        function getMeetOutgoingStream() {
-            const { audioTrack, videoTrack } = getDesiredMeetTracks();
-            const tracks = [];
-            if (audioTrack) tracks.push(audioTrack);
-            if (videoTrack) tracks.push(videoTrack);
-            if (!meetOutgoingStream) {
-                meetOutgoingStream = new MediaStream(tracks);
-            } else {
-                const currentIds = new Set(meetOutgoingStream.getTracks().map(t => t.id));
-                const nextIds = new Set(tracks.map(t => t.id));
-                meetOutgoingStream.getTracks().forEach(t => {
-                    if (!nextIds.has(t.id)) {
-                        try { meetOutgoingStream.removeTrack(t); } catch (e) {}
-                    }
-                });
-                tracks.forEach(t => {
-                    if (!currentIds.has(t.id)) {
-                        try { meetOutgoingStream.addTrack(t); } catch (e) {}
-                    }
-                });
-            }
-            return meetOutgoingStream;
-        }
-
-        function localMeetStream() {
-            return getMeetOutgoingStream();
-        }
-
-        function findMeetSenderByKind(pc, kind) {
-            if (!pc) return null;
-            if (typeof pc.getTransceivers === 'function') {
-                const tr = pc.getTransceivers().find(t =>
-                    (t.sender && t.sender.track && t.sender.track.kind === kind) ||
-                    (t.receiver && t.receiver.track && t.receiver.track.kind === kind)
-                );
-                if (tr && tr.sender) return tr.sender;
-            }
-            if (typeof pc.getSenders === 'function') {
-                return pc.getSenders().find(s => s.track && s.track.kind === kind) || null;
-            }
-            return null;
-        }
-
-        function syncMeetOutgoingTracks() {
-            const { audioTrack, videoTrack } = getDesiredMeetTracks();
-            getMeetOutgoingStream();
-            const failedPeers = [];
-            meetCalls.forEach((call, peerId) => {
-                try {
-                    const pc = call && call.peerConnection;
-                    if (!pc || pc.connectionState === 'failed' || pc.connectionState === 'closed') {
-                        failedPeers.push(peerId);
-                        return;
-                    }
-                    const audioSender = findMeetSenderByKind(pc, 'audio');
-                    const videoSender = findMeetSenderByKind(pc, 'video');
-                    if (audioTrack) {
-                        if (audioSender && typeof audioSender.replaceTrack === 'function') {
-                            audioSender.replaceTrack(audioTrack).catch(() => {
-                                meetCallAttempts.delete(peerId);
-                                maybeCallMeetPeers();
-                            });
-                        } else {
-                            failedPeers.push(peerId);
-                        }
-                    }
-                    if (videoTrack) {
-                        if (videoSender && typeof videoSender.replaceTrack === 'function') {
-                            videoSender.replaceTrack(videoTrack).catch(() => {
-                                meetCallAttempts.delete(peerId);
-                                maybeCallMeetPeers();
-                            });
-                        } else {
-                            failedPeers.push(peerId);
-                        }
-                    }
-                    tuneMeetCallSenders(call);
-                } catch (e) {
-                    failedPeers.push(peerId);
-                }
-            });
-            if (failedPeers.length) {
-                failedPeers.forEach(peerId => {
-                    const old = meetCalls.get(peerId);
-                    try { old?.close(); } catch (e) {}
-                    meetCalls.delete(peerId);
-                    meetCallAttempts.delete(peerId);
-                });
-                setTimeout(maybeCallMeetPeers, 250);
-            }
-        }
-
-        function unlockAllLiveRemoteAudio(fromUserGesture = false) {
-            try {
-                if (meetAudioContext && meetAudioContext.state === 'suspended') meetAudioContext.resume().catch(() => {});
-                if (meetDummyAudioCtx && meetDummyAudioCtx.state === 'suspended') meetDummyAudioCtx.resume().catch(() => {});
-                if (meetAudioMixCtx && meetAudioMixCtx.state === 'suspended') meetAudioMixCtx.resume().catch(() => {});
-            } catch (e) {}
-            const pill = document.getElementById('liveAudioUnlockPill');
-            const audioEls = document.querySelectorAll('#liveRemoteAudioPool audio[data-meet-audio]');
-            let blocked = false;
-            audioEls.forEach(audioEl => {
-                try {
-                    audioEl.muted = false;
-                    audioEl.volume = 1;
-                    if (audioEl.srcObject) {
-                        const p = audioEl.play();
-                        if (p && typeof p.catch === 'function') {
-                            p.catch(err => {
-                                if (err && err.name === 'NotAllowedError') {
-                                    blocked = true;
-                                    pill?.classList.remove('hidden');
-                                }
-                            });
-                        }
-                    }
-                } catch (e) {}
-            });
-            document.querySelectorAll('#fullScreenLiveModal video[data-meet-video]').forEach(vEl => {
-                try {
-                    vEl.muted = true;
-                    if (vEl.srcObject) vEl.play().catch(() => {});
-                } catch (e) {}
-            });
-            if (fromUserGesture && !blocked && pill) pill.classList.add('hidden');
-        }
-        const unlockAllMeetRemoteAudio = unlockAllLiveRemoteAudio;
-
-        function bindMeetRemoteStream(remotePeerId, incomingStream) {
-            if (!incomingStream) return;
-            const prev = meetRemoteStreams.get(remotePeerId);
-            const combined = prev || new MediaStream();
-            const tracks = typeof incomingStream.getTracks === 'function' ? incomingStream.getTracks() : [];
-            tracks.forEach(tr => {
-                if (!combined.getTracks().some(t => t.id === tr.id)) {
-                    try { combined.addTrack(tr); } catch (e) {}
-                }
-                try {
-                    tr.addEventListener('unmute', () => {
-                        syncMeetVideoGrid();
-                        unlockAllMeetRemoteAudio();
-                    });
-                } catch (e) {}
-            });
-            meetRemoteStreams.set(remotePeerId, combined);
-            try {
-                if (typeof incomingStream.addEventListener === 'function') {
-                    incomingStream.addEventListener('addtrack', ev => {
-                        if (ev && ev.track && !combined.getTracks().some(t => t.id === ev.track.id)) {
-                            try { combined.addTrack(ev.track); } catch (e) {}
-                        }
-                        syncMeetVideoGrid();
-                        unlockAllMeetRemoteAudio();
-                    });
-                    incomingStream.addEventListener('removetrack', () => syncMeetVideoGrid());
-                }
-            } catch (e) {}
-            syncMeetVideoGrid();
-            unlockAllMeetRemoteAudio();
-        }
-
-        function registerMeetCall(call) {
-            const remotePeerId = call.peer;
-            const prevCall = meetCalls.get(remotePeerId);
-            if (prevCall && prevCall !== call) {
-                const prevPc = prevCall.peerConnection;
-                const prevHealthy = prevPc && prevPc.connectionState === 'connected' && meetRemoteStreams.has(remotePeerId);
-                if (prevHealthy) {
-                    // Mantém a conexão já estável e fecha duplicada recém-chegada apenas se colidiu simultaneamente
-                }
-                try { prevCall.close(); } catch (e) {}
-            }
-            meetCalls.set(remotePeerId, call);
-            tuneMeetCallSenders(call);
-            try {
-                const pc = call.peerConnection;
-                if (pc && typeof pc.addEventListener === 'function') {
-                    pc.addEventListener('track', ev => {
-                        if (ev && ev.streams && ev.streams[0]) {
-                            bindMeetRemoteStream(remotePeerId, ev.streams[0]);
-                        } else if (ev && ev.track) {
-                            bindMeetRemoteStream(remotePeerId, new MediaStream([ev.track]));
-                        }
-                    });
-                    pc.addEventListener('connectionstatechange', () => {
-                        if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
-                            if (meetCalls.get(remotePeerId) === call) {
-                                meetCalls.delete(remotePeerId);
-                                meetRemoteStreams.delete(remotePeerId);
-                                syncMeetVideoGrid();
-                                setTimeout(maybeCallMeetPeers, 1000);
-                            }
-                        } else if (pc.connectionState === 'connected') {
-                            syncMeetOutgoingTracks();
-                            unlockAllMeetRemoteAudio();
-                        }
-                    });
-                }
-            } catch (e) {}
-            call.on('stream', stream => {
-                bindMeetRemoteStream(remotePeerId, stream);
-            });
-            call.on('close', () => {
-                if (meetCalls.get(remotePeerId) === call) {
-                    meetCalls.delete(remotePeerId);
-                    meetRemoteStreams.delete(remotePeerId);
-                }
-                syncMeetVideoGrid();
-            });
-            call.on('error', () => {
-                if (meetCalls.get(remotePeerId) === call) {
-                    meetCalls.delete(remotePeerId);
-                    meetRemoteStreams.delete(remotePeerId);
-                }
-                syncMeetVideoGrid();
-            });
-        }
-
-        function maybeCallMeetPeers() {
-            const inMeet = !document.getElementById('fullScreenLiveModal')?.classList.contains('hidden');
-            if (!inMeet || !meetPeer || !meetPeerReady) return;
-            const allowFallback = Date.now() - meetFirstEnteredAt > 3500;
-            onlineMembers()
-                .filter(m => m.isOnlineNow && (m.inMeet || m.inLive) && m.id !== getPresenceId() && m.peerId)
-                .forEach(m => {
-                    const existing = meetCalls.get(m.peerId);
-                    const hasRemoteStream = meetRemoteStreams.has(m.peerId);
-                    if (existing && (!existing.peerConnection || existing.peerConnection.connectionState !== 'failed')) {
-                        if (hasRemoteStream || existing.peerConnection?.connectionState === 'connected') return;
-                        if (Date.now() - (meetCallAttempts.get(m.peerId) || 0) < 9000) return;
-                    }
-                    if (!allowFallback && !leaderUnlocked && String(getPresenceId()) > String(m.id)) return;
-                    const last = meetCallAttempts.get(m.peerId) || 0;
-                    if (Date.now() - last < 4500) return;
-                    meetCallAttempts.set(m.peerId, Date.now());
-                    try {
-                        const call = meetPeer.call(m.peerId, getMeetOutgoingStream());
-                        if (call) registerMeetCall(call);
-                    } catch (e) {}
-                });
-        }
-
-        function refreshMeetCalls() {
-            meetCalls.forEach(call => { try { call.close(); } catch (e) {} });
-            meetCalls.clear();
-            meetRemoteStreams.clear();
-            meetCallAttempts.clear();
-            syncMeetVideoGrid();
-            setTimeout(() => {
-                maybeCallMeetPeers();
-            }, 350);
-        }
-
-        function createLiveRemoteTile(m, key, isPip) {
-            const tile = document.createElement('div');
-            tile.className = isPip ? 'meet-tile tiktok-guest-pip' : 'meet-tile';
-            tile.setAttribute('data-meet-peer', key);
-            tile.setAttribute('onclick', 'handleLiveTileClick(this)');
-            tile.innerHTML = `
-                <video data-meet-video="${escapeHtml(key)}" autoplay playsinline muted class="hidden meet-ultra-remote"></video>
-                <div data-meet-placeholder="${escapeHtml(key)}" class="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center">
-                    <div data-meet-avatar class="wa-avatar-pulse wa-pip-avatar w-20 h-20 rounded-full bg-[#1b1b26] text-gold border border-gold/30 text-xl font-black flex items-center justify-center shadow-2xl">?</div>
-                    <div>
-                        <div data-meet-title class="font-black text-white text-xs sm:text-sm truncate max-w-full"></div>
-                        <div data-meet-sub class="wa-pip-sub text-[11px] text-slate-400 mt-0.5"></div>
-                    </div>
-                </div>
-                <div class="absolute ${isPip ? 'left-1.5 bottom-1.5 px-2 py-0.5 text-[10px]' : 'left-3 top-16 px-2.5 py-1 text-[11px]'} rounded-full bg-black/70 backdrop-blur-md border border-white/15 font-bold text-white flex items-center gap-1.5 max-w-[90%] truncate">
-                    <span data-meet-voice class="wa-voice-bars hidden"><span></span><span></span><span></span></span>
-                    <span data-meet-label class="truncate"></span>
-                </div>`;
-            return tile;
-        }
-
-        function updateLiveRemoteTileDom(tile, m, key, isPip) {
-            if (!tile) return;
-            tile.className = 'meet-tile' + (isPip ? ' tiktok-guest-pip' : '') + (m.mic ? ' meet-speaking' : '');
-            const stream = meetRemoteStreams.get(key) || null;
-            const videoEl = tile.querySelector('[data-meet-video]');
-            const placeholderEl = tile.querySelector('[data-meet-placeholder]');
-            const avatarEl = tile.querySelector('[data-meet-avatar]');
-            const titleEl = tile.querySelector('[data-meet-title]');
-            const subEl = tile.querySelector('[data-meet-sub]');
-            const voiceEl = tile.querySelector('[data-meet-voice]');
-            const labelEl = tile.querySelector('[data-meet-label]');
-
-            if (avatarEl) {
-                avatarEl.textContent = memberInitials(m.name);
-                avatarEl.className = 'wa-avatar-pulse wa-pip-avatar w-20 h-20 rounded-full text-xl font-black flex items-center justify-center shadow-2xl ' + (m.isAdm ? 'bg-gradient-to-br from-[#F3E5AB] to-[#AA8220] text-obsidian' : 'bg-[#1b1b26] text-gold border border-gold/30');
-            }
-            if (titleEl) titleEl.textContent = m.name || 'Membro';
-            if (subEl) subEl.textContent = (m.isAdm ? 'ADM' : 'Convidado') + ' • ' + (m.device || 'Ao vivo');
-            if (voiceEl) voiceEl.classList.toggle('hidden', !m.mic);
-            if (labelEl) {
-                labelEl.textContent = isPip
-                    ? ((m.name || 'Convidado').split(' ')[0] + (m.screen ? ' 🖥️' : ''))
-                    : ((m.name || 'Membro') + (m.isAdm ? ' • ADM' : '') + (m.screen ? ' 🖥️' : '') + (m.hand ? ' ✋' : ''));
-            }
-
-            const hasLiveVideoTrack = Boolean(stream && stream.getVideoTracks().some(t => t.readyState === 'live'));
-            const hasRealVideo = hasLiveVideoTrack && Boolean(m.cam || m.screen || (videoEl && videoEl.videoWidth > 4));
-            if (videoEl) {
-                videoEl.muted = true;
-                videoEl.classList.toggle('hidden', !hasRealVideo);
-                videoEl.classList.toggle('meet-screen-video', Boolean(m.screen));
-                videoEl.classList.toggle('meet-ultra-remote', !m.screen);
-                if (hasLiveVideoTrack && stream) {
-                    if (videoEl.srcObject !== stream) videoEl.srcObject = stream;
-                    if (hasRealVideo && videoEl.paused) videoEl.play().catch(() => {});
-                } else if (videoEl.srcObject) {
-                    videoEl.srcObject = null;
-                }
-            }
-            if (placeholderEl) placeholderEl.classList.toggle('hidden', hasRealVideo);
-        }
-
-        function syncLiveVideoGrid() {
-            const grid = document.getElementById('liveVideoGrid');
-            const pipRail = document.getElementById('liveGuestPipRail');
-            const audioPool = document.getElementById('liveRemoteAudioPool');
-            if (!grid) return;
-
-            const inMeetMembers = onlineMembers().filter(m => m.isOnlineNow && (m.inMeet || m.inLive) && m.id !== getPresenceId());
-            const wantedKeys = new Set(inMeetMembers.map(m => m.peerId || m.id));
-
-            // 1. Mantém elementos <audio> persistentes no #liveRemoteAudioPool (nunca destrói ao reorganizar a tela!)
-            if (audioPool) {
-                audioPool.querySelectorAll('audio[data-meet-audio]').forEach(el => {
-                    if (!wantedKeys.has(el.getAttribute('data-meet-audio'))) {
-                        try { el.pause(); el.srcObject = null; } catch (e) {}
-                        el.remove();
-                    }
-                });
-                inMeetMembers.forEach(m => {
-                    const key = m.peerId || m.id;
-                    let audioEl = audioPool.querySelector(`audio[data-meet-audio="${CSS.escape(key)}"]`);
-                    if (!audioEl) {
-                        audioEl = document.createElement('audio');
-                        audioEl.setAttribute('data-meet-audio', key);
-                        audioEl.autoplay = true;
-                        audioEl.playsInline = true;
-                        audioPool.appendChild(audioEl);
-                    }
-                    audioEl.muted = false;
-                    audioEl.volume = 1;
-                    const stream = meetRemoteStreams.get(key) || null;
-                    const audioTracks = stream ? stream.getAudioTracks().filter(t => t.readyState === 'live') : [];
-                    if (audioTracks.length) {
-                        const existingStream = audioEl.srcObject;
-                        const existingIds = existingStream ? existingStream.getAudioTracks().map(t => t.id).join(',') : '';
-                        const nextIds = audioTracks.map(t => t.id).join(',');
-                        if (existingIds !== nextIds) {
-                            audioEl.srcObject = new MediaStream(audioTracks);
-                        }
-                        if (audioEl.paused) {
-                            const playPromise = audioEl.play();
-                            if (playPromise && typeof playPromise.catch === 'function') {
-                                playPromise.catch(err => {
-                                    if (err && err.name === 'NotAllowedError') {
-                                        document.getElementById('liveAudioUnlockPill')?.classList.remove('hidden');
-                                    }
-                                });
-                            }
-                        }
-                    } else if (audioEl.srcObject) {
-                        audioEl.srcObject = null;
-                    }
-                });
-            }
-
-            // 2. Banner de quem está falando com o microfone ligado na Live
-            const speakers = inMeetMembers.filter(m => m.mic).map(m => (m.name || 'Membro').split(' ')[0]);
-            const speakBanner = document.getElementById('liveSpeakingBanner');
-            const speakText = document.getElementById('liveSpeakingBannerText');
-            if (speakBanner && speakText) {
-                if (speakers.length) {
-                    speakText.textContent = 'Falando: ' + speakers.slice(0, 3).join(', ');
-                    speakBanner.classList.remove('hidden');
-                } else {
-                    speakBanner.classList.add('hidden');
-                }
-            }
-
-            // 3. Decide quem fica na Tela Principal (sem quebrar em grade!) vs Janelinhas estilo TikTok (#liveGuestPipRail)
-            const localCamOn = Boolean(meetCamStream && meetCamStream.getVideoTracks().some(t => t.readyState === 'live'));
-            const localScreenOn = Boolean(meetScreenStream && meetScreenStream.getVideoTracks().some(t => t.readyState === 'live'));
-            const localHasVideo = localCamOn || localScreenOn;
-            const admMember = inMeetMembers.find(m => m.isAdm);
-
-            let mainKey = '__local__';
-            if (meetPinnedPeerKey === '__local__') {
-                mainKey = '__local__';
-            } else if (meetPinnedPeerKey && wantedKeys.has(meetPinnedPeerKey)) {
-                mainKey = meetPinnedPeerKey;
-            } else if (!leaderUnlocked && admMember && !localScreenOn) {
-                // Cliente assistindo a Live: ADM fica na tela principal, e câmera do cliente abre em janelinha estilo TikTok!
-                mainKey = admMember.peerId || admMember.id;
-            } else {
-                mainKey = '__local__';
-            }
-
-            // Limpa tiles remotos obsoletos
-            document.querySelectorAll('#liveVideoGrid [data-meet-peer], #liveGuestPipRail [data-meet-peer]').forEach(tile => {
-                if (!wantedKeys.has(tile.getAttribute('data-meet-peer'))) tile.remove();
-            });
-
-            grid.className = 'wa-meet-solo flex-1 min-h-0';
-            const localTile = document.getElementById('localLiveTile');
-            if (localTile) {
-                if (mainKey === '__local__') {
-                    localTile.className = 'meet-tile';
-                    localTile.classList.remove('hidden');
-                    if (localTile.parentElement !== grid) grid.appendChild(localTile);
-                } else if (localHasVideo && pipRail) {
-                    localTile.className = 'meet-tile tiktok-guest-pip';
-                    localTile.classList.remove('hidden');
-                    if (localTile.parentElement !== pipRail) pipRail.appendChild(localTile);
-                } else {
-                    // Cliente sem câmera assistindo o ADM na tela principal: mantém #localLiveTile oculto sem atrapalhar o palco
-                    localTile.classList.add('hidden');
-                    if (localTile.parentElement !== grid) grid.appendChild(localTile);
-                }
-            }
-
-            let pipCount = (localTile && localTile.parentElement === pipRail && !localTile.classList.contains('hidden')) ? 1 : 0;
-
-            inMeetMembers.forEach(m => {
-                const key = m.peerId || m.id;
-                const isMain = key === mainKey;
-                const stream = meetRemoteStreams.get(key) || null;
-                const hasLiveVid = Boolean(stream && stream.getVideoTracks().some(t => t.readyState === 'live'));
-                const wantsGuestPip = !isMain && Boolean(m.cam || m.screen || hasLiveVid);
-
-                let tile = document.querySelector(`#liveVideoGrid [data-meet-peer="${CSS.escape(key)}"], #liveGuestPipRail [data-meet-peer="${CSS.escape(key)}"]`);
-
-                if (isMain) {
-                    if (!tile) tile = createLiveRemoteTile(m, key, false);
-                    if (tile.parentElement !== grid) grid.appendChild(tile);
-                    updateLiveRemoteTileDom(tile, m, key, false);
-                } else if (wantsGuestPip && pipRail) {
-                    if (!tile) tile = createLiveRemoteTile(m, key, true);
-                    if (tile.parentElement !== pipRail) pipRail.appendChild(tile);
-                    updateLiveRemoteTileDom(tile, m, key, true);
-                    pipCount += 1;
-                } else if (tile) {
-                    tile.remove();
-                }
-            });
-
-            if (pipRail) {
-                pipRail.classList.toggle('hidden', pipCount === 0);
-            }
-
-            const totalCount = inMeetMembers.length + 1;
-            const countEl = document.getElementById('liveParticipantCount');
-            if (countEl) countEl.textContent = String(totalCount);
-        }
-        const syncMeetVideoGrid = syncLiveVideoGrid;
-
-        function syncLiveControls() {
-            const micBtn = document.getElementById('btnToggleMicLive');
-            const camBtn = document.getElementById('btnToggleCamLive');
-            const screenBtn = document.getElementById('btnShareScreenLive');
-            const handBtn = document.getElementById('btnRaiseHandLive');
-            const camOn = Boolean(meetCamStream && meetCamStream.getVideoTracks().some(t => t.readyState === 'live'));
-            const screenOn = Boolean(meetScreenStream && meetScreenStream.getVideoTracks().some(t => t.readyState === 'live'));
-            if (micBtn) {
-                micBtn.className = 'meet-control ' + (meetMicMuted ? 'meet-control-muted-alert' : 'meet-control-active');
-                micBtn.innerHTML = `<i class="fa-solid ${meetMicMuted ? 'fa-microphone-slash' : 'fa-microphone'}"></i>`;
-            }
-            if (camBtn) {
-                camBtn.className = 'meet-control ' + (camOn ? 'meet-control-active' : 'meet-control-off');
-                camBtn.innerHTML = `<i class="fa-solid ${camOn ? 'fa-video' : 'fa-video-slash'}"></i>`;
-            }
-            if (screenBtn) screenBtn.className = 'meet-control ' + (screenOn ? 'meet-control-active' : '');
-            if (handBtn) handBtn.className = 'meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px] ' + (meetHandRaised ? 'meet-control-active' : '');
-            const flipBtn = document.getElementById('localLiveFlipBtn');
-            if (flipBtn) {
-                flipBtn.classList.toggle('hidden', !camOn || screenOn);
-                flipBtn.classList.toggle('flex', camOn && !screenOn);
-            }
-            const voiceBars = document.getElementById('localLiveVoiceBars');
-            if (voiceBars) voiceBars.classList.toggle('hidden', meetMicMuted);
-            const micBadge = document.getElementById('localLiveMicBadge');
-            if (micBadge) {
-                micBadge.className = 'hidden';
-            }
-            const ultraBadge = document.getElementById('liveUltraBadge');
-            if (ultraBadge) {
-                ultraBadge.textContent = screenOn ? 'TELA AO VIVO' : 'LIVE HD';
-                ultraBadge.classList.toggle('hidden', !camOn && !screenOn);
-            }
-            const handEl = document.getElementById('localLiveHand');
-            if (handEl) handEl.classList.toggle('hidden', !meetHandRaised);
-        }
-        const syncMeetControls = syncLiveControls;
-
-        function showLocalLiveStream(stream, isScreen = false) {
-            const videoEl = document.getElementById('liveStageVideo');
-            const placeholderEl = document.getElementById('liveStagePlaceholder');
-            const hasVideo = Boolean(stream && stream.getVideoTracks().some(t => t.readyState === 'live'));
-            if (videoEl) {
-                videoEl.muted = true;
-                videoEl.classList.toggle('meet-screen-video', Boolean(isScreen));
-                videoEl.classList.toggle('meet-ultra-filter', !isScreen);
-                videoEl.srcObject = hasVideo ? stream : null;
-                videoEl.classList.toggle('hidden', !hasVideo);
-                if (hasVideo) videoEl.play().catch(() => {});
-            }
-            if (placeholderEl) placeholderEl.classList.toggle('hidden', hasVideo);
-        }
-        const showLocalMeetStream = showLocalLiveStream;
-
-        function startMeetTimer() {
-            stopMeetTimer();
-            meetTimerInterval = setInterval(() => {
-                meetSecondsElapsed += 1;
-                const hrs = String(Math.floor(meetSecondsElapsed / 3600)).padStart(2, '0');
-                const mins = String(Math.floor((meetSecondsElapsed % 3600) / 60)).padStart(2, '0');
-                const secs = String(meetSecondsElapsed % 60).padStart(2, '0');
-                const el = document.getElementById('liveDurationTimer');
-                if (el) el.textContent = `${hrs}:${mins}:${secs}`;
-            }, 1000);
-        }
-
-        function stopMeetTimer() {
-            if (meetTimerInterval) {
-                clearInterval(meetTimerInterval);
-                meetTimerInterval = null;
-            }
-        }
-
-        function stopMeetStreams() {
-            if (meetSpeakingTimer) {
-                clearInterval(meetSpeakingTimer);
-                meetSpeakingTimer = null;
-            }
-            if (meetScreenStream) {
-                meetScreenStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-                meetScreenStream = null;
-            }
-            if (meetCamStream) {
-                meetCamStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-                meetCamStream = null;
-            }
-            if (meetDummyAudioTrack) {
-                try { meetDummyAudioTrack.stop(); } catch (e) {}
-                meetDummyAudioTrack = null;
-            }
-            if (meetDummyVideoTrack) {
-                try { meetDummyVideoTrack.stop(); } catch (e) {}
-                meetDummyVideoTrack = null;
-            }
-            meetOutgoingStream = null;
-            meetMicMuted = true;
-            document.getElementById('liveAudioUnlockPill')?.classList.add('hidden');
-            document.getElementById('localLiveTile')?.classList.remove('meet-speaking');
-            showLocalMeetStream(null, false);
-            syncMeetControls();
-        }
-
-        async function toggleScreenShareLive() {
-            unlockAllMeetRemoteAudio(true);
-            if (meetScreenStream) {
-                meetScreenStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-                meetScreenStream = null;
-                const camHasVideo = Boolean(meetCamStream && meetCamStream.getVideoTracks().some(t => t.readyState === 'live'));
-                showLocalMeetStream(camHasVideo ? meetCamStream : null, false);
-                syncMeetControls();
-                syncMeetOutgoingTracks();
-                publishPresence('ONLINE');
-                showMeetToast('Compartilhamento de tela encerrado.');
-                return;
-            }
-            try {
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-                    showMeetToast('Compartilhamento de tela não suportado neste navegador.');
-                    appendMeetChat('Sistema', 'Compartilhamento de tela não suportado neste navegador.');
-                    return;
-                }
-                let stream;
-                try {
-                    stream = await navigator.mediaDevices.getDisplayMedia({
-                        video: { frameRate: { ideal: 30, max: 30 } },
-                        audio: true
-                    });
-                } catch (err) {
-                    if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) throw err;
-                    stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-                }
-                const videoTrack = stream.getVideoTracks()[0];
-                if (!videoTrack || videoTrack.readyState !== 'live') {
-                    stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-                    return;
-                }
-                try { videoTrack.contentHint = 'detail'; } catch (e) {}
-                meetScreenStream = stream;
-                showLocalMeetStream(stream, true);
-                syncMeetControls();
-                syncMeetOutgoingTracks();
-                publishPresence('ONLINE');
-                showMeetToast('Tela compartilhada na Live 🖥️');
-                videoTrack.addEventListener('ended', () => {
-                    if (meetScreenStream === stream) {
-                        stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-                        meetScreenStream = null;
-                    }
-                    const camHasVideo = Boolean(meetCamStream && meetCamStream.getVideoTracks().some(t => t.readyState === 'live'));
-                    showLocalMeetStream(camHasVideo ? meetCamStream : null, false);
-                    syncMeetControls();
-                    syncMeetOutgoingTracks();
-                    publishPresence('ONLINE');
-                }, { once: true });
-            } catch (e) {
-                showMeetToast('Compartilhamento cancelado ou bloqueado.');
-                appendMeetChat('Sistema', 'Compartilhamento cancelado ou bloqueado.');
-            }
-        }
-        const toggleScreenShareMeet = toggleScreenShareLive;
-
-        async function toggleCamLive() {
-            unlockAllMeetRemoteAudio(true);
-            if (meetCamStream && meetCamStream.getVideoTracks().some(t => t.readyState === 'live')) {
-                meetCamStream.getVideoTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-                const audioTracks = meetCamStream.getAudioTracks().filter(t => t.readyState === 'live');
-                meetCamStream = audioTracks.length ? new MediaStream(audioTracks) : null;
-                if (!meetScreenStream) showLocalMeetStream(null, false);
-                syncMeetControls();
-                syncMeetOutgoingTracks();
-                syncMeetVideoGrid();
-                publishPresence('ONLINE');
-                return;
-            }
-            try {
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    appendMeetChat('Sistema', 'Câmera indisponível neste dispositivo.');
-                    return;
-                }
-                let stream;
-                try {
-                    stream = await navigator.mediaDevices.getUserMedia({
-                        video: { facingMode: meetCamFacing, width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 30, max: 30 } },
-                        audio: false
-                    });
-                } catch (constraintErr) {
-                    stream = await navigator.mediaDevices.getUserMedia({
-                        video: { facingMode: meetCamFacing },
-                        audio: false
-                    });
-                }
-                stream.getVideoTracks().forEach(track => { try { track.contentHint = 'motion'; } catch (e) {} });
-                const audioTracks = meetCamStream ? meetCamStream.getAudioTracks().filter(t => t.readyState === 'live') : [];
-                meetCamStream = new MediaStream([...stream.getVideoTracks(), ...audioTracks]);
-                if (!meetScreenStream) showLocalMeetStream(meetCamStream, false);
-                syncMeetControls();
-                syncMeetOutgoingTracks();
-                publishPresence('ONLINE');
-            } catch (e) {
-                showMeetToast('Câmera bloqueada: permita a câmera nas permissões do site ou abra no Chrome.');
-                appendMeetChat('Sistema', 'Permissão de câmera negada ou indisponível.');
-            }
-        }
-        const toggleCamMeet = toggleCamLive;
-
-        async function flipLiveCamera() {
-            meetCamFacing = meetCamFacing === 'user' ? 'environment' : 'user';
-            if (!meetCamStream || !meetCamStream.getVideoTracks().some(t => t.readyState === 'live')) {
-                appendMeetChat('Sistema', 'Ative a câmera para virar.');
-                return;
-            }
-            meetCamStream.getVideoTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-            const audioTracks = meetCamStream.getAudioTracks().filter(t => t.readyState === 'live');
-            meetCamStream = audioTracks.length ? new MediaStream(audioTracks) : null;
-            await toggleCamLive();
-        }
-        const flipMeetCamera = flipLiveCamera;
-
-        function toggleLiveFullscreen() {
-            const modal = document.getElementById('fullScreenLiveModal');
-            if (!modal) return;
-            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-            else if (modal.requestFullscreen) modal.requestFullscreen().catch(() => {});
-        }
-        const toggleMeetFullscreen = toggleLiveFullscreen;
-
-        function toggleMeetReactionBar() {
-            toggleLiveMoreTray();
-        }
-
-        function insertLiveEmoji(emoji) {
-            const input = document.getElementById('liveChatInput') || document.getElementById('liveQuickChatInput');
-            if (!input) return;
-            input.value = (input.value + emoji).slice(0, 500);
-            input.focus();
-        }
-        const insertMeetEmoji = insertLiveEmoji;
-
-        function floatLiveReaction(emoji) {
-            const layer = document.getElementById('liveReactionLayer');
-            if (!layer) return;
-            const el = document.createElement('div');
-            el.className = 'meet-reaction-float';
-            el.textContent = emoji;
-            el.style.right = (10 + Math.random() * 44) + 'px';
-            layer.appendChild(el);
-            setTimeout(() => el.remove(), 2500);
-        }
-        const floatMeetReaction = floatLiveReaction;
-
-        function receiveLiveChatEvent(chat) {
-            if (!chat || !chat.id || meetChatSeenIds.has(chat.id)) return;
-            meetChatSeenIds.add(chat.id);
-            if (chat.reaction && chat.text) {
-                floatLiveReaction(chat.text);
-                return;
-            }
-            appendLiveChat(chat.name || 'Membro', chat.text || '', chat.time);
-            const chatPanel = document.getElementById('liveChatPanel');
-            const sidebar = document.getElementById('liveSidebar');
-            const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024;
-            const chatVisible = chatPanel && !chatPanel.classList.contains('hidden') && (isDesktop || sidebar?.classList.contains('live-sidebar-open'));
-            if (!chatVisible) {
-                meetChatUnread += 1;
-                const badge = document.getElementById('liveChatUnreadBadge');
-                const dockBadge = document.getElementById('liveChatUnreadDockBadge');
-                const topDot = document.getElementById('liveChatUnreadTopDot');
-                if (badge) {
-                    badge.textContent = String(meetChatUnread);
-                    badge.classList.remove('hidden');
-                    badge.classList.add('flex');
-                }
-                if (dockBadge) {
-                    dockBadge.textContent = String(meetChatUnread);
-                    dockBadge.classList.remove('hidden');
-                    dockBadge.classList.add('flex');
-                }
-                topDot?.classList.remove('hidden');
-            }
-        }
-        const receiveMeetChatEvent = receiveLiveChatEvent;
-
-        function sendLiveReaction(emoji) {
-            const chat = {
-                id: 'react_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
-                name: currentMemberName || 'Você',
-                text: emoji,
-                reaction: true,
-                time: Date.now()
-            };
-            receiveLiveChatEvent(chat);
-            if (presencePeerIsHost || (hostConnection && hostConnection.open)) {
-                if (!presencePeerIsHost) {
-                    try { hostConnection.send({ type: 'chat', chat }); } catch (e) {}
-                } else {
-                    hostDataConnections.forEach(conn => {
-                        if (conn.open) { try { conn.send({ type: 'chat', chat }); } catch (e) {} }
-                    });
-                }
-            }
-            backendPublish(BACKEND_CHAT_TOPIC, chat).catch(() => {});
-        }
-        const sendMeetReaction = sendLiveReaction;
-
-        function showLiveToast(message) {
-            const toast = document.getElementById('liveToast');
-            if (!toast) return;
-            toast.textContent = message;
+        function renderMeetParticipants() {}
+        const renderLiveParticipants = renderMeetParticipants;
+        function syncMeetVideoGrid() {}
+        const syncLiveVideoGrid = syncMeetVideoGrid;
+        function maybeCallMeetPeers() {}
+        function initMeetPeer() {}
+        function receiveMeetChatEvent() {}
+        const receiveLiveChatEvent = receiveMeetChatEvent;
+        let botsRoomToastTimer = null;
+        function showLiveToast(msg) {
+            const toast = document.getElementById('botsRoomToast');
+            if (!toast || !msg) return;
+            toast.textContent = String(msg).slice(0, 120);
             toast.classList.remove('hidden');
-            if (meetToastTimer) clearTimeout(meetToastTimer);
-            meetToastTimer = setTimeout(() => toast.classList.add('hidden'), 4200);
+            clearTimeout(botsRoomToastTimer);
+            botsRoomToastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
         }
         const showMeetToast = showLiveToast;
 
-        async function toggleMicLive() {
-            if (meetMicBusy) return;
-            unlockAllMeetRemoteAudio(true);
-            const liveAudio = meetCamStream
-                ? meetCamStream.getAudioTracks().filter(t => t.readyState === 'live')
-                : [];
-            if (liveAudio.length) {
-                meetMicMuted = !meetMicMuted;
-                liveAudio.forEach(t => { t.enabled = !meetMicMuted; });
-                syncMeetControls();
-                syncMeetOutgoingTracks();
-                publishPresence('ONLINE');
-                showMeetToast(meetMicMuted ? 'Microfone desligado' : 'Microfone ligado 🎙️');
-                if (!meetMicMuted) startMeetSpeakingMeter();
-                return;
+        // =====================================================================
+        // SALA 3D • BOTS AO VIVO (ESCRITÓRIO ISOMÉTRICO + SINAIS PARA A TELA PRINCIPAL)
+        // =====================================================================
+        const BOTS_ROOM_CONFIGS = [
+            {
+                id: 'gold',
+                botName: 'BOT GOLD-AI',
+                asset: 'XAU/USD',
+                deskPos: { x: -3.45, z: -2.45 },
+                chairPos: { x: -2.55, z: -1.78 },
+                deskRotY: 0.56,
+                accentHex: '#D4AF37',
+                accentColor: 0xD4AF37,
+                visorHex: '#FACC15',
+                wallFocus: { x: -5.4, z: -2.5 },
+                partnerIndex: 1,
+                roleLabel: 'Mesa Macro Ouro'
+            },
+            {
+                id: 'btc',
+                botName: 'BOT BTC-QUANT',
+                asset: 'BTC/USD',
+                deskPos: { x: -3.05, z: 2.35 },
+                chairPos: { x: -2.18, z: 1.62 },
+                deskRotY: -0.58,
+                accentHex: '#34D399',
+                accentColor: 0x34D399,
+                visorHex: '#10B981',
+                wallFocus: { x: -5.4, z: 2.2 },
+                partnerIndex: 0,
+                roleLabel: 'Mesa Cripto Fluxo'
+            },
+            {
+                id: 'sol',
+                botName: 'BOT SOL-PULSE',
+                asset: 'SOL/USD',
+                deskPos: { x: 2.55, z: -2.25 },
+                chairPos: { x: 1.72, z: -1.56 },
+                deskRotY: -0.54,
+                accentHex: '#22D3EE',
+                accentColor: 0x22D3EE,
+                visorHex: '#06B6D4',
+                wallFocus: { x: 2.6, z: -4.8 },
+                partnerIndex: 3,
+                roleLabel: 'Mesa Momentum'
+            },
+            {
+                id: 'eth',
+                botName: 'BOT ETH-PRIME',
+                asset: 'ETH/USD',
+                deskPos: { x: 3.15, z: 2.25 },
+                chairPos: { x: 2.28, z: 1.54 },
+                deskRotY: 0.54,
+                accentHex: '#A78BFA',
+                accentColor: 0xA78BFA,
+                visorHex: '#8B5CF6',
+                wallFocus: { x: 5.2, z: -1.5 },
+                partnerIndex: 2,
+                roleLabel: 'Mesa Smart Money'
             }
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                showMeetToast('Este navegador não liberou o microfone. Abra o site no Chrome e permita o microfone.');
-                appendMeetChat('Sistema', 'Microfone indisponível neste navegador. Abra no Chrome e permita o acesso.');
-                return;
-            }
-            meetMicBusy = true;
-            showMeetToast('Pedindo permissão do microfone...');
-            try {
-                let stream;
-                try {
-                    stream = await navigator.mediaDevices.getUserMedia({
-                        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-                        video: false
-                    });
-                } catch (firstError) {
-                    if (firstError && (firstError.name === 'NotAllowedError' || firstError.name === 'SecurityError')) throw firstError;
-                    stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-                }
-                const audioTracks = stream.getAudioTracks().filter(t => t.readyState === 'live');
-                if (!audioTracks.length) throw new Error('Sem faixa de áudio');
-                audioTracks.forEach(t => {
-                    t.enabled = true;
-                    t.addEventListener('ended', () => {
-                        meetMicMuted = true;
-                        syncMeetControls();
-                        syncMeetOutgoingTracks();
-                        publishPresence('ONLINE');
-                    }, { once: true });
-                });
-                const videoTracks = meetCamStream
-                    ? meetCamStream.getVideoTracks().filter(t => t.readyState === 'live')
-                    : [];
-                meetCamStream = new MediaStream([...videoTracks, ...audioTracks]);
-                meetMicMuted = false;
-                syncMeetControls();
-                syncMeetOutgoingTracks();
-                publishPresence('ONLINE');
-                showMeetToast('Microfone ligado 🎙️');
-                startMeetSpeakingMeter();
-            } catch (e) {
-                meetMicMuted = true;
-                syncMeetControls();
-                const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
-                showMeetToast(denied
-                    ? 'Microfone bloqueado neste navegador. Toque em Abrir no Chrome e permita o microfone lá.'
-                    : 'Não consegui ligar o microfone neste aparelho. Tente no Chrome.');
-                appendMeetChat('Sistema', denied
-                    ? 'Permissão de microfone negada. Libere o microfone nas permissões do site e toque de novo.'
-                    : 'Microfone indisponível neste aparelho/navegador.');
-            } finally {
-                meetMicBusy = false;
-            }
-        }
-        const toggleMicMeet = toggleMicLive;
+        ];
 
-        function startMeetSpeakingMeter() {
-            if (meetSpeakingTimer) {
-                clearInterval(meetSpeakingTimer);
-                meetSpeakingTimer = null;
-            }
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                const liveAudio = meetCamStream ? meetCamStream.getAudioTracks().filter(t => t.readyState === 'live') : [];
-                if (!AudioCtx || !liveAudio.length) return;
-                meetAudioContext = meetAudioContext || new AudioCtx();
-                if (meetAudioContext.state === 'suspended') meetAudioContext.resume().catch(() => {});
-                const source = meetAudioContext.createMediaStreamSource(new MediaStream(liveAudio));
-                const analyser = meetAudioContext.createAnalyser();
-                analyser.fftSize = 512;
-                source.connect(analyser);
-                const data = new Uint8Array(analyser.frequencyBinCount);
-                meetSpeakingTimer = setInterval(() => {
-                    const tile = document.getElementById('localLiveTile');
-                    if (!tile || meetMicMuted) { tile?.classList.remove('meet-speaking'); return; }
-                    analyser.getByteFrequencyData(data);
-                    const avg = data.reduce((a, b) => a + b, 0) / data.length;
-                    tile.classList.toggle('meet-speaking', avg > 18);
-                }, 180);
-            } catch (e) {}
-        }
+        const BOTS_ROOM_WAYPOINTS = {
+            server: { x: -0.15, z: -3.65, lookX: -0.15, lookZ: -4.9, label: '🖥️ Checando servidor central' },
+            coffee: { x: -0.15, z: 3.55, lookX: 0.15, lookZ: 4.55, label: '☕ Pegando café na copa' },
+            chartWallLeft: { x: -5.65, z: 0.0, lookX: -6.9, lookZ: 0.0, label: '📊 Analisando quadro de tendência' },
+            chartWallRight: { x: 2.4, z: -4.45, lookX: 2.4, lookZ: -5.8, label: '📈 Conferindo painel da parede' },
+            plantCorner: { x: 5.15, z: -4.05, lookX: 6.1, lookZ: -5.0, label: '🌿 Pausa rápida no lounge' }
+        };
 
-        function toggleRaiseHandLive() {
-            meetHandRaised = !meetHandRaised;
-            syncMeetControls();
-            publishPresence('ONLINE');
-        }
-        const toggleRaiseHandMeet = toggleRaiseHandLive;
+        const botsRoomState = {
+            isOpen: false,
+            mode: 'none',
+            cameraPreset: 'iso',
+            autoTour: false,
+            tourPhase: 0,
+            rafId: null,
+            lastFrameTime: 0,
+            lastMonitorPaint: 0,
+            lastBubbleDomUpdate: 0,
+            lastSignalSyncTime: 0,
+            clockSec: 0,
+            renderer: null,
+            scene: null,
+            camera: null,
+            canvas2d: null,
+            ctx2d: null,
+            camPos: { x: 11.4, y: 9.6, z: 11.8 },
+            camTarget: { x: -0.2, y: 1.15, z: 0.0 },
+            camGoalPos: { x: 11.4, y: 9.6, z: 11.8 },
+            camGoalTarget: { x: -0.2, y: 1.15, z: 0.0 },
+            drag: { active: false, startX: 0, startY: 0, yawOffset: 0, pitchOffset: 0, zoom: 1.0 },
+            bots: [],
+            monitors: [],
+            serverLeds: [],
+            bubbleEls: new Map(),
+            lastTransmittedKeyByAsset: new Map(),
+            lastMainTransmissionText: 'Sincronizando leituras dos 4 bots com os painéis principais...',
+            latestAnalyses: new Map()
+        };
 
-        function meetMemberRow(m, inRoom) {
-            return `
-                <div class="p-2.5 rounded-xl bg-[#111119] border border-white/10 flex items-center gap-2.5">
-                    <div class="relative shrink-0">
-                        <div class="w-10 h-10 rounded-full ${m.isAdm ? 'bg-gradient-to-br from-[#F3E5AB] to-[#AA8220] text-obsidian' : 'bg-[#1b1b26] text-gold border border-gold/30'} font-black text-[11px] flex items-center justify-center">${escapeHtml(memberInitials(m.name))}</div>
-                        <span class="absolute -right-0.5 -bottom-0.5 w-3 h-3 rounded-full border-2 border-[#111119] bg-emerald-400"></span>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="text-xs font-bold text-white truncate">${escapeHtml(m.name)}${m.id === getPresenceId() ? ' (você)' : ''}${m.hand ? ' ✋' : ''}</div>
-                        <div class="text-[10px] font-mono ${m.isAdm ? 'text-gold' : 'text-slate-400'}">${m.isAdm ? 'ADM' : 'MEMBRO'} • ${escapeHtml(m.device || '')}</div>
-                    </div>
-                    ${inRoom ? `<span class="text-xs ${m.mic ? 'text-emerald-300' : 'text-rose-300'}"><i class="fa-solid ${m.mic ? 'fa-microphone' : 'fa-microphone-slash'}"></i></span>` : ''}
-                </div>`;
-        }
+        function getBotsSignalRecord(asset) {
+            const fromTech = (typeof lastTechnicalAnalyses !== 'undefined' && lastTechnicalAnalyses instanceof Map)
+                ? lastTechnicalAnalyses.get(asset)
+                : null;
+            const local = botsRoomState.latestAnalyses.get(asset);
+            const analysis = fromTech || local || null;
+            if (analysis) return analysis;
 
-        function renderLiveParticipants() {
-            const listEl = document.getElementById('liveParticipantsList');
-            const outsideEl = document.getElementById('liveOnlineOutsideList');
-            const members = onlineMembers().filter(m => m.isOnlineNow);
-            const inRoom = members.filter(m => m.inMeet || m.inLive);
-            const outside = members.filter(m => !m.inMeet && !m.inLive);
-            meetParticipants = inRoom;
-            const countEl = document.getElementById('liveParticipantCount');
-            const sidebarCountEl = document.getElementById('liveSidebarViewerCount');
-            const viewerTotal = String(Math.max(inRoom.length, 1));
-            if (countEl) countEl.textContent = viewerTotal;
-            if (sidebarCountEl) sidebarCountEl.textContent = viewerTotal;
-            if (listEl) {
-                listEl.innerHTML = inRoom.length
-                    ? inRoom.map(m => meetMemberRow(m, true)).join('')
-                    : '<div class="text-xs text-slate-500 text-center py-4">Ninguém na Live ainda.</div>';
-            }
-            if (outsideEl) {
-                outsideEl.innerHTML = outside.length
-                    ? outside.map(m => meetMemberRow(m, false)).join('')
-                    : '<div class="text-xs text-slate-500 text-center py-3">Nenhum outro membro online.</div>';
-            }
-        }
-        const renderMeetParticipants = renderLiveParticipants;
-
-        function sendLiveChatMessage(event, inputId = 'liveChatInput') {
-            event.preventDefault();
-            const input = document.getElementById(inputId) || document.getElementById('liveQuickChatInput') || document.getElementById('liveChatInput');
-            const text = (input?.value || '').trim().slice(0, 500);
-            if (!text) return;
-            const chat = {
-                id: 'chat_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
-                name: currentMemberName || 'Você',
-                text,
-                time: Date.now()
+            return {
+                asset,
+                direction: 'NEUTRO',
+                valid: false,
+                score: 0,
+                price: 0,
+                entry: 0,
+                stop: 0,
+                tp1: 0,
+                tp2: 0,
+                rr: 0,
+                reason: 'Escaneando liquidez M15/H1 e gatilhos institucionais...',
+                newsSummary: 'Aguardando fechamento de candle',
+                time: '--:--'
             };
-            input.value = '';
-            if (presencePeerIsHost || (hostConnection && hostConnection.open)) {
-                handleBackendData({ type: 'chat', chat });
-                if (!presencePeerIsHost) {
-                    try { hostConnection.send({ type: 'chat', chat }); } catch (e) {}
-                }
-                backendPublish(BACKEND_CHAT_TOPIC, chat).catch(() => {});
-            } else if (backendConnected) {
-                backendPublish(BACKEND_CHAT_TOPIC, chat).catch(() => {
-                    if (!meetChatSeenIds.has(chat.id)) {
-                        meetChatSeenIds.add(chat.id);
-                        appendLiveChat(chat.name, chat.text, chat.time);
+        }
+
+        function formatBotPrice(asset, val) {
+            const n = Number(val || 0);
+            if (!Number.isFinite(n) || n <= 0) return '--';
+            if (asset === 'SOL/USD' || asset === 'ETH/USD' || asset === 'XAU/USD') return n.toFixed(2);
+            return n.toFixed(1);
+        }
+
+        function initBotsRuntimeEntities() {
+            if (botsRoomState.bots.length === 4) return;
+            botsRoomState.bots = BOTS_ROOM_CONFIGS.map((cfg, idx) => ({
+                ...cfg,
+                index: idx,
+                pos: { x: cfg.chairPos.x, y: 0, z: cfg.chairPos.z },
+                rotY: cfg.deskRotY,
+                state: 'working',
+                actionText: '⌨️ Operando PC • ' + cfg.asset,
+                stateTimer: 4 + idx * 3.1,
+                walkTarget: null,
+                interactHoldTimer: 0,
+                interactTargetLabel: '',
+                celebrateTimer: 0,
+                pulseBoost: 0,
+                meshRoot: null,
+                headGroup: null,
+                leftArm: null,
+                rightArm: null,
+                leftLeg: null,
+                rightLeg: null,
+                visorMesh: null,
+                lampLight: null,
+                lampShadeMat: null,
+                headAnchor: null
+            }));
+        }
+
+        function openBotsLiveRoom() {
+            const modal = document.getElementById('botsLiveRoomModal');
+            if (!modal) return;
+            initBotsRuntimeEntities();
+            modal.classList.remove('hidden');
+            botsRoomState.isOpen = true;
+            botsRoomState.lastFrameTime = performance.now();
+
+            if (!botsRoomState.mode || botsRoomState.mode === 'none') {
+                setupBotsRoomScene();
+            }
+            handleBotsRoomResize();
+            setBotsRoomCamera(botsRoomState.cameraPreset || 'iso');
+
+            const cachedList = BOTS_ROOM_CONFIGS.map(c => getBotsSignalRecord(c.asset));
+            syncBotsLiveSignals(cachedList, false);
+            if (typeof refreshTechnicalSignals === 'function') {
+                try { refreshTechnicalSignals(true); } catch (e) {}
+            }
+
+            startBotsRoomLoop();
+            if (typeof publishPresence === 'function' && typeof hasEnteredSite !== 'undefined' && hasEnteredSite) {
+                publishPresence('ONLINE');
+            }
+        }
+
+        function closeBotsLiveRoom() {
+            const modal = document.getElementById('botsLiveRoomModal');
+            if (!modal) return;
+            botsRoomState.isOpen = false;
+            botsRoomState.autoTour = false;
+            updateBotsAutoTourBtnUi();
+            if (botsRoomState.rafId) {
+                cancelAnimationFrame(botsRoomState.rafId);
+                botsRoomState.rafId = null;
+            }
+            modal.classList.add('hidden');
+            if (typeof publishPresence === 'function' && typeof hasEnteredSite !== 'undefined' && hasEnteredSite) {
+                publishPresence('ONLINE');
+            }
+        }
+
+        function updateBotsAutoTourBtnUi() {
+            const btn = document.getElementById('btnBotsAutoTour');
+            if (!btn) return;
+            btn.className = botsRoomState.autoTour
+                ? 'px-2.5 py-1.5 rounded-lg bg-cyan-500/25 border border-cyan-400/60 text-cyan-200 text-[11px] font-black cursor-pointer shrink-0'
+                : 'px-2.5 py-1.5 rounded-lg bg-[#141926] border border-cyan-400/40 text-cyan-300 text-[11px] font-bold cursor-pointer shrink-0';
+        }
+
+        function toggleBotsAutoTour() {
+            botsRoomState.autoTour = !botsRoomState.autoTour;
+            botsRoomState.tourPhase = 0;
+            updateBotsAutoTourBtnUi();
+            if (!botsRoomState.autoTour) setBotsRoomCamera('iso');
+        }
+
+        function setBotsRoomCamera(preset) {
+            const idxMap = { 0: 'gold', 1: 'btc', 2: 'sol', 3: 'eth', '0': 'gold', '1': 'btc', '2': 'sol', '3': 'eth' };
+            const normalizedKey = (preset !== undefined && preset !== null && idxMap[preset]) ? idxMap[preset] : (preset || 'iso');
+            const attrMatch = (preset === 0 || preset === '0' || preset === 'gold') ? '0'
+                : (preset === 1 || preset === '1' || preset === 'btc') ? '1'
+                : (preset === 2 || preset === '2' || preset === 'sol') ? '2'
+                : (preset === 3 || preset === '3' || preset === 'eth') ? '3' : 'iso';
+            botsRoomState.cameraPreset = normalizedKey;
+            if (normalizedKey !== 'tour' && botsRoomState.autoTour) {
+                botsRoomState.autoTour = false;
+                updateBotsAutoTourBtnUi();
+            }
+            botsRoomState.drag.yawOffset = 0;
+            botsRoomState.drag.pitchOffset = 0;
+
+            const camMap = {
+                iso: { pos: { x: 11.4, y: 9.6, z: 11.8 }, target: { x: -0.2, y: 1.15, z: 0.0 } },
+                gold: { pos: { x: 2.3, y: 4.5, z: 2.5 }, target: { x: -3.1, y: 1.25, z: -2.15 } },
+                btc: { pos: { x: 2.8, y: 4.6, z: 6.4 }, target: { x: -2.7, y: 1.25, z: 2.0 } },
+                sol: { pos: { x: 6.8, y: 4.6, z: 2.6 }, target: { x: 2.15, y: 1.25, z: -1.95 } },
+                eth: { pos: { x: 7.4, y: 4.6, z: 6.4 }, target: { x: 2.7, y: 1.25, z: 1.95 } }
+            };
+            const picked = camMap[normalizedKey] || camMap.iso;
+            botsRoomState.camGoalPos = { ...picked.pos };
+            botsRoomState.camGoalTarget = { ...picked.target };
+
+            document.querySelectorAll('.bots-cam-btn').forEach(btn => {
+                const isAct = btn.getAttribute('data-bot-cam') === attrMatch;
+                btn.className = 'bots-cam-btn px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer shrink-0 ' + (
+                    isAct
+                        ? 'bg-gold text-obsidian font-black'
+                        : 'bg-[#141926] border border-white/15 text-slate-200 hover:border-gold/50 font-bold'
+                );
+            });
+        }
+
+        function forceBotsScanAndTransmit() {
+            showLiveToast('📡 Varredura imediata dos 4 bots em andamento...');
+            botsRoomState.bots.forEach((b, idx) => {
+                b.pulseBoost = 1.0;
+                b.celebrateTimer = 1.6;
+                b.actionText = '⚡ Varredura SMC ao vivo (' + b.asset + ')';
+                setTimeout(() => {
+                    const a = getBotsSignalRecord(b.asset);
+                    if (a && a.valid) transmitBotSignalToMainScreen(b.asset, true);
+                }, 260 + idx * 140);
+            });
+            if (typeof refreshTechnicalSignals === 'function') {
+                try { refreshTechnicalSignals(true); } catch (e) {}
+            }
+            updateBotsBubblesDom(true);
+        }
+
+        function transmitBotSignalToMainScreen(asset, userInitiated = false) {
+            const analysis = getBotsSignalRecord(asset);
+            const bot = botsRoomState.bots.find(b => b.asset === asset);
+            if (!analysis) return;
+
+            if (bot) {
+                bot.pulseBoost = 1.0;
+                bot.celebrateTimer = Math.max(bot.celebrateTimer, 2.4);
+                bot.actionText = analysis.valid
+                    ? ('📡 Enviou ' + analysis.direction + ' p/ Tela Principal!')
+                    : ('📡 Sincronizou leitura ' + asset);
+            }
+
+            try {
+                if (typeof renderSideSignalPanel === 'function') {
+                    if (typeof leftSignalFeed !== 'undefined') {
+                        if (analysis.valid && typeof registerValidSignalHistory === 'function') {
+                            leftSignalFeed = registerValidSignalHistory(analysis, leftSignalFeed);
+                        }
+                        renderSideSignalPanel('left', analysis, leftSignalFeed);
                     }
+                    if (typeof rightSignalFeed !== 'undefined') {
+                        const peerCandidates = BOTS_ROOM_CONFIGS
+                            .map(c => getBotsSignalRecord(c.asset))
+                            .filter(x => x && x.asset !== asset)
+                            .sort((a, b) => (b.valid - a.valid) || (b.score - a.score));
+                        if (peerCandidates[0]) renderSideSignalPanel('right', peerCandidates[0], rightSignalFeed);
+                    }
+                }
+                if (asset === 'XAU/USD' && typeof aplicarLeituraTecnicaXau === 'function') {
+                    lastXauTechnicalAnalysis = analysis;
+                    aplicarLeituraTecnicaXau(analysis);
+                }
+            } catch (e) { console.warn('Erro ao atualizar painéis da tela principal:', e); }
+
+            const txKey = [asset, analysis.direction, analysis.entry, analysis.score, analysis.valid ? 'V' : 'N'].join('|');
+            const alreadySent = botsRoomState.lastTransmittedKeyByAsset.get(asset) === txKey;
+            if ((analysis.valid && !alreadySent) || userInitiated) {
+                botsRoomState.lastTransmittedKeyByAsset.set(asset, txKey);
+                if (analysis.valid && typeof publishAiOrderToSignalChat === 'function') {
+                    try {
+                        publishAiOrderToSignalChat(
+                            analysis.asset,
+                            analysis.direction,
+                            analysis.entry,
+                            analysis.stop,
+                            analysis.tp1,
+                            analysis.tp2,
+                            analysis.score,
+                            'Sala 3D • ' + (bot ? bot.botName : 'BOT'),
+                            analysis.reason || 'Confluência detectada pelos robôs na sala 3D'
+                        );
+                    } catch (e) {}
+                } else if (userInitiated && typeof appendPublicFeedMessage === 'function') {
+                    try {
+                        appendPublicFeedMessage({
+                            sender: (bot ? bot.botName : 'BOT 3D') + ' • ' + asset,
+                            badge: analysis.direction || 'ANÁLISE',
+                            text: `${asset}: ${analysis.direction} • Score ${analysis.score || 0}/100 • ${analysis.reason || 'Aguardando gatilho.'}`
+                        });
+                    } catch (e) {}
+                }
+            }
+
+            const dirTxt = analysis.valid ? analysis.direction : 'ANALISANDO';
+            const scoreTxt = (analysis.score || 0) + '/100';
+            const summary = analysis.valid
+                ? `${bot ? bot.botName : asset} (${asset}) enviou ${dirTxt} (${scoreTxt}) • Ent ${formatBotPrice(asset, analysis.entry)} | TP1 ${formatBotPrice(asset, analysis.tp1)} -> Tela Principal`
+                : `${bot ? bot.botName : asset} (${asset}) sincronizou ${scoreTxt} nos painéis principais`;
+
+            botsRoomState.lastMainTransmissionText = summary;
+            const strip = document.getElementById('botsTxSummaryText');
+            if (strip) strip.textContent = summary;
+            if (userInitiated) showLiveToast('📡 ' + summary);
+
+            const bubbleEl = botsRoomState.bubbleEls.get(asset);
+            if (bubbleEl) {
+                bubbleEl.classList.add('is-transmitting');
+                setTimeout(() => bubbleEl.classList.remove('is-transmitting'), 950);
+            }
+        }
+
+        function syncBotsLiveSignals(resultsList, allowAutoTransmit = true) {
+            if (!Array.isArray(resultsList)) return;
+            resultsList.forEach(res => {
+                if (!res || !res.asset) return;
+                botsRoomState.latestAnalyses.set(res.asset, res);
+                const bot = botsRoomState.bots.find(b => b.asset === res.asset);
+                if (bot && res.valid) {
+                    bot.pulseBoost = 1.0;
+                    bot.celebrateTimer = Math.max(bot.celebrateTimer, 2.2);
+                    if (allowAutoTransmit) {
+                        transmitBotSignalToMainScreen(res.asset, false);
+                    }
+                }
+            });
+
+            const sorted = [...resultsList].filter(Boolean).sort((a, b) => (b.valid - a.valid) || (b.score - a.score));
+            const top = sorted[0];
+            if (top) {
+                const strip = document.getElementById('botsTxSummaryText');
+                if (strip) {
+                    strip.textContent = top.valid
+                        ? `Sinal ativo enviado: ${top.asset} • ${top.direction} (${top.score}/100) • Entrada ${formatBotPrice(top.asset, top.entry)} • TP1 ${formatBotPrice(top.asset, top.tp1)}`
+                        : `Bots monitorando ao vivo: líder ${top.asset} (${top.score || 0}/100) • Painéis principais sincronizados`;
+                }
+            }
+            updateBotsBubblesDom(true);
+        }
+
+        function setupBotsRoomScene() {
+            const wrap = document.getElementById('botsRoomCanvasWrap');
+            if (!wrap) return;
+            wrap.innerHTML = '';
+
+            if (typeof window.THREE !== 'undefined') {
+                try {
+                    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                    renderer.shadowMap.enabled = true;
+                    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                    renderer.outputEncoding = THREE.sRGBEncoding || 3001;
+                    renderer.domElement.className = 'w-full h-full block touch-none';
+                    wrap.appendChild(renderer.domElement);
+
+                    const scene = new THREE.Scene();
+                    scene.background = new THREE.Color(0x0c0e14);
+                    scene.fog = new THREE.FogExp2(0x0c0e14, 0.022);
+
+                    const w = Math.max(320, wrap.clientWidth || window.innerWidth);
+                    const h = Math.max(240, wrap.clientHeight || window.innerHeight);
+                    const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
+                    camera.position.set(11.4, 9.6, 11.8);
+                    camera.lookAt(-0.2, 1.15, 0);
+
+                    buildBotsOfficeThreeScene(scene);
+
+                    botsRoomState.renderer = renderer;
+                    botsRoomState.scene = scene;
+                    botsRoomState.camera = camera;
+                    botsRoomState.mode = 'three';
+                    bindBotsCanvasPointerControls(renderer.domElement);
+                    return;
+                } catch (err) {
+                    console.warn('WebGL indisponível, ativando motor 3D isométrico Canvas2D:', err);
+                    wrap.innerHTML = '';
+                }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.className = 'w-full h-full block touch-none';
+            wrap.appendChild(canvas);
+            botsRoomState.canvas2d = canvas;
+            botsRoomState.ctx2d = canvas.getContext('2d');
+            botsRoomState.mode = 'canvas2d';
+            bindBotsCanvasPointerControls(canvas);
+        }
+
+        function bindBotsCanvasPointerControls(el) {
+            if (!el || el.__botsPointerBound) return;
+            el.__botsPointerBound = true;
+            let downX = 0, downY = 0, movedDist = 0;
+            el.addEventListener('pointerdown', e => {
+                botsRoomState.drag.active = true;
+                botsRoomState.drag.startX = e.clientX;
+                botsRoomState.drag.startY = e.clientY;
+                downX = e.clientX;
+                downY = e.clientY;
+                movedDist = 0;
+                if (botsRoomState.autoTour) {
+                    botsRoomState.autoTour = false;
+                    updateBotsAutoTourBtnUi();
+                }
+            });
+            window.addEventListener('pointermove', e => {
+                if (!botsRoomState.drag.active || !botsRoomState.isOpen) return;
+                const dx = e.clientX - botsRoomState.drag.startX;
+                const dy = e.clientY - botsRoomState.drag.startY;
+                movedDist += Math.hypot(dx, dy);
+                botsRoomState.drag.startX = e.clientX;
+                botsRoomState.drag.startY = e.clientY;
+                botsRoomState.drag.yawOffset = Math.max(-0.85, Math.min(0.85, botsRoomState.drag.yawOffset - dx * 0.0045));
+                botsRoomState.drag.pitchOffset = Math.max(-2.4, Math.min(3.5, botsRoomState.drag.pitchOffset + dy * 0.015));
+            });
+            window.addEventListener('pointerup', e => {
+                if (!botsRoomState.drag.active) return;
+                botsRoomState.drag.active = false;
+                if (movedDist < 7 && botsRoomState.isOpen) {
+                    handleBotsCanvasClick(e, el);
+                }
+            });
+            el.addEventListener('wheel', e => {
+                if (!botsRoomState.isOpen) return;
+                e.preventDefault();
+                botsRoomState.drag.zoom = Math.max(0.68, Math.min(1.42, botsRoomState.drag.zoom + e.deltaY * 0.0007));
+            }, { passive: false });
+        }
+
+        function handleBotsCanvasClick(e, el) {
+            if (!el || typeof el.getBoundingClientRect !== 'function') return;
+            const rect = el.getBoundingClientRect();
+            const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+            const ny = -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+            if (botsRoomState.mode === 'three' && botsRoomState.camera && typeof window.THREE !== 'undefined') {
+                const raycaster = new THREE.Raycaster();
+                raycaster.setFromCamera({ x: nx, y: ny }, botsRoomState.camera);
+                for (const bot of botsRoomState.bots) {
+                    if (bot.meshRoot && raycaster.intersectObject(bot.meshRoot, true).length > 0) {
+                        transmitBotSignalToMainScreen(bot.asset, true);
+                        return;
+                    }
+                }
+            } else {
+                const cx = e.clientX - rect.left;
+                const cy = e.clientY - rect.top;
+                for (const bot of botsRoomState.bots) {
+                    const pt = projectWorldToCanvas2D(bot.pos.x, 1.0, bot.pos.z, rect.width, rect.height);
+                    if (Math.hypot(cx - pt.x, cy - pt.y) < 36) {
+                        transmitBotSignalToMainScreen(bot.asset, true);
+                        return;
+                    }
+                }
+            }
+        }
+
+        function makeMonitorCanvasTexture(botIdx) {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 160;
+            const ctx = c.getContext('2d');
+            const tex = new THREE.CanvasTexture(c);
+            tex.minFilter = THREE.LinearFilter;
+            const entry = { botIdx, canvas: c, ctx, tex, phase: botIdx * 1.3 };
+            botsRoomState.monitors.push(entry);
+            paintMonitorCanvas(entry, 0);
+            return tex;
+        }
+
+        function makeWallChartTexture(variant) {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 176;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#0f1623';
+            ctx.fillRect(0, 0, 256, 176);
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.22)';
+            ctx.lineWidth = 1;
+            for (let x = 24; x < 256; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 176); ctx.stroke(); }
+            for (let y = 24; y < 176; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke(); }
+
+            ctx.fillStyle = variant === 0 ? '#D4AF37' : (variant === 1 ? '#34D399' : '#22D3EE');
+            ctx.font = 'bold 16px monospace';
+            ctx.fillText(variant === 0 ? 'XAU/USD • SMC' : (variant === 1 ? 'BTC • FLUXO' : 'ETH/SOL • IA'), 14, 26);
+
+            let y = 132;
+            for (let i = 0; i < 13; i++) {
+                const x = 18 + i * 17;
+                const up = (i + variant) % 3 !== 0;
+                const bodyH = 12 + ((i * 7 + variant * 5) % 18);
+                const nextY = up ? Math.max(46, y - bodyH * 0.72) : Math.min(148, y + bodyH * 0.52);
+                ctx.strokeStyle = up ? '#34D399' : '#F43F5E';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(x + 4, Math.min(y, nextY) - 8); ctx.lineTo(x + 4, Math.max(y, nextY) + 8); ctx.stroke();
+                ctx.fillStyle = up ? '#34D399' : '#F43F5E';
+                ctx.fillRect(x, Math.min(y, nextY), 8, Math.max(6, Math.abs(nextY - y)));
+                y = nextY;
+            }
+            return new THREE.CanvasTexture(c);
+        }
+
+        function paintMonitorCanvas(entry, tSec) {
+            const { ctx, canvas, tex, botIdx } = entry;
+            const cfg = BOTS_ROOM_CONFIGS[botIdx];
+            const analysis = getBotsSignalRecord(cfg.asset);
+            const w = canvas.width, h = canvas.height;
+            ctx.fillStyle = '#090e18';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            ctx.lineWidth = 1;
+            for (let gx = 28; gx < w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 24); ctx.lineTo(gx, h - 18); ctx.stroke(); }
+            for (let gy = 30; gy < h - 16; gy += 24) { ctx.beginPath(); ctx.moveTo(8, gy); ctx.lineTo(w - 8, gy); ctx.stroke(); }
+
+            ctx.fillStyle = '#111927';
+            ctx.fillRect(0, 0, w, 24);
+            ctx.fillStyle = cfg.accentHex;
+            ctx.font = 'bold 13px monospace';
+            ctx.fillText(cfg.asset, 8, 16);
+
+            const dir = analysis.valid ? analysis.direction : 'SCAN';
+            ctx.fillStyle = dir === 'COMPRA' ? '#34D399' : (dir === 'VENDA' ? '#FB7185' : '#FBBF24');
+            ctx.fillText(dir + ' ' + (analysis.score || 0) + '%', w - 92, 16);
+
+            let base = h * 0.62;
+            const bias = dir === 'COMPRA' ? -2.2 : (dir === 'VENDA' ? 2.1 : 0);
+            for (let i = 0; i < 16; i++) {
+                const x = 14 + i * 14.5;
+                const wave = Math.sin(tSec * 1.4 + i * 0.75 + entry.phase);
+                const dy = wave * 9 + bias;
+                const open = base;
+                const close = Math.max(36, Math.min(h - 24, open + dy));
+                const bull = close < open;
+                ctx.strokeStyle = bull ? '#34D399' : '#FB7185';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(x + 4, Math.min(open, close) - 6);
+                ctx.lineTo(x + 4, Math.max(open, close) + 6);
+                ctx.stroke();
+                ctx.fillStyle = bull ? '#34D399' : '#FB7185';
+                ctx.fillRect(x, Math.min(open, close), 8, Math.max(4, Math.abs(close - open)));
+                base = close;
+            }
+            if (tex) tex.needsUpdate = true;
+        }
+
+        function buildBotsOfficeThreeScene(scene) {
+            const hemi = new THREE.HemisphereLight(0x7c98c2, 0x161922, 0.78);
+            scene.add(hemi);
+
+            const dirLight = new THREE.DirectionalLight(0xdce8ff, 0.72);
+            dirLight.position.set(9, 14, 9);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            dirLight.shadow.camera.near = 2;
+            dirLight.shadow.camera.far = 36;
+            const d = 10;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            scene.add(dirLight);
+
+            const floorGeo = new THREE.BoxGeometry(13.6, 0.45, 11.6);
+            const floorMat = new THREE.MeshStandardMaterial({ color: 0x202836, roughness: 0.78, metalness: 0.12 });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.position.set(-0.2, -0.225, 0);
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            const grid = new THREE.GridHelper(13.2, 16, 0x38465b, 0x273142);
+            grid.position.set(-0.2, 0.008, 0);
+            scene.add(grid);
+
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0x3b495c, roughness: 0.85, metalness: 0.08 });
+            const wallTrimMat = new THREE.MeshStandardMaterial({ color: 0x566880, roughness: 0.65 });
+
+            const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(0.38, 5.2, 11.6), wallMat);
+            wallLeft.position.set(-6.9, 2.6, 0);
+            wallLeft.receiveShadow = true;
+            wallLeft.castShadow = true;
+            scene.add(wallLeft);
+
+            const wallBack = new THREE.Mesh(new THREE.BoxGeometry(13.8, 5.2, 0.38), wallMat);
+            wallBack.position.set(-0.15, 2.6, -5.7);
+            wallBack.receiveShadow = true;
+            wallBack.castShadow = true;
+            scene.add(wallBack);
+
+            const wallFrontLow = new THREE.Mesh(new THREE.BoxGeometry(13.8, 1.35, 0.34), wallMat);
+            wallFrontLow.position.set(-0.15, 0.675, 5.7);
+            wallFrontLow.receiveShadow = true;
+            scene.add(wallFrontLow);
+
+            const wallRightLow = new THREE.Mesh(new THREE.BoxGeometry(0.34, 1.35, 11.6), wallMat);
+            wallRightLow.position.set(6.55, 0.675, 0);
+            wallRightLow.receiveShadow = true;
+            scene.add(wallRightLow);
+
+            const trimL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 11.7), wallTrimMat);
+            trimL.position.set(-6.9, 5.25, 0);
+            scene.add(trimL);
+            const trimB = new THREE.Mesh(new THREE.BoxGeometry(13.9, 0.14, 0.46), wallTrimMat);
+            trimB.position.set(-0.15, 5.25, -5.7);
+            scene.add(trimB);
+
+            const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e2532, metalness: 0.6, roughness: 0.35 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.2, roughness: 0.1, metalness: 0.3 });
+
+            const glassPane = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.3, 3.6), glassMat);
+            glassPane.position.set(-1.35, 1.65, -3.7);
+            scene.add(glassPane);
+            [-1.95, -5.45].forEach(zPos => {
+                const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.35, 0.16), frameMat);
+                post.position.set(-1.35, 1.675, zPos);
+                scene.add(post);
+            });
+            const glassTopBar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 3.7), frameMat);
+            glassTopBar.position.set(-1.35, 3.32, -3.7);
+            scene.add(glassTopBar);
+
+            const shelfBody = new THREE.Mesh(new THREE.BoxGeometry(2.15, 3.6, 0.68), new THREE.MeshStandardMaterial({ color: 0x263142, roughness: 0.65 }));
+            shelfBody.position.set(0.05, 1.8, -5.12);
+            shelfBody.castShadow = true;
+            shelfBody.receiveShadow = true;
+            scene.add(shelfBody);
+
+            const bookColors = [0x38bdf8, 0xfbbf24, 0x34d399, 0xf472b6, 0xe2e8f0];
+            for (let row = 0; row < 4; row++) {
+                const y = 0.72 + row * 0.78;
+                const plank = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.08, 0.74), new THREE.MeshStandardMaterial({ color: 0x3e4c63 }));
+                plank.position.set(0.05, y, -5.08);
+                scene.add(plank);
+                for (let b = 0; b < 5; b++) {
+                    const bk = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 0.36), new THREE.MeshStandardMaterial({ color: bookColors[(row + b) % bookColors.length], roughness: 0.4 }));
+                    bk.position.set(-0.62 + b * 0.28, y + 0.24, -4.96);
+                    scene.add(bk);
+                }
+                const ledMat = new THREE.MeshBasicMaterial({ color: row % 2 === 0 ? 0x22d3ee : 0xfacc15 });
+                const led = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), ledMat);
+                led.position.set(0.84, y + 0.26, -4.74);
+                scene.add(led);
+                botsRoomState.serverLeds.push({ mesh: led, mat: ledMat, phase: row * 1.4 });
+            }
+
+            const frameWoodMat = new THREE.MeshStandardMaterial({ color: 0x161b24, roughness: 0.4 });
+            const wallSconceMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+
+            const leftArtPositions = [-3.1, 0.2, 2.7];
+            leftArtPositions.forEach((zPos, i) => {
+                const frame = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.35, 1.75), frameWoodMat);
+                frame.position.set(-6.66, 3.05, zPos);
+                scene.add(frame);
+                const art = new THREE.Mesh(
+                    new THREE.PlaneGeometry(1.56, 1.15),
+                    new THREE.MeshBasicMaterial({ map: makeWallChartTexture(i % 3) })
+                );
+                art.rotation.y = Math.PI / 2;
+                art.position.set(-6.59, 3.05, zPos);
+                scene.add(art);
+                if (i !== 1) {
+                    const sconce = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.26), wallSconceMat);
+                    sconce.position.set(-6.62, 4.15, zPos);
+                    scene.add(sconce);
+                    const wallLight = new THREE.PointLight(0xffb84d, 0.65, 6.5);
+                    wallLight.position.set(-6.1, 4.05, zPos);
+                    scene.add(wallLight);
+                }
+            });
+
+            [2.6, 4.7].forEach((xPos, i) => {
+                const frame = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.35, 0.12), frameWoodMat);
+                frame.position.set(xPos, 3.05, -5.46);
+                scene.add(frame);
+                const art = new THREE.Mesh(
+                    new THREE.PlaneGeometry(1.56, 1.15),
+                    new THREE.MeshBasicMaterial({ map: makeWallChartTexture((i + 1) % 3) })
+                );
+                art.position.set(xPos, 3.05, -5.39);
+                scene.add(art);
+                const sconce = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.16), wallSconceMat);
+                sconce.position.set(xPos, 4.15, -5.42);
+                scene.add(sconce);
+                const wallLight = new THREE.PointLight(0xffb84d, 0.58, 6.2);
+                wallLight.position.set(xPos, 4.05, -4.95);
+                scene.add(wallLight);
+            });
+
+            const sofaMat = new THREE.MeshStandardMaterial({ color: 0x3b485c, roughness: 0.72 });
+            const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.48, 1.25), sofaMat);
+            sofaBase.position.set(-0.65, 0.24, 4.45);
+            sofaBase.castShadow = true;
+            sofaBase.receiveShadow = true;
+            scene.add(sofaBase);
+            const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.72, 0.26), sofaMat);
+            sofaBack.position.set(-0.65, 0.64, 4.95);
+            sofaBack.castShadow = true;
+            scene.add(sofaBack);
+            [-1.22, -0.08].forEach(ax => {
+                const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.56, 1.25), sofaMat);
+                arm.position.set(ax, 0.42, 4.45);
+                scene.add(arm);
+            });
+
+            const coffeeCube = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.85, 0.92), new THREE.MeshStandardMaterial({ color: 0x2a3444, roughness: 0.55 }));
+            coffeeCube.position.set(0.85, 0.425, 4.55);
+            coffeeCube.castShadow = true;
+            coffeeCube.receiveShadow = true;
+            scene.add(coffeeCube);
+            const coffeeMachine = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.46, 0.4), new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.5, roughness: 0.3 }));
+            coffeeMachine.position.set(0.85, 1.08, 4.55);
+            scene.add(coffeeMachine);
+            const coffeeLed = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+            coffeeLed.position.set(0.85, 1.18, 4.33);
+            scene.add(coffeeLed);
+
+            function buildPottedPlant(px, pz, scale = 1) {
+                const g = new THREE.Group();
+                const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * scale, 0.24 * scale, 0.46 * scale, 12), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 }));
+                pot.position.y = 0.23 * scale;
+                pot.castShadow = true;
+                g.add(pot);
+                const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f855a, roughness: 0.62 });
+                for (let l = 0; l < 6; l++) {
+                    const ang = (l / 6) * Math.PI * 2;
+                    const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.2 * scale, 0.75 * scale, 6), leafMat);
+                    leaf.position.set(Math.cos(ang) * 0.14 * scale, 0.68 * scale, Math.sin(ang) * 0.14 * scale);
+                    leaf.rotation.z = Math.cos(ang) * 0.42;
+                    leaf.rotation.x = Math.sin(ang) * 0.42;
+                    leaf.castShadow = true;
+                    g.add(leaf);
+                }
+                g.position.set(px, 0, pz);
+                scene.add(g);
+            }
+            buildPottedPlant(5.65, -4.65, 1.15);
+            buildPottedPlant(-5.75, -4.65, 1.05);
+            buildPottedPlant(-5.75, 4.65, 0.92);
+
+            botsRoomState.bots.forEach((bot, idx) => {
+                const deskGroup = new THREE.Group();
+                deskGroup.position.set(bot.deskPos.x, 0, bot.deskPos.z);
+                deskGroup.rotation.y = bot.deskRotY;
+
+                const topMat = new THREE.MeshStandardMaterial({ color: 0xe6e0d4, roughness: 0.55 });
+                const bodyMat = new THREE.MeshStandardMaterial({ color: 0x252f3f, roughness: 0.65 });
+                const metalMat = new THREE.MeshStandardMaterial({ color: 0x161c26, metalness: 0.55, roughness: 0.35 });
+
+                const tabletop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.11, 1.12), topMat);
+                tabletop.position.set(0, 0.88, 0);
+                tabletop.castShadow = true;
+                tabletop.receiveShadow = true;
+                deskGroup.add(tabletop);
+
+                const drawers = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.82, 0.96), bodyMat);
+                drawers.position.set(-0.68, 0.41, 0);
+                drawers.castShadow = true;
+                drawers.receiveShadow = true;
+                deskGroup.add(drawers);
+
+                [-0.4, 0.4].forEach(lz => {
+                    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.84, 0.08), metalMat);
+                    leg.position.set(0.95, 0.42, lz);
+                    leg.castShadow = true;
+                    deskGroup.add(leg);
                 });
-            } else {
-                meetChatSeenIds.add(chat.id);
-                appendLiveChat(chat.name, chat.text, chat.time);
-                appendLiveChat('Sistema', 'Backend reconectando: mensagem enviada só nesta tela.');
+
+                const monStand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.3, 0.14), metalMat);
+                monStand.position.set(0.08, 1.06, -0.22);
+                deskGroup.add(monStand);
+                const monFrame = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.72, 0.08), metalMat);
+                monFrame.position.set(0.08, 1.38, -0.22);
+                monFrame.castShadow = true;
+                deskGroup.add(monFrame);
+
+                const screenTex = makeMonitorCanvasTexture(idx);
+                const screenPlane = new THREE.Mesh(
+                    new THREE.PlaneGeometry(1.04, 0.62),
+                    new THREE.MeshBasicMaterial({ map: screenTex })
+                );
+                screenPlane.position.set(0.08, 1.38, -0.175);
+                deskGroup.add(screenPlane);
+
+                const kb = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.035, 0.2), metalMat);
+                kb.position.set(0.05, 0.955, 0.22);
+                deskGroup.add(kb);
+                const mouse = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.13), metalMat);
+                mouse.position.set(0.46, 0.955, 0.24);
+                deskGroup.add(mouse);
+                const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.13, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+                mug.position.set(-0.62, 1.0, 0.26);
+                deskGroup.add(mug);
+
+                const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.04, 10), metalMat);
+                lampBase.position.set(-0.8, 0.96, -0.22);
+                deskGroup.add(lampBase);
+                const lampArm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.56, 8), metalMat);
+                lampArm.position.set(-0.8, 1.24, -0.22);
+                deskGroup.add(lampArm);
+                const shadeMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+                const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.24, 12), shadeMat);
+                lampShade.position.set(-0.68, 1.48, -0.16);
+                lampShade.rotation.z = -0.35;
+                deskGroup.add(lampShade);
+
+                const deskLight = new THREE.PointLight(0xffbe55, 1.25, 5.8);
+                deskLight.position.set(-0.55, 1.38, -0.05);
+                deskGroup.add(deskLight);
+
+                const chairBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.08, 10), metalMat);
+                chairBase.position.set(0.05, 0.04, 0.85);
+                deskGroup.add(chairBase);
+                const chairStem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.44, 8), metalMat);
+                chairStem.position.set(0.05, 0.28, 0.85);
+                deskGroup.add(chairStem);
+                const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.1, 0.52), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 }));
+                chairSeat.position.set(0.05, 0.52, 0.85);
+                chairSeat.castShadow = true;
+                deskGroup.add(chairSeat);
+                const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.62, 0.1), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 }));
+                chairBack.position.set(0.05, 0.84, 1.09);
+                chairBack.castShadow = true;
+                deskGroup.add(chairBack);
+
+                scene.add(deskGroup);
+
+                const botRoot = new THREE.Group();
+                const chassisMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ee, roughness: 0.35, metalness: 0.32 });
+                const darkJointMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.45 });
+                const accentMat = new THREE.MeshStandardMaterial({ color: bot.accentColor, emissive: bot.accentColor, emissiveIntensity: 0.42, roughness: 0.3 });
+                const visorMat = new THREE.MeshBasicMaterial({ color: bot.accentColor });
+
+                const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.32), chassisMat);
+                torso.position.y = 0.86;
+                torso.castShadow = true;
+                botRoot.add(torso);
+
+                const chestBadge = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.34), accentMat);
+                chestBadge.position.set(0, 0.9, 0);
+                botRoot.add(chestBadge);
+
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 1.32, 0);
+                const headBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.36), chassisMat);
+                headBox.castShadow = true;
+                headGroup.add(headBox);
+                const visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.05), visorMat);
+                visor.position.set(0, 0.01, -0.185);
+                headGroup.add(visor);
+                const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.18, 6), darkJointMat);
+                antenna.position.set(0, 0.25, 0);
+                headGroup.add(antenna);
+                const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), visorMat);
+                antTip.position.set(0, 0.35, 0);
+                headGroup.add(antTip);
+                botRoot.add(headGroup);
+
+                function buildArm(sideSign) {
+                    const pivot = new THREE.Group();
+                    pivot.position.set(sideSign * 0.31, 1.04, 0);
+                    const upper = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.38, 0.13), darkJointMat);
+                    upper.position.y = -0.17;
+                    upper.castShadow = true;
+                    pivot.add(upper);
+                    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), accentMat);
+                    hand.position.y = -0.37;
+                    pivot.add(hand);
+                    botRoot.add(pivot);
+                    return pivot;
+                }
+                const leftArm = buildArm(-1);
+                const rightArm = buildArm(1);
+
+                function buildLeg(sideSign) {
+                    const pivot = new THREE.Group();
+                    pivot.position.set(sideSign * 0.14, 0.56, 0);
+                    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 0.16), darkJointMat);
+                    leg.position.y = -0.24;
+                    leg.castShadow = true;
+                    pivot.add(leg);
+                    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.24), chassisMat);
+                    foot.position.set(0, -0.49, -0.04);
+                    pivot.add(foot);
+                    botRoot.add(pivot);
+                    return pivot;
+                }
+                const leftLeg = buildLeg(-1);
+                const rightLeg = buildLeg(1);
+
+                const headAnchor = new THREE.Object3D();
+                headAnchor.position.set(0, 1.88, 0);
+                botRoot.add(headAnchor);
+
+                botRoot.position.set(bot.pos.x, 0, bot.pos.z);
+                botRoot.rotation.y = bot.rotY;
+                scene.add(botRoot);
+
+                bot.meshRoot = botRoot;
+                bot.headGroup = headGroup;
+                bot.leftArm = leftArm;
+                bot.rightArm = rightArm;
+                bot.leftLeg = leftLeg;
+                bot.rightLeg = rightLeg;
+                bot.visorMesh = visor;
+                bot.lampLight = deskLight;
+                bot.lampShadeMat = shadeMat;
+                bot.headAnchor = headAnchor;
+            });
+        }
+
+        function handleBotsRoomResize() {
+            const wrap = document.getElementById('botsRoomCanvasWrap');
+            if (!wrap) return;
+            const w = Math.max(320, wrap.clientWidth || window.innerWidth);
+            const h = Math.max(240, wrap.clientHeight || window.innerHeight);
+
+            if (botsRoomState.mode === 'three' && botsRoomState.renderer && botsRoomState.camera) {
+                botsRoomState.camera.aspect = w / h;
+                botsRoomState.camera.updateProjectionMatrix();
+                botsRoomState.renderer.setSize(w, h, false);
+            } else if (botsRoomState.mode === 'canvas2d' && botsRoomState.canvas2d) {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                botsRoomState.canvas2d.width = Math.floor(w * dpr);
+                botsRoomState.canvas2d.height = Math.floor(h * dpr);
+                if (botsRoomState.ctx2d) botsRoomState.ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
         }
-        const sendMeetChatMessage = sendLiveChatMessage;
 
-        function appendLiveStageComment(sender, text) {
-            const stage = document.getElementById('liveStageComments');
-            if (!stage || !text) return;
-            const pill = document.createElement('div');
-            pill.className = 'tiktok-live-comment-pill self-start max-w-full rounded-2xl px-3 py-1.5 text-xs text-white leading-snug shadow-md';
-            if (sender === 'Sistema') {
-                pill.innerHTML = `<span class="text-gold font-black mr-1.5">DUO LIVE</span><span class="text-slate-200">${escapeHtml(text)}</span>`;
-            } else {
-                pill.innerHTML = `<span class="text-gold font-black mr-1.5">${escapeHtml(sender)}:</span><span class="text-slate-100 break-words">${escapeHtml(text)}</span>`;
-            }
-            stage.appendChild(pill);
-            while (stage.children.length > 24) {
-                stage.removeChild(stage.firstChild);
-            }
-            stage.scrollTop = stage.scrollHeight;
+        window.addEventListener('resize', () => {
+            if (botsRoomState.isOpen) handleBotsRoomResize();
+        });
+
+        function startBotsRoomLoop() {
+            if (botsRoomState.rafId) cancelAnimationFrame(botsRoomState.rafId);
+            botsRoomState.lastFrameTime = performance.now();
+
+            const tick = (now) => {
+                if (!botsRoomState.isOpen) return;
+                const dt = Math.min(0.06, Math.max(0.008, (now - botsRoomState.lastFrameTime) / 1000));
+                botsRoomState.lastFrameTime = now;
+                botsRoomState.clockSec += dt;
+
+                updateBotsSimulation(dt, now);
+                renderBotsScene(now);
+                updateBotsBubblesPositions();
+                if (now - botsRoomState.lastBubbleDomUpdate > 750) {
+                    botsRoomState.lastBubbleDomUpdate = now;
+                    updateBotsBubblesDom(false);
+                }
+                botsRoomState.rafId = requestAnimationFrame(tick);
+            };
+            botsRoomState.rafId = requestAnimationFrame(tick);
         }
 
-        function appendLiveChat(sender, text, time) {
-            appendLiveStageComment(sender, text);
-            const box = document.getElementById('liveChatMessages');
-            if (!box || !text) return;
-            const when = time ? new Date(time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
-            const row = document.createElement('div');
-            if (sender === 'Sistema') {
-                row.className = 'self-center max-w-[92%] px-3 py-1 rounded-full bg-[#151520]/90 border border-white/10 text-[10px] text-slate-300 text-center my-0.5';
-                row.textContent = text;
+        function pickNextBotEnvironmentAction(bot, allBots) {
+            const someoneWalking = allBots.some(o => o !== bot && (o.state === 'walking_out' || o.state === 'interacting' || o.state === 'walking_back'));
+            const roll = Math.random();
+            if (!someoneWalking && roll < 0.42) {
+                const wpKeys = Object.keys(BOTS_ROOM_WAYPOINTS);
+                if (Math.random() < 0.28) {
+                    const partner = allBots[bot.partnerIndex];
+                    bot.walkTarget = {
+                        x: partner.chairPos.x + (partner.chairPos.x < 0 ? 0.95 : -0.95),
+                        z: partner.chairPos.z + 0.35,
+                        lookX: partner.chairPos.x,
+                        lookZ: partner.chairPos.z,
+                        label: '🤝 Alinhando confluência c/ ' + partner.asset
+                    };
+                } else {
+                    const wp = BOTS_ROOM_WAYPOINTS[wpKeys[Math.floor(Math.random() * wpKeys.length)]];
+                    bot.walkTarget = { ...wp };
+                }
+                bot.state = 'walking_out';
+                bot.actionText = '🚶 ' + bot.walkTarget.label.replace(/^[^ ]+\s*/, '');
+                return;
+            }
+            if (roll < 0.72) {
+                bot.state = 'coffee_sip';
+                bot.stateTimer = 4.2 + Math.random() * 2.5;
+                bot.actionText = '☕ Tomando café na mesa';
             } else {
-                const isSelf = sender === (currentMemberName || 'Você');
-                row.className = isSelf
-                    ? 'self-end max-w-[85%] px-3 py-2 rounded-2xl rounded-br-sm bg-[#231d0f]/95 border border-gold/35 shadow-sm'
-                    : 'self-start max-w-[85%] px-3 py-2 rounded-2xl rounded-bl-sm bg-[#151522]/95 border border-white/10 shadow-sm';
-                row.innerHTML = `
-                    ${isSelf ? '' : `<div class="text-[10px] font-black text-gold mb-0.5">${escapeHtml(sender)}</div>`}
-                    <div class="text-xs text-slate-100 break-words leading-snug">${escapeHtml(text)}</div>
-                    <div class="mt-1 flex items-center justify-end gap-1 text-[9px] font-mono text-slate-400">
-                        <span>${escapeHtml(when)}</span>
-                        ${isSelf ? '<span class="text-cyan-400">✓✓</span>' : ''}
+                bot.state = 'wall_glance';
+                bot.stateTimer = 4.0 + Math.random() * 2.5;
+                bot.actionText = '🖼️ Conferindo quadros da sala';
+            }
+        }
+
+        function updateBotsSimulation(dt, nowMs) {
+            const t = botsRoomState.clockSec;
+
+            if (botsRoomState.autoTour) {
+                botsRoomState.tourPhase += dt * 0.26;
+                const ang = botsRoomState.tourPhase;
+                botsRoomState.camGoalPos = {
+                    x: Math.cos(ang) * 12.2,
+                    y: 7.4 + Math.sin(ang * 0.7) * 1.4,
+                    z: Math.sin(ang) * 12.2
+                };
+                botsRoomState.camGoalTarget = { x: -0.2, y: 1.15, z: 0 };
+            }
+
+            const zoom = botsRoomState.drag.zoom || 1.0;
+            const yaw = botsRoomState.drag.yawOffset || 0;
+            const pitch = botsRoomState.drag.pitchOffset || 0;
+            const dx = (botsRoomState.camGoalPos.x - botsRoomState.camGoalTarget.x) * zoom;
+            const dz = (botsRoomState.camGoalPos.z - botsRoomState.camGoalTarget.z) * zoom;
+            const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+            const targetCamX = botsRoomState.camGoalTarget.x + dx * cosY - dz * sinY;
+            const targetCamZ = botsRoomState.camGoalTarget.z + dx * sinY + dz * cosY;
+            const targetCamY = Math.max(2.6, Math.min(16, botsRoomState.camGoalTarget.y + (botsRoomState.camGoalPos.y - botsRoomState.camGoalTarget.y) * zoom + pitch));
+
+            botsRoomState.camPos.x += (targetCamX - botsRoomState.camPos.x) * Math.min(1, dt * 6);
+            botsRoomState.camPos.y += (targetCamY - botsRoomState.camPos.y) * Math.min(1, dt * 6);
+            botsRoomState.camPos.z += (targetCamZ - botsRoomState.camPos.z) * Math.min(1, dt * 6);
+            botsRoomState.camTarget.x += (botsRoomState.camGoalTarget.x - botsRoomState.camTarget.x) * Math.min(1, dt * 6);
+            botsRoomState.camTarget.y += (botsRoomState.camGoalTarget.y - botsRoomState.camTarget.y) * Math.min(1, dt * 6);
+            botsRoomState.camTarget.z += (botsRoomState.camGoalTarget.z - botsRoomState.camTarget.z) * Math.min(1, dt * 6);
+
+            if (botsRoomState.camera) {
+                botsRoomState.camera.position.set(botsRoomState.camPos.x, botsRoomState.camPos.y, botsRoomState.camPos.z);
+                botsRoomState.camera.lookAt(botsRoomState.camTarget.x, botsRoomState.camTarget.y, botsRoomState.camTarget.z);
+            }
+
+            botsRoomState.serverLeds.forEach((led, idx) => {
+                const blink = Math.sin(t * 3.6 + led.phase) > 0;
+                led.mat.color.setHex(blink ? (idx % 2 === 0 ? 0x22d3ee : 0xfacc15) : 0x1e293b);
+            });
+
+            if (nowMs - botsRoomState.lastMonitorPaint > 170) {
+                botsRoomState.lastMonitorPaint = nowMs;
+                botsRoomState.monitors.forEach(m => paintMonitorCanvas(m, t));
+            }
+
+            botsRoomState.bots.forEach((bot, idx) => {
+                const analysis = getBotsSignalRecord(bot.asset);
+                if (bot.celebrateTimer > 0) bot.celebrateTimer = Math.max(0, bot.celebrateTimer - dt);
+                if (bot.pulseBoost > 0) bot.pulseBoost = Math.max(0, bot.pulseBoost - dt * 0.7);
+
+                if (bot.state === 'working' || bot.state === 'coffee_sip' || bot.state === 'wall_glance') {
+                    bot.stateTimer -= dt;
+                    if (bot.stateTimer <= 0) {
+                        if (bot.state === 'working') {
+                            pickNextBotEnvironmentAction(bot, botsRoomState.bots);
+                        } else {
+                            bot.state = 'working';
+                            bot.stateTimer = 7 + Math.random() * 6;
+                            bot.actionText = analysis.valid
+                                ? ('📡 Sinal ' + analysis.direction + ' ativo!')
+                                : ('⌨️ Operando PC • ' + bot.asset);
+                        }
+                    }
+                } else if (bot.state === 'walking_out' && bot.walkTarget) {
+                    const vx = bot.walkTarget.x - bot.pos.x;
+                    const vz = bot.walkTarget.z - bot.pos.z;
+                    const dist = Math.hypot(vx, vz);
+                    if (dist < 0.12) {
+                        bot.pos.x = bot.walkTarget.x;
+                        bot.pos.z = bot.walkTarget.z;
+                        bot.state = 'interacting';
+                        bot.interactHoldTimer = 3.8 + Math.random() * 1.8;
+                        bot.actionText = bot.walkTarget.label;
+                        bot.rotY = Math.atan2(-(bot.walkTarget.lookX - bot.pos.x), -(bot.walkTarget.lookZ - bot.pos.z));
+                    } else {
+                        const speed = 1.65;
+                        bot.pos.x += (vx / dist) * speed * dt;
+                        bot.pos.z += (vz / dist) * speed * dt;
+                        bot.rotY = Math.atan2(-vx, -vz);
+                    }
+                } else if (bot.state === 'interacting') {
+                    bot.interactHoldTimer -= dt;
+                    if (bot.interactHoldTimer <= 0) {
+                        bot.state = 'walking_back';
+                        bot.actionText = '🚶 Voltando p/ mesa ' + bot.asset;
+                    }
+                } else if (bot.state === 'walking_back') {
+                    const vx = bot.chairPos.x - bot.pos.x;
+                    const vz = bot.chairPos.z - bot.pos.z;
+                    const dist = Math.hypot(vx, vz);
+                    if (dist < 0.12) {
+                        bot.pos.x = bot.chairPos.x;
+                        bot.pos.z = bot.chairPos.z;
+                        bot.rotY = bot.deskRotY;
+                        bot.state = 'working';
+                        bot.stateTimer = 8 + Math.random() * 6;
+                        bot.actionText = analysis.valid
+                            ? ('📡 Sinal ' + analysis.direction + ' ativo!')
+                            : ('⌨️ Operando PC • ' + bot.asset);
+                    } else {
+                        const speed = 1.75;
+                        bot.pos.x += (vx / dist) * speed * dt;
+                        bot.pos.z += (vz / dist) * speed * dt;
+                        bot.rotY = Math.atan2(-vx, -vz);
+                    }
+                }
+
+                if (bot.meshRoot) {
+                    const isWalking = bot.state === 'walking_out' || bot.state === 'walking_back';
+                    const isSitting = !isWalking && bot.state !== 'interacting';
+                    const bobY = isWalking ? Math.abs(Math.sin(t * 9 + idx)) * 0.06 : (isSitting ? 0.08 : Math.sin(t * 2.5 + idx) * 0.02);
+                    bot.meshRoot.position.set(bot.pos.x, bobY, bot.pos.z);
+                    bot.meshRoot.rotation.y = bot.rotY;
+
+                    if (isWalking) {
+                        const swing = Math.sin(t * 9 + idx) * 0.65;
+                        bot.leftLeg.rotation.x = swing;
+                        bot.rightLeg.rotation.x = -swing;
+                        bot.leftArm.rotation.x = -swing * 0.7;
+                        bot.rightArm.rotation.x = swing * 0.7;
+                        bot.headGroup.rotation.y = Math.sin(t * 2.4 + idx) * 0.15;
+                        bot.headGroup.rotation.x = 0;
+                    } else if (bot.state === 'interacting') {
+                        bot.leftLeg.rotation.x = 0;
+                        bot.rightLeg.rotation.x = 0;
+                        bot.leftArm.rotation.x = -0.55 + Math.sin(t * 4 + idx) * 0.25;
+                        bot.rightArm.rotation.x = -0.95 + Math.cos(t * 5 + idx) * 0.2;
+                        bot.headGroup.rotation.y = Math.sin(t * 2 + idx) * 0.3;
+                        bot.headGroup.rotation.x = -0.1;
+                    } else if (bot.celebrateTimer > 0) {
+                        bot.leftLeg.rotation.x = -1.25;
+                        bot.rightLeg.rotation.x = -1.25;
+                        bot.leftArm.rotation.x = -2.45 + Math.sin(t * 10 + idx) * 0.35;
+                        bot.rightArm.rotation.x = -2.45 - Math.sin(t * 10 + idx) * 0.35;
+                        bot.headGroup.rotation.y = Math.sin(t * 4) * 0.25;
+                    } else if (bot.state === 'coffee_sip') {
+                        bot.leftLeg.rotation.x = -1.25;
+                        bot.rightLeg.rotation.x = -1.25;
+                        bot.leftArm.rotation.x = -1.75 + Math.sin(t * 3 + idx) * 0.18;
+                        bot.rightArm.rotation.x = -0.75;
+                        bot.headGroup.rotation.x = -0.18 + Math.sin(t * 2.5) * 0.08;
+                        bot.headGroup.rotation.y = 0.22;
+                    } else if (bot.state === 'wall_glance') {
+                        bot.leftLeg.rotation.x = -1.25;
+                        bot.rightLeg.rotation.x = -1.25;
+                        bot.leftArm.rotation.x = -0.8;
+                        bot.rightArm.rotation.x = -0.8;
+                        bot.headGroup.rotation.y = Math.sin(t * 1.4 + idx) * 0.65;
+                        bot.headGroup.rotation.x = -0.12;
+                    } else {
+                        bot.leftLeg.rotation.x = -1.25;
+                        bot.rightLeg.rotation.x = -1.25;
+                        bot.leftArm.rotation.x = -1.08 + Math.sin(t * 14 + idx) * 0.18;
+                        bot.rightArm.rotation.x = -1.08 + Math.cos(t * 14 + idx) * 0.18;
+                        bot.headGroup.rotation.y = Math.sin(t * 1.8 + idx) * 0.18;
+                        bot.headGroup.rotation.x = 0.08 + Math.sin(t * 3.5 + idx) * 0.05;
+                    }
+
+                    if (bot.visorMesh && bot.lampLight) {
+                        if (analysis.valid && analysis.direction === 'COMPRA') {
+                            bot.visorMesh.material.color.setHex(0x34d399);
+                            bot.lampLight.color.setHex(0x86efac);
+                            bot.lampLight.intensity = 1.45 + Math.sin(t * 5) * 0.25;
+                        } else if (analysis.valid && analysis.direction === 'VENDA') {
+                            bot.visorMesh.material.color.setHex(0xfb7185);
+                            bot.lampLight.color.setHex(0xfda4af);
+                            bot.lampLight.intensity = 1.45 + Math.sin(t * 5) * 0.25;
+                        } else {
+                            bot.visorMesh.material.color.setHex(bot.accentColor);
+                            bot.lampLight.color.setHex(0xffbe55);
+                            bot.lampLight.intensity = 1.2;
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderBotsScene() {
+            if (botsRoomState.mode === 'three' && botsRoomState.renderer && botsRoomState.scene && botsRoomState.camera) {
+                botsRoomState.renderer.render(botsRoomState.scene, botsRoomState.camera);
+            } else if (botsRoomState.mode === 'canvas2d' && botsRoomState.ctx2d && botsRoomState.canvas2d) {
+                renderBotsOfficeCanvas2D();
+            }
+        }
+
+        function projectWorldToCanvas2D(wx, wy, wz, width, height) {
+            const zoom = botsRoomState.drag.zoom || 1.0;
+            const yaw = botsRoomState.drag.yawOffset || 0;
+            const pitch = botsRoomState.drag.pitchOffset || 0;
+            const c = Math.cos(yaw + Math.PI * 0.25);
+            const s = Math.sin(yaw + Math.PI * 0.25);
+            const rx = wx * c - wz * s;
+            const rz = wx * s + wz * c;
+            const scale = Math.min(width, height) * 0.068 / zoom;
+            const isoX = width * 0.5 + rx * scale;
+            const isoY = height * 0.56 + (rz * (0.52 + pitch * 0.04) - wy * 0.92) * scale;
+            return { x: isoX, y: isoY, depth: rz };
+        }
+
+        function renderBotsOfficeCanvas2D() {
+            const ctx = botsRoomState.ctx2d;
+            const wrap = document.getElementById('botsRoomCanvasWrap');
+            if (!ctx || !wrap) return;
+            const w = wrap.clientWidth || 800;
+            const h = wrap.clientHeight || 520;
+            ctx.fillStyle = '#0c0e14';
+            ctx.fillRect(0, 0, w, h);
+
+            const p = (x, y, z) => projectWorldToCanvas2D(x, y, z, w, h);
+            const drawPoly = (pts, fill, stroke) => {
+                ctx.beginPath();
+                pts.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+                ctx.closePath();
+                if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+                if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+            };
+
+            drawPoly([p(-6.8, 0, -5.6), p(6.5, 0, -5.6), p(6.5, 0, 5.6), p(-6.8, 0, 5.6)], '#1f2837', '#334155');
+            drawPoly([p(-6.8, 0, -5.6), p(-6.8, 5.0, -5.6), p(-6.8, 5.0, 5.6), p(-6.8, 0, 5.6)], '#334155', '#475569');
+            drawPoly([p(-6.8, 0, -5.6), p(6.5, 0, -5.6), p(6.5, 5.0, -5.6), p(-6.8, 5.0, -5.6)], '#3b495c', '#52637a');
+            drawPoly([p(-1.35, 0, -5.4), p(-1.35, 3.2, -5.4), p(-1.35, 3.2, -2.0), p(-1.35, 0, -2.0)], 'rgba(125,211,252,0.18)', '#64748b');
+            drawPoly([p(-0.9, 0, -5.2), p(1.0, 0, -5.2), p(1.0, 3.4, -5.2), p(-0.9, 3.4, -5.2)], '#253143', '#475569');
+
+            const items = [];
+            botsRoomState.bots.forEach((bot, idx) => {
+                const dp = p(bot.deskPos.x, 0, bot.deskPos.z);
+                items.push({ type: 'desk', depth: dp.depth, bot, idx });
+                const bp = p(bot.pos.x, 0, bot.pos.z);
+                items.push({ type: 'bot', depth: bp.depth + 0.05, bot, idx });
+            });
+            items.sort((a, b) => a.depth - b.depth);
+
+            items.forEach(item => {
+                const bot = item.bot;
+                if (item.type === 'desk') {
+                    const { x, z } = bot.deskPos;
+                    drawPoly([p(x - 1.0, 0.85, z - 0.55), p(x + 1.0, 0.85, z - 0.55), p(x + 1.0, 0.85, z + 0.55), p(x - 1.0, 0.85, z + 0.55)], '#e5dfd3', '#94a3b8');
+                    drawPoly([p(x - 0.45, 1.0, z - 0.2), p(x + 0.45, 1.0, z - 0.2), p(x + 0.45, 1.65, z - 0.2), p(x - 0.45, 1.65, z - 0.2)], '#0f172a', bot.accentHex);
+                    const lamp = p(x - 0.7, 1.45, z - 0.1);
+                    const grad = ctx.createRadialGradient(lamp.x, lamp.y, 2, lamp.x, lamp.y, 44);
+                    grad.addColorStop(0, 'rgba(251, 191, 36, 0.55)');
+                    grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath(); ctx.arc(lamp.x, lamp.y, 44, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    const base = p(bot.pos.x, 0.45, bot.pos.z);
+                    const head = p(bot.pos.x, 1.35, bot.pos.z);
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(base.x - 11, base.y - 12, 22, 26);
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(head.x - 10, head.y - 10, 20, 16);
+                    ctx.fillStyle = bot.accentHex;
+                    ctx.fillRect(head.x - 7, head.y - 5, 14, 5);
+                }
+            });
+        }
+
+        function ensureBotsBubblesDom() {
+            const layer = document.getElementById('botsSignalBubblesLayer');
+            if (!layer) return;
+            botsRoomState.bots.forEach(bot => {
+                if (botsRoomState.bubbleEls.has(bot.asset)) return;
+                const el = document.createElement('button');
+                el.type = 'button';
+                el.className = 'bot-signal-bubble px-2.5 py-2 text-left cursor-pointer';
+                el.style.borderColor = bot.accentHex + '66';
+                el.setAttribute('aria-label', `Transmitir sinal de ${bot.asset} para a tela principal`);
+                el.onclick = () => transmitBotSignalToMainScreen(bot.asset, true);
+                layer.appendChild(el);
+                botsRoomState.bubbleEls.set(bot.asset, el);
+            });
+        }
+
+        function updateBotsBubblesDom(force = false) {
+            ensureBotsBubblesDom();
+            botsRoomState.bots.forEach(bot => {
+                const el = botsRoomState.bubbleEls.get(bot.asset);
+                if (!el) return;
+                const a = getBotsSignalRecord(bot.asset);
+                const dir = a.valid ? a.direction : 'ANALISANDO';
+                el.classList.toggle('bot-bubble-buy', dir === 'COMPRA');
+                el.classList.toggle('bot-bubble-sell', dir === 'VENDA');
+                const badgeCls = dir === 'COMPRA'
+                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                    : (dir === 'VENDA'
+                        ? 'bg-rose-500/20 border-rose-400/50 text-rose-300'
+                        : 'bg-amber-500/15 border-amber-400/40 text-amber-200');
+                const priceLine = a.valid
+                    ? `Ent ${formatBotPrice(bot.asset, a.entry)} • TP1 ${formatBotPrice(bot.asset, a.tp1)}`
+                    : `Preço ${formatBotPrice(bot.asset, a.price)} • Score ${a.score || 0}/100`;
+
+                el.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-[10px] font-black tracking-wide" style="color:${bot.accentHex}">${escapeHtml(bot.botName)}</span>
+                        <span class="px-1.5 py-0.5 rounded border text-[9px] font-mono font-black ${badgeCls}">${escapeHtml(dir)} ${a.score || 0}%</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 text-[11px] font-mono font-extrabold text-white">
+                        <span>${escapeHtml(bot.asset)}</span>
+                        <span class="text-[10px] text-slate-300">${escapeHtml(priceLine)}</span>
+                    </div>
+                    <div class="mt-1 flex items-center justify-between gap-2 text-[9px] text-slate-300">
+                        <span class="truncate">${escapeHtml(bot.actionText)}</span>
+                        <span class="shrink-0 text-gold font-bold">📡 Enviar</span>
                     </div>
                 `;
-            }
-            box.appendChild(row);
-            box.scrollTop = box.scrollHeight;
+            });
         }
-        const appendMeetChat = appendLiveChat;
+
+        function updateBotsBubblesPositions() {
+            const wrap = document.getElementById('botsRoomCanvasWrap');
+            if (!wrap) return;
+            const w = wrap.clientWidth || window.innerWidth;
+            const h = wrap.clientHeight || window.innerHeight;
+            ensureBotsBubblesDom();
+
+            botsRoomState.bots.forEach((bot, idx) => {
+                const el = botsRoomState.bubbleEls.get(bot.asset);
+                if (!el) return;
+                let sx = w * (0.25 + idx * 0.16);
+                let sy = h * 0.38;
+
+                if (botsRoomState.mode === 'three' && botsRoomState.camera && bot.headAnchor && typeof window.THREE !== 'undefined') {
+                    const worldPos = new THREE.Vector3();
+                    bot.headAnchor.getWorldPosition(worldPos);
+                    worldPos.project(botsRoomState.camera);
+                    if (worldPos.z < 1) {
+                        sx = (worldPos.x * 0.5 + 0.5) * w;
+                        sy = (-worldPos.y * 0.5 + 0.5) * h - 10;
+                    }
+                } else {
+                    const pt = projectWorldToCanvas2D(bot.pos.x, 1.95, bot.pos.z, w, h);
+                    sx = pt.x;
+                    sy = pt.y - 12;
+                }
+
+                const clampedX = Math.max(106, Math.min(w - 106, sx));
+                const clampedY = Math.max(76, Math.min(h - 32, sy));
+                el.style.left = clampedX + 'px';
+                el.style.top = clampedY + 'px';
+            });
+        }
+
+        window.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && botsRoomState.isOpen) {
+                closeBotsLiveRoom();
+            }
+        });
 
         // =====================================================================
         // INICIALIZAÇÃO
