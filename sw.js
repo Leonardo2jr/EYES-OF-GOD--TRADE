@@ -1,4 +1,4 @@
-const CACHE = 'duo-trader-v23';
+const CACHE = 'duo-trader-v24';
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['./index.html', './manifest.webmanifest', './duo-logo.png', './duo-emblem.png', './duo-icon-512.png', './icon.svg'])).then(() => self.skipWaiting()));
 });

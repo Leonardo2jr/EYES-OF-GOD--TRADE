@@ -2566,8 +2566,18 @@
         <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden bg-[#04060a]">
             <!-- COLUNA ESQUERDA: ROBÔ ULTRA INTELIGENTE (ON/OFF) + HISTÓRICO DE OPERAÇÕES -->
             <aside class="w-full lg:w-[370px] xl:w-[395px] shrink-0 flex flex-col border-b lg:border-b-0 lg:border-r border-emerald-400/25 bg-[#07090f] lg:min-h-0">
-                <!-- Controle ON / OFF + Configuração Rápida -->
+                <!-- Controle ON / OFF + Conexão Corretora + Configuração Rápida -->
                 <div class="p-3 border-b border-white/10 space-y-2.5 shrink-0">
+                    <div class="rounded-xl border border-white/10 bg-[#0c1018] px-2.5 py-2 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div id="opRealExecModeBadge" class="text-[10px] font-mono font-black text-amber-300 truncate">MODO SIMULADO (SEM CONTA)</div>
+                            <div id="opRealExecAccountInfo" class="text-[10px] text-slate-400 truncate">Conecte sua Deriv API ou Ponte Corretora</div>
+                        </div>
+                        <button type="button" id="opRealBrokerConnectBtn" onclick="openOpRealBrokerConnectModal()"
+                                class="px-2.5 py-1.5 rounded-lg bg-gold/15 hover:bg-gold/25 border border-gold/45 text-gold text-[10px] font-black uppercase cursor-pointer shrink-0 transition">
+                            Conectar Conta
+                        </button>
+                    </div>
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
@@ -2707,6 +2717,115 @@
                             class="hidden w-full h-full rounded-2xl border border-emerald-400/35 bg-white"
                             allow="clipboard-read; clipboard-write; fullscreen; autoplay"
                             referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Conectar Conta Real da Corretora (Deriv API Oficial + Ponte Quotex/Asset Broker) -->
+<div id="opRealBrokerConnectModal" class="hidden fixed inset-0 z-[125] bg-black/85 backdrop-blur-md items-center justify-center p-3">
+    <div class="w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-3xl bg-[#0a0d14] border border-gold/45 shadow-2xl">
+        <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+            <div>
+                <h3 class="text-sm sm:text-base font-black text-white uppercase tracking-wide">Conectar Conta <span class="gold-gradient-text">Corretora Real</span></h3>
+                <p class="text-[11px] text-slate-400">Configure a execução real do Robô Ultra IA na sua conta</p>
+            </div>
+            <button type="button" onclick="closeOpRealBrokerConnectModal()" aria-label="Fechar"
+                    class="w-10 h-10 rounded-xl bg-[#161b26] hover:bg-rose-500/25 border border-white/15 text-white cursor-pointer flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="opRealConnTabDeriv" onclick="showOpRealConnTab('deriv')"
+                        class="min-h-[42px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer">
+                    1. Deriv (API Oficial)
+                </button>
+                <button type="button" id="opRealConnTabBridge" onclick="showOpRealConnTab('bridge')"
+                        class="min-h-[42px] rounded-xl bg-[#141925] border border-white/15 text-slate-200 text-xs font-black uppercase cursor-pointer">
+                    2. Ponte (Asset / Quotex)
+                </button>
+            </div>
+
+            <!-- ABA 1: DERIV API OFICIAL -->
+            <div id="opRealConnDerivView" class="space-y-3">
+                <div class="rounded-2xl border border-emerald-400/30 bg-emerald-500/[0.06] p-3 text-[11px] text-slate-300 leading-relaxed">
+                    <b class="text-emerald-300 block mb-0.5">Execução 100% Real Direta pelo Site (Sem Extensão)</b>
+                    Na corretora <b>Deriv</b>, o robô conecta via WebSocket oficial com o seu Token API (permissão <i>Trade</i> + <i>Read</i>) e envia as ordens direto na sua conta Real ou Demo, atualizando saldo e resultado reais.
+                </div>
+                <div class="grid sm:grid-cols-3 gap-2">
+                    <div class="sm:col-span-2">
+                        <label for="opRealDerivTokenInput" class="block text-[10px] font-black uppercase tracking-wider text-slate-300">Token API Deriv</label>
+                        <input type="password" id="opRealDerivTokenInput" autocomplete="off" placeholder="Cole seu API Token da Deriv..."
+                               class="mt-1 w-full min-h-[44px] bg-[#06080d] border border-white/15 focus:border-gold rounded-xl px-3 text-xs font-mono text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="opRealDerivAppIdInput" class="block text-[10px] font-black uppercase tracking-wider text-slate-300">App ID</label>
+                        <input type="text" id="opRealDerivAppIdInput" value="1089" placeholder="1089"
+                               class="mt-1 w-full min-h-[44px] bg-[#06080d] border border-white/15 focus:border-gold rounded-xl px-3 text-xs font-mono text-white focus:outline-none">
+                    </div>
+                </div>
+                <div id="opRealDerivFeedback" class="hidden rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-200"></div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="connectDerivAccount()"
+                            class="flex-1 min-h-[46px] rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-300 hover:brightness-110 text-obsidian text-xs font-black uppercase cursor-pointer">
+                        <i class="fa-solid fa-plug-circle-check mr-1.5"></i>Conectar Conta Deriv
+                    </button>
+                    <button type="button" id="opRealDerivDisconnectBtn" onclick="disconnectDerivAccount()"
+                            class="hidden min-h-[46px] px-4 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/45 text-rose-200 text-xs font-black uppercase cursor-pointer">
+                        Desconectar
+                    </button>
+                </div>
+                <p class="text-[11px] text-slate-400">
+                    Para criar o token na Deriv: acesse <b class="text-white">Configurações → API Token</b> na sua conta Deriv, marque <b>Read</b> e <b>Trade</b> e cole aqui.
+                </p>
+            </div>
+
+            <!-- ABA 2: PONTE CORRETORA (ASSET BROKER, QUOTEX, EXNOVA, IQ OPTION) -->
+            <div id="opRealConnBridgeView" class="hidden space-y-3">
+                <div class="rounded-2xl border border-amber-400/35 bg-amber-500/[0.07] p-3 text-[11px] text-slate-200 leading-relaxed space-y-1">
+                    <b class="text-amber-300 block">Por que Asset Broker / Quotex / IQ Option precisam de Ponte?</b>
+                    Por segurança dos navegadores (<i>Same-Origin Policy</i>), nenhum site externo consegue clicar nos botões de outro site dentro de uma janela incorporada. Para o robô clicar na sua conta logada nessas corretoras, use a Ponte abaixo:
+                </div>
+
+                <div class="rounded-2xl border border-cyan-400/35 bg-cyan-500/[0.06] p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-black text-cyan-200 uppercase">Ponte do Navegador (Tampermonkey)</div>
+                            <div class="text-[11px] text-slate-400">Envia o sinal do robô direto para a aba aberta da Asset Broker, Quotex, Exnova ou IQ Option</div>
+                        </div>
+                        <span id="opRealBridgeDetectedBadge" class="px-2 py-0.5 rounded bg-white/5 border border-white/15 text-[10px] font-mono text-slate-400 shrink-0">Aguardando</span>
+                    </div>
+                    <button type="button" onclick="downloadDuoBrokerBridgeScript()"
+                            class="w-full min-h-[44px] rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-xs font-black uppercase cursor-pointer">
+                        <i class="fa-solid fa-download mr-1.5"></i>Baixar Script Ponte (.user.js)
+                    </button>
+                    <p class="text-[10px] text-slate-400 leading-relaxed">
+                        Instale a extensão gratuita <b>Tampermonkey</b> no Chrome/Edge, importe o arquivo <code>duo-trader-corretora-bridge.user.js</code> e mantenha a corretora aberta em outra aba logada na sua conta.
+                    </p>
+                </div>
+
+                <div class="rounded-2xl border border-white/10 bg-[#0d121c] p-3.5 space-y-2.5">
+                    <div class="text-xs font-black text-white uppercase">Ou Webhook HTTP (Executor Local / Servidor)</div>
+                    <input type="url" id="opRealWebhookUrlInput" placeholder="Ex.: http://127.0.0.1:8787/trade"
+                           class="w-full min-h-[42px] bg-[#06080d] border border-white/15 focus:border-gold rounded-xl px-3 text-xs font-mono text-white focus:outline-none">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="saveOpRealWebhookConfig()"
+                                class="flex-1 min-h-[42px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer">
+                            Salvar &amp; Ativar Webhook
+                        </button>
+                        <button type="button" onclick="testOpRealWebhook()"
+                                class="min-h-[42px] px-3.5 rounded-xl bg-[#171d2b] border border-white/15 text-slate-200 text-xs font-bold cursor-pointer">
+                            Testar Envio
+                        </button>
+                        <button type="button" onclick="clearOpRealWebhookConfig()"
+                                class="min-h-[42px] px-3 rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-200 text-xs font-bold cursor-pointer">
+                            Desativar
+                        </button>
+                    </div>
+                    <div id="opRealBridgeFeedback" class="hidden text-[11px] font-bold text-amber-200"></div>
                 </div>
             </div>
         </div>
@@ -6469,11 +6588,476 @@
                         </div>
                         <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400">
                             <span class="truncate">${escapeHtml(t.strategy || 'SMC + Linhas')}</span>
-                            <span class="shrink-0 font-mono text-gold">Score ${Number(t.score || 0)}</span>
+                            <span class="shrink-0 font-mono text-gold">${escapeHtml(t.execLabel || ('Score ' + Number(t.score || 0)))}</span>
                         </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        // =====================================================================
+        // CONEXÃO CONTA REAL DA CORRETORA (DERIV API + PONTE NAVEGADOR/WEBHOOK)
+        // =====================================================================
+        const OP_REAL_DERIV_CREDS_KEY = 'duo_trader_deriv_creds_v1';
+        const OP_REAL_WEBHOOK_KEY = 'duo_trader_op_real_webhook_v1';
+        const DERIV_SYMBOL_MAP = {
+            'XAU/USD': 'frxXAUUSD',
+            'EUR/USD': 'frxEURUSD',
+            'BTC/USD': 'cryBTCUSD',
+            'ETH/USD': 'cryETHUSD'
+        };
+        let derivWs = null;
+        let derivPingTimer = null;
+        let derivAccount = {
+            connected: false,
+            loginid: '',
+            currency: 'USD',
+            balance: 0,
+            isVirtual: true,
+            appId: '1089',
+            token: ''
+        };
+        let opRealBridgeReady = false;
+        let opRealWebhookUrl = '';
+
+        function openOpRealBrokerConnectModal() {
+            const modal = document.getElementById('opRealBrokerConnectModal');
+            modal?.classList.remove('hidden');
+            modal?.classList.add('flex');
+            try {
+                const savedDeriv = JSON.parse(localStorage.getItem(OP_REAL_DERIV_CREDS_KEY) || 'null');
+                const tokInp = document.getElementById('opRealDerivTokenInput');
+                const appInp = document.getElementById('opRealDerivAppIdInput');
+                if (savedDeriv && tokInp && !tokInp.value) tokInp.value = savedDeriv.token || '';
+                if (savedDeriv && appInp && savedDeriv.appId) appInp.value = savedDeriv.appId;
+            } catch (e) {}
+            try {
+                const wh = localStorage.getItem(OP_REAL_WEBHOOK_KEY) || '';
+                const whInp = document.getElementById('opRealWebhookUrlInput');
+                if (wh && whInp && !whInp.value) whInp.value = wh;
+                opRealWebhookUrl = wh;
+            } catch (e) {}
+            syncOpRealExecutionModeUi();
+        }
+
+        function closeOpRealBrokerConnectModal() {
+            const modal = document.getElementById('opRealBrokerConnectModal');
+            modal?.classList.add('hidden');
+            modal?.classList.remove('flex');
+        }
+
+        function showOpRealConnTab(tab) {
+            const isDeriv = tab !== 'bridge';
+            document.getElementById('opRealConnDerivView')?.classList.toggle('hidden', !isDeriv);
+            document.getElementById('opRealConnBridgeView')?.classList.toggle('hidden', isDeriv);
+            const active = 'min-h-[42px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer';
+            const inactive = 'min-h-[42px] rounded-xl bg-[#141925] border border-white/15 text-slate-200 text-xs font-black uppercase cursor-pointer';
+            const dBtn = document.getElementById('opRealConnTabDeriv');
+            const bBtn = document.getElementById('opRealConnTabBridge');
+            if (dBtn) dBtn.className = isDeriv ? active : inactive;
+            if (bBtn) bBtn.className = !isDeriv ? active : inactive;
+        }
+
+        function setOpRealDerivFeedback(msg, ok = false) {
+            const el = document.getElementById('opRealDerivFeedback');
+            if (!el) return;
+            if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+            el.textContent = msg;
+            el.className = 'rounded-xl px-3 py-2 text-xs font-bold border ' + (ok
+                ? 'border-emerald-400/45 bg-emerald-500/15 text-emerald-200'
+                : 'border-rose-400/45 bg-rose-500/15 text-rose-200');
+            el.classList.remove('hidden');
+        }
+
+        function syncOpRealExecutionModeUi() {
+            const badge = document.getElementById('opRealExecModeBadge');
+            const info = document.getElementById('opRealExecAccountInfo');
+            const discBtn = document.getElementById('opRealDerivDisconnectBtn');
+            const bridgeBadge = document.getElementById('opRealBridgeDetectedBadge');
+
+            if (discBtn) discBtn.classList.toggle('hidden', !derivAccount.connected);
+            if (bridgeBadge) {
+                bridgeBadge.textContent = opRealBridgeReady ? 'Ponte Ativa ✅' : 'Aguardando';
+                bridgeBadge.className = 'px-2 py-0.5 rounded border text-[10px] font-mono shrink-0 ' + (opRealBridgeReady
+                    ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-300'
+                    : 'bg-white/5 border-white/15 text-slate-400');
+            }
+
+            if (derivAccount.connected) {
+                if (badge) {
+                    badge.textContent = `DERIV ${derivAccount.isVirtual ? 'DEMO' : 'CONTA REAL'} CONECTADA`;
+                    badge.className = 'text-[10px] font-mono font-black truncate ' + (derivAccount.isVirtual ? 'text-cyan-300' : 'text-emerald-300');
+                }
+                if (info) info.textContent = `${derivAccount.loginid} • Saldo: ${derivAccount.currency} ${Number(derivAccount.balance || 0).toFixed(2)}`;
+            } else if (opRealBridgeReady || opRealWebhookUrl) {
+                if (badge) {
+                    badge.textContent = opRealBridgeReady ? 'PONTE CORRETORA ATIVA ✅' : 'WEBHOOK ATIVO ✅';
+                    badge.className = 'text-[10px] font-mono font-black text-emerald-300 truncate';
+                }
+                if (info) info.textContent = opRealBridgeReady ? 'Ordens enviadas direto à aba da corretora' : `Webhook: ${opRealWebhookUrl}`;
+            } else {
+                if (badge) {
+                    badge.textContent = 'MODO SIMULADO (SEM CONTA)';
+                    badge.className = 'text-[10px] font-mono font-black text-amber-300 truncate';
+                }
+                if (info) info.textContent = 'Conecte sua Deriv API ou Ponte Corretora';
+            }
+        }
+
+        function handleDerivSocketMessage(rawData) {
+            let msg;
+            try { msg = JSON.parse(rawData); } catch (e) { return; }
+            if (!msg) return;
+
+            if (msg.error) {
+                setOpRealDerivFeedback('Erro Deriv: ' + (msg.error.message || msg.error.code || 'Falha na ordem'), false);
+                if (msg.msg_type === 'buy' && msg.echo_req && msg.echo_req.passthrough && msg.echo_req.passthrough.tradeId) {
+                    const tr = opRealRobotHistory.find(t => t.id === msg.echo_req.passthrough.tradeId);
+                    if (tr) {
+                        tr.execLabel = 'Erro Deriv: ' + (msg.error.code || 'recusada');
+                        saveOpRealRobotHistory();
+                        renderOpRealRobotHistory();
+                    }
+                }
+                return;
+            }
+
+            if (msg.msg_type === 'authorize' && msg.authorize) {
+                derivAccount.connected = true;
+                derivAccount.loginid = msg.authorize.loginid || '';
+                derivAccount.currency = msg.authorize.currency || 'USD';
+                derivAccount.balance = Number(msg.authorize.balance || 0);
+                derivAccount.isVirtual = Boolean(msg.authorize.is_virtual);
+                try {
+                    localStorage.setItem(OP_REAL_DERIV_CREDS_KEY, JSON.stringify({
+                        token: derivAccount.token,
+                        appId: derivAccount.appId
+                    }));
+                } catch (e) {}
+                setOpRealDerivFeedback(`Conectado com sucesso: ${derivAccount.loginid} (${derivAccount.isVirtual ? 'DEMO' : 'CONTA REAL'}) • Saldo ${derivAccount.currency} ${derivAccount.balance.toFixed(2)}`, true);
+                syncOpRealExecutionModeUi();
+                try { derivWs?.send(JSON.stringify({ balance: 1, subscribe: 1 })); } catch (e) {}
+                return;
+            }
+
+            if (msg.msg_type === 'balance' && msg.balance) {
+                derivAccount.balance = Number(msg.balance.balance || 0);
+                syncOpRealExecutionModeUi();
+                return;
+            }
+
+            if (msg.msg_type === 'buy' && msg.buy) {
+                const tradeId = msg.echo_req && msg.echo_req.passthrough && msg.echo_req.passthrough.tradeId;
+                const contractId = msg.buy.contract_id;
+                const tr = opRealRobotHistory.find(t => t.id === tradeId);
+                if (tr) {
+                    tr.derivContractId = contractId;
+                    tr.execMode = 'deriv';
+                    tr.execLabel = `Deriv #${contractId}`;
+                    saveOpRealRobotHistory();
+                    renderOpRealRobotHistory();
+                }
+                if (contractId && derivWs && derivWs.readyState === 1) {
+                    derivWs.send(JSON.stringify({
+                        proposal_open_contract: 1,
+                        contract_id: contractId,
+                        subscribe: 1,
+                        passthrough: { tradeId }
+                    }));
+                }
+                return;
+            }
+
+            if (msg.msg_type === 'proposal_open_contract' && msg.proposal_open_contract) {
+                const c = msg.proposal_open_contract;
+                const tr = opRealRobotHistory.find(t => t.derivContractId === c.contract_id && t.status === 'OPEN');
+                if (tr && Number(c.is_sold) === 1) {
+                    const realProfit = Number(c.profit || 0);
+                    tr.status = realProfit >= 0 ? 'WIN' : 'LOSS';
+                    tr.pnl = Number(realProfit.toFixed(2));
+                    tr.closePrice = Number(c.exit_tick || c.current_spot || tr.entryPrice);
+                    tr.closedAt = Date.now();
+                    tr.execLabel = `Deriv #${c.contract_id} (${realProfit >= 0 ? 'REAL WIN' : 'REAL LOSS'})`;
+                    opRealRobotLastClosedAt = Date.now();
+                    saveOpRealRobotHistory();
+                    renderOpRealRobotHistory();
+                    drawOpRealRobotChart();
+                }
+            }
+        }
+
+        function connectDerivAccount() {
+            const token = String(document.getElementById('opRealDerivTokenInput')?.value || '').trim();
+            const appId = String(document.getElementById('opRealDerivAppIdInput')?.value || '1089').trim() || '1089';
+            if (!token || token.length < 6) {
+                setOpRealDerivFeedback('Cole um API Token válido da Deriv.');
+                return;
+            }
+            if (typeof WebSocket === 'undefined') {
+                setOpRealDerivFeedback('WebSocket indisponível neste navegador.');
+                return;
+            }
+            disconnectDerivAccount(true);
+            derivAccount.token = token;
+            derivAccount.appId = appId;
+            setOpRealDerivFeedback('Conectando à Deriv...', true);
+            try {
+                const ws = new WebSocket(`wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(appId)}`);
+                derivWs = ws;
+                ws.onopen = () => {
+                    ws.send(JSON.stringify({ authorize: token }));
+                    clearInterval(derivPingTimer);
+                    derivPingTimer = setInterval(() => {
+                        if (derivWs && derivWs.readyState === 1) {
+                            try { derivWs.send(JSON.stringify({ ping: 1 })); } catch (e) {}
+                        }
+                    }, 25000);
+                };
+                ws.onmessage = ev => handleDerivSocketMessage(ev.data);
+                ws.onerror = () => setOpRealDerivFeedback('Não foi possível conectar ao WebSocket da Deriv.', false);
+                ws.onclose = () => {
+                    clearInterval(derivPingTimer);
+                    derivPingTimer = null;
+                    if (derivAccount.connected) {
+                        derivAccount.connected = false;
+                        syncOpRealExecutionModeUi();
+                    }
+                };
+            } catch (e) {
+                setOpRealDerivFeedback('Erro ao iniciar conexão WebSocket Deriv.', false);
+            }
+        }
+
+        function disconnectDerivAccount(silent = false) {
+            clearInterval(derivPingTimer);
+            derivPingTimer = null;
+            if (derivWs) {
+                try { derivWs.close(); } catch (e) {}
+                derivWs = null;
+            }
+            derivAccount.connected = false;
+            derivAccount.loginid = '';
+            derivAccount.balance = 0;
+            if (!silent) {
+                try { localStorage.removeItem(OP_REAL_DERIV_CREDS_KEY); } catch (e) {}
+                setOpRealDerivFeedback('Conta Deriv desconectada.', true);
+            }
+            syncOpRealExecutionModeUi();
+        }
+
+        function sendRealTradeToDeriv(trade) {
+            if (!derivAccount.connected || !derivWs || derivWs.readyState !== 1) return false;
+            const symbol = DERIV_SYMBOL_MAP[trade.asset];
+            if (!symbol) {
+                trade.execLabel = 'Deriv: ativo não suportado (simulado)';
+                return false;
+            }
+            const duration = Math.max(15, Number(opRealRobotState.expirySec || 60));
+            derivWs.send(JSON.stringify({
+                buy: 1,
+                price: Number(trade.stake),
+                parameters: {
+                    amount: Number(trade.stake),
+                    basis: 'stake',
+                    contract_type: trade.side === 'COMPRA' ? 'CALL' : 'PUT',
+                    currency: derivAccount.currency || 'USD',
+                    duration,
+                    duration_unit: 's',
+                    symbol
+                },
+                passthrough: { tradeId: trade.id }
+            }));
+            trade.execMode = 'deriv';
+            trade.execLabel = 'Enviando à Deriv...';
+            return true;
+        }
+
+        function dispatchBridgeOrder(trade) {
+            const payload = {
+                orderId: trade.id,
+                action: trade.side,
+                asset: trade.asset,
+                stake: trade.stake,
+                expirySec: opRealRobotState.expirySec,
+                entryPrice: trade.entryPrice,
+                strategy: trade.strategy,
+                score: trade.score,
+                brokerUrl: currentOperacaoRealUrl || '',
+                timestamp: trade.openedAt
+            };
+            // 1) Ponte UserScript Tampermonkey na aba aberta da corretora
+            try {
+                if (typeof window !== 'undefined' && typeof window.postMessage === 'function') {
+                    window.postMessage({ type: 'DUO_TRADER_REAL_ORDER', order: payload }, '*');
+                }
+            } catch (e) {}
+            if (opRealBridgeReady) {
+                trade.execMode = 'bridge';
+                trade.execLabel = 'Ponte enviada ✅';
+            }
+            // 2) Webhook HTTP opcional (executor local/servidor)
+            if (opRealWebhookUrl) {
+                trade.execMode = 'webhook';
+                trade.execLabel = 'Webhook enviado ✅';
+                fetch(opRealWebhookUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }).catch(() => {});
+            }
+        }
+
+        function saveOpRealWebhookConfig() {
+            const raw = String(document.getElementById('opRealWebhookUrlInput')?.value || '').trim();
+            const fb = document.getElementById('opRealBridgeFeedback');
+            if (!/^https?:\/\/.+/i.test(raw)) {
+                if (fb) { fb.textContent = 'Informe uma URL http:// ou https:// válida para o Webhook.'; fb.classList.remove('hidden'); }
+                return;
+            }
+            opRealWebhookUrl = raw;
+            try { localStorage.setItem(OP_REAL_WEBHOOK_KEY, raw); } catch (e) {}
+            if (fb) { fb.textContent = 'Webhook salvo e ativado ✅ As ordens do robô serão enviadas automaticamente.'; fb.classList.remove('hidden'); }
+            syncOpRealExecutionModeUi();
+        }
+
+        function clearOpRealWebhookConfig() {
+            opRealWebhookUrl = '';
+            const inp = document.getElementById('opRealWebhookUrlInput');
+            if (inp) inp.value = '';
+            try { localStorage.removeItem(OP_REAL_WEBHOOK_KEY); } catch (e) {}
+            const fb = document.getElementById('opRealBridgeFeedback');
+            if (fb) { fb.textContent = 'Webhook desativado.'; fb.classList.remove('hidden'); }
+            syncOpRealExecutionModeUi();
+        }
+
+        async function testOpRealWebhook() {
+            const raw = String(document.getElementById('opRealWebhookUrlInput')?.value || opRealWebhookUrl || '').trim();
+            const fb = document.getElementById('opRealBridgeFeedback');
+            if (!/^https?:\/\/.+/i.test(raw)) {
+                if (fb) { fb.textContent = 'Informe a URL do Webhook antes de testar.'; fb.classList.remove('hidden'); }
+                return;
+            }
+            try {
+                await fetch(raw, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ test: true, source: 'DUO_TRADER', asset: opRealRobotState.asset, action: 'COMPRA', stake: opRealRobotState.stake, timestamp: Date.now() })
+                });
+                if (fb) { fb.textContent = 'Ordem de teste enviada para ' + raw + ' ✅'; fb.classList.remove('hidden'); }
+            } catch (e) {
+                if (fb) { fb.textContent = 'Não foi possível alcançar ' + raw + '. Verifique se o executor local está rodando.'; fb.classList.remove('hidden'); }
+            }
+        }
+
+        function downloadDuoBrokerBridgeScript() {
+            const scriptBody = `// ==UserScript==
+// @name         DUO TRADER - Ponte Corretora Real
+// @namespace    https://leonardo2jr.github.io/EYES-OF-GOD--TRADE/
+// @version      1.0
+// @description  Conecta o Robô Ultra IA do DUO TRADER à aba aberta da Asset Broker, Quotex, Exnova, IQ Option, Pocket Option ou Binomo.
+// @match        https://leonardo2jr.github.io/*
+// @match        https://*.assetbroker.trade/*
+// @match        https://*.qxbroker.com/*
+// @match        https://*.exnova.com/*
+// @match        https://*.iqoption.com/*
+// @match        https://*.pocketoption.com/*
+// @match        https://*.binomo.com/*
+// @match        https://*.bullex.com/*
+// @match        https://*.avalonbroker.com/*
+// @match        https://*.olymptrade.com/*
+// @grant        GM_setValue
+// @grant        GM_getValue
+// @grant        GM_addValueChangeListener
+// ==/UserScript==
+
+(function() {
+  'use strict';
+  const host = location.hostname;
+  if (host.includes('leonardo2jr.github.io')) {
+    window.postMessage({ type: 'DUO_TRADER_BRIDGE_READY', version: '1.0' }, '*');
+    setInterval(() => window.postMessage({ type: 'DUO_TRADER_BRIDGE_READY', version: '1.0' }, '*'), 3000);
+    window.addEventListener('message', (ev) => {
+      if (ev && ev.data && ev.data.type === 'DUO_TRADER_REAL_ORDER' && ev.data.order) {
+        GM_setValue('duo_pending_order', JSON.stringify(ev.data.order));
+      }
+    });
+    GM_addValueChangeListener('duo_order_ack', (name, oldVal, newVal) => {
+      if (!newVal) return;
+      try { window.postMessage({ type: 'DUO_TRADER_REAL_ORDER_ACK', ack: JSON.parse(newVal) }, '*'); } catch (e) {}
+    });
+    return;
+  }
+
+  function clickBrokerButton(action) {
+    const isBuy = action === 'COMPRA';
+    const regex = isBuy
+      ? /^(call|compra|comprar|higher|acima|up|buy)$/i
+      : /^(put|venda|vender|lower|abaixo|down|sell)$/i;
+    const candidates = Array.from(document.querySelectorAll('button, [role="button"], .call-btn, .put-btn'));
+    let target = candidates.find(el => {
+      const txt = (el.innerText || el.textContent || '').trim().split(/\\s+/)[0];
+      return regex.test(txt) && el.offsetParent !== null;
+    });
+    if (!target) {
+      const sel = isBuy
+        ? '[data-test*="call"], [class*="call"], [class*="higher"], [class*="buy"]'
+        : '[data-test*="put"], [class*="put"], [class*="lower"], [class*="sell"]';
+      target = Array.from(document.querySelectorAll(sel)).find(el => el.offsetParent !== null);
+    }
+    if (target) {
+      target.click();
+      return true;
+    }
+    return false;
+  }
+
+  GM_addValueChangeListener('duo_pending_order', (name, oldVal, newVal) => {
+    if (!newVal) return;
+    try {
+      const order = JSON.parse(newVal);
+      if (Date.now() - Number(order.timestamp || 0) > 15000) return;
+      const ok = clickBrokerButton(order.action);
+      GM_setValue('duo_order_ack', JSON.stringify({
+        orderId: order.orderId,
+        ok,
+        broker: host,
+        at: Date.now()
+      }));
+    } catch (e) {}
+  });
+})();
+`;
+            const blob = new Blob([scriptBody], { type: 'text/javascript;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'duo-trader-corretora-bridge.user.js';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+            window.addEventListener('message', event => {
+                const data = event && event.data;
+                if (!data || typeof data !== 'object') return;
+                if (data.type === 'DUO_TRADER_BRIDGE_READY') {
+                    if (!opRealBridgeReady) {
+                        opRealBridgeReady = true;
+                        syncOpRealExecutionModeUi();
+                    }
+                } else if (data.type === 'DUO_TRADER_REAL_ORDER_ACK' && data.ack && data.ack.orderId) {
+                    const tr = opRealRobotHistory.find(t => t.id === data.ack.orderId);
+                    if (tr) {
+                        tr.execLabel = data.ack.ok
+                            ? `Executada (${data.ack.broker || 'Corretora'}) ✅`
+                            : `Botão não achado (${data.ack.broker || 'Corretora'})`;
+                        saveOpRealRobotHistory();
+                        renderOpRealRobotHistory();
+                    }
+                }
+            });
         }
 
         function syncOpRealRobotToggleUi() {
@@ -6777,8 +7361,15 @@
                 score: st.score,
                 status: 'OPEN',
                 closePrice: null,
-                pnl: 0
+                pnl: 0,
+                execMode: 'sim',
+                execLabel: 'Simulado'
             };
+            if (derivAccount.connected) {
+                sendRealTradeToDeriv(trade);
+            } else if (opRealBridgeReady || opRealWebhookUrl) {
+                dispatchBridgeOrder(trade);
+            }
             opRealRobotHistory.unshift(trade);
             opRealRobotHistory = opRealRobotHistory.slice(0, 60);
             saveOpRealRobotHistory();
@@ -6837,7 +7428,8 @@
             if (openTrade) {
                 const now = Date.now();
                 const p = opRealRobotState.livePrice || openTrade.entryPrice;
-                if (now >= openTrade.expiresAt) {
+                const waitGrace = (openTrade.execMode === 'deriv' && openTrade.derivContractId) ? 15000 : 0;
+                if (now >= openTrade.expiresAt + waitGrace) {
                     settleOpRealRobotTrade(openTrade, p);
                 } else {
                     renderOpRealRobotHistory();
@@ -6873,8 +7465,10 @@
         }
 
         function initOpRealRobotUi() {
+            try { opRealWebhookUrl = localStorage.getItem(OP_REAL_WEBHOOK_KEY) || ''; } catch (e) {}
             loadOpRealRobotHistory();
             syncOpRealRobotToggleUi();
+            syncOpRealExecutionModeUi();
             renderOpRealRobotHistory();
             startOpRealRobotLoops();
             if (!opRealRobotState.candles.length || Date.now() - opRealRobotState.lastScanAt > 8000) {
