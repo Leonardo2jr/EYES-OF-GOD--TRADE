@@ -2545,24 +2545,31 @@
                     </button>
                 </div>
             </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span class="text-[10px] font-black uppercase tracking-wider text-gold shrink-0 mr-1"><i class="fa-solid fa-bolt mr-1"></i>Corretoras diretas:</span>
+                <div id="operacaoRealBrokersBar" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <div id="operacaoRealSavedLinks" class="flex flex-wrap items-center gap-1.5"></div>
                 <div id="operacaoRealFeedback" class="text-slate-400 truncate">
-                    Se a corretora bloquear visualização em janela interna, use <b class="text-gold">Abrir em nova aba</b>.
+                    Clique em uma corretora acima ou cole outro link para abrir na janela abaixo.
                 </div>
             </div>
         </form>
 
         <!-- Janela Grande para Operar a Plataforma Dentro do Site -->
         <div class="relative flex-1 min-h-0 bg-[#04060a] p-2 sm:p-3">
-            <div id="operacaoRealEmptyState" class="w-full h-full rounded-2xl border-2 border-dashed border-emerald-400/30 bg-gradient-to-b from-[#0b1216] to-[#06080d] flex flex-col items-center justify-center text-center p-6 space-y-3">
-                <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-2xl">
+            <div id="operacaoRealEmptyState" class="w-full h-full overflow-y-auto rounded-2xl border-2 border-dashed border-emerald-400/30 bg-gradient-to-b from-[#0b1216] to-[#06080d] flex flex-col items-center justify-center text-center p-5 sm:p-6 space-y-4">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-2xl">
                     <i class="fa-solid fa-chart-line"></i>
                 </div>
-                <h3 class="text-base sm:text-lg font-black text-white uppercase tracking-wide">Janela de Operação Real</h3>
-                <p class="max-w-lg text-xs sm:text-sm text-slate-400 leading-relaxed">
-                    Cole o link da sua corretora ou plataforma de trade no campo acima e toque em <b class="text-emerald-300">Abrir Plataforma</b> para operar aqui dentro em tela grande.
-                </p>
+                <div class="space-y-1.5">
+                    <h3 class="text-base sm:text-lg font-black text-white uppercase tracking-wide">Janela de Operação Real</h3>
+                    <p class="max-w-lg text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        Clique em uma corretora abaixo ou cole o link no campo acima para abrir diretamente aqui dentro na janela.
+                    </p>
+                </div>
+                <div id="operacaoRealBrokersCards" class="w-full max-w-3xl grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
             </div>
             <iframe id="operacaoRealFrame"
                     title="Plataforma Operação Real"
@@ -5953,7 +5960,54 @@
         // =====================================================================
         const OPERACAO_REAL_URL_KEY = 'duo_trader_operacao_real_url_v1';
         const OPERACAO_REAL_HISTORY_KEY = 'duo_trader_operacao_real_history_v1';
+        const OPERACAO_REAL_BROKERS = [
+            { id: 'assetbroker', name: 'Asset Broker', url: 'https://assetbroker.trade', tag: 'Opções' },
+            { id: 'quotex', name: 'Quotex', url: 'https://qxbroker.com/pt/trade', tag: 'Binárias' },
+            { id: 'exnova', name: 'Exnova', url: 'https://exnova.com/traderoom/', tag: 'Traderoom' },
+            { id: 'iqoption', name: 'IQ Option', url: 'https://iqoption.com/traderoom/', tag: 'Traderoom' },
+            { id: 'pocketoption', name: 'Pocket Option', url: 'https://pocketoption.com/pt/', tag: 'Opções' },
+            { id: 'binomo', name: 'Binomo', url: 'https://binomo.com/trading', tag: 'Trading' },
+            { id: 'deriv', name: 'Deriv', url: 'https://app.deriv.com/', tag: 'CFD / Bot' },
+            { id: 'bullex', name: 'Bullex', url: 'https://bullex.com/', tag: 'Broker' },
+            { id: 'avalon', name: 'Avalon', url: 'https://trade.avalonbroker.com/', tag: 'Broker' },
+            { id: 'olymptrade', name: 'Olymp Trade', url: 'https://olymptrade.com/', tag: 'Trading' }
+        ];
         let currentOperacaoRealUrl = '';
+        let currentOperacaoRealBrokerId = '';
+
+        function renderOperacaoRealBrokers() {
+            const bar = document.getElementById('operacaoRealBrokersBar');
+            const cards = document.getElementById('operacaoRealBrokersCards');
+            if (bar) {
+                bar.innerHTML = OPERACAO_REAL_BROKERS.map(b => {
+                    const active = currentOperacaoRealBrokerId === b.id || currentOperacaoRealUrl === b.url;
+                    return `<button type="button" onclick="openBrokerInOperacaoReal('${b.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer transition border ${active
+                        ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 shadow'
+                        : 'bg-[#121722] hover:bg-emerald-500/15 border-white/15 hover:border-emerald-400/50 text-slate-200'}">${escapeHtml(b.name)}</button>`;
+                }).join('');
+            }
+            if (cards) {
+                cards.innerHTML = OPERACAO_REAL_BROKERS.map(b => `
+                    <button type="button" onclick="openBrokerInOperacaoReal('${b.id}')"
+                            class="rounded-xl bg-[#101622] hover:bg-emerald-500/15 border border-white/15 hover:border-emerald-400/55 px-3 py-2.5 text-left cursor-pointer transition group">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-black text-white group-hover:text-emerald-200 truncate">${escapeHtml(b.name)}</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] text-emerald-400 shrink-0"></i>
+                        </div>
+                        <div class="mt-0.5 text-[10px] font-mono text-slate-400 truncate">${escapeHtml(b.tag)}</div>
+                    </button>
+                `).join('');
+            }
+        }
+
+        function openBrokerInOperacaoReal(brokerId) {
+            const broker = OPERACAO_REAL_BROKERS.find(b => b.id === brokerId);
+            if (!broker) return;
+            currentOperacaoRealBrokerId = broker.id;
+            const input = document.getElementById('operacaoRealUrlInput');
+            if (input) input.value = broker.url;
+            applyOperacaoRealFrameUrl(broker.url, broker.name);
+        }
 
         function normalizeOperacaoRealUrl(raw) {
             let val = String(raw || '').trim();
@@ -6009,17 +6063,25 @@
             applyOperacaoRealFrameUrl(url);
         }
 
-        function applyOperacaoRealFrameUrl(url) {
+        function applyOperacaoRealFrameUrl(url, labelName = '') {
             const frame = document.getElementById('operacaoRealFrame');
             const empty = document.getElementById('operacaoRealEmptyState');
             const badge = document.getElementById('operacaoRealStatusBadge');
             const feedback = document.getElementById('operacaoRealFeedback');
             currentOperacaoRealUrl = url || '';
+            if (!labelName) {
+                const matched = OPERACAO_REAL_BROKERS.find(b => b.url === url);
+                currentOperacaoRealBrokerId = matched ? matched.id : '';
+                if (matched) labelName = matched.name;
+            }
+            renderOperacaoRealBrokers();
             if (!url) {
+                currentOperacaoRealBrokerId = '';
+                renderOperacaoRealBrokers();
                 if (frame) { frame.src = 'about:blank'; frame.classList.add('hidden'); }
                 if (empty) empty.classList.remove('hidden');
                 if (badge) badge.textContent = 'Pronto para operar';
-                if (feedback) feedback.innerHTML = 'Se a corretora bloquear visualização em janela interna, use <b class="text-gold">Abrir em nova aba</b>.';
+                if (feedback) feedback.innerHTML = 'Clique em uma corretora acima ou cole outro link para abrir na janela abaixo.';
                 return;
             }
             saveOperacaoRealHistory(url);
@@ -6030,8 +6092,9 @@
             }
             let host = url;
             try { host = new URL(url).hostname; } catch (e) {}
-            if (badge) badge.textContent = 'Conectado: ' + host;
-            if (feedback) feedback.innerHTML = `Plataforma carregada (<b class="text-emerald-300">${escapeHtml(host)}</b>). Se ficar em branco por bloqueio do site, clique em <b class="text-gold">Abrir em nova aba</b>.`;
+            const displayLabel = labelName || host;
+            if (badge) badge.textContent = 'Conectado: ' + displayLabel;
+            if (feedback) feedback.innerHTML = `Corretora carregada (<b class="text-emerald-300">${escapeHtml(displayLabel)}</b>). Se a tela ficar bloqueada pela corretora, toque em <b class="text-gold">Abrir em nova aba</b>.`;
         }
 
         function loadOperacaoRealUrl(event) {
@@ -6082,6 +6145,7 @@
             const modal = document.getElementById('operacaoRealModal');
             modal?.classList.remove('hidden');
             modal?.classList.add('flex');
+            renderOperacaoRealBrokers();
             renderOperacaoRealSavedLinks();
             let saved = '';
             try { saved = localStorage.getItem(OPERACAO_REAL_URL_KEY) || ''; } catch (e) {}
