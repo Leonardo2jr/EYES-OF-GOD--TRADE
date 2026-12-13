@@ -1,8 +1,7 @@
-const CACHE = 'duo-trader-v28';
+const CACHE = 'duo-trader-v29';
 const NOTIFY_ASSETS_CACHE = 'duo-trader-notify-assets';
 const NOTIFY_PREFS_CACHE = 'duo-trader-notify-prefs';
 const PREFS_KEY = './duo-alerts-prefs.json';
-const SALA_ZAP_PREFS_KEY = './duo-sala-zap-prefs.json';
 const DEDUP_KEY = './duo-alerts-dedup.json';
 
 self.addEventListener('install', (event) => {
@@ -133,11 +132,6 @@ self.addEventListener('message', (event) => {
       minScore: Number(data.minScore || 74),
       updatedAt: Date.now()
     }));
-  } else if (data.type === 'DUO_SET_SALA_ZAP_CONFIG' && data.config) {
-    event.waitUntil(writeNotifyJson(SALA_ZAP_PREFS_KEY, {
-      ...data.config,
-      updatedAt: Date.now()
-    }));
   } else if (data.type === 'DUO_SHOW_SIGNAL_NOTIFICATION' && data.payload) {
     event.waitUntil(showFormattedSignalNotification(data.payload));
   }
@@ -181,52 +175,9 @@ function swRsi(closes, period = 14) {
   return al === 0 ? 100 : 100 - 100 / (1 + ag / al);
 }
 
-async function dispatchBackgroundSalaZap(zapCfg, sig) {
-  if (!zapCfg || !zapCfg.enabled || !zapCfg.phoneDigits) return;
-  const side = String(sig.side || 'COMPRA').toUpperCase();
-  const isBuy = side === 'COMPRA';
-  const text = [
-    '⚡ *DUO TRADER • SALA ZAP* ⚡',
-    '━━━━━━━━━━━━━━━━━━━━',
-    `📊 *ATIVO:* ${sig.asset}`,
-    `${isBuy ? '📈' : '📉'} *COMPRA OU VENDA:* ${side}`,
-    `🕒 *HORÁRIO:* ${sig.horario}`,
-    `🎯 *SCORE:* ${sig.score}/100`,
-    `💰 *Ref/Entrada:* ${sig.priceText}`,
-    '━━━━━━━━━━━━━━━━━━━━',
-    '_Enviado automaticamente pela IA DUO TRADER_'
-  ].join('\n');
-
-  if (zapCfg.callMeBotKey) {
-    const callUrl = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(zapCfg.phoneDigits)}&text=${encodeURIComponent(text)}&apikey=${encodeURIComponent(zapCfg.callMeBotKey)}`;
-    try { await fetch(callUrl, { method: 'GET', mode: 'no-cors' }); } catch (e) {}
-  }
-  if (zapCfg.webhookUrl && /^https?:\/\//i.test(zapCfg.webhookUrl)) {
-    try {
-      await fetch(zapCfg.webhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          source: 'DUO_TRADER_SALA_ZAP',
-          phone: zapCfg.phoneDigits,
-          number: zapCfg.phoneDigits,
-          appType: zapCfg.appType || 'common',
-          message: text,
-          text,
-          signal: sig,
-          timestamp: Date.now()
-        })
-      });
-    } catch (e) {}
-  }
-}
-
 async function runBackgroundStrongSignalScan() {
   const prefs = await readNotifyJson(PREFS_KEY, { enabled: false, minScore: 74 });
-  const zapCfg = await readNotifyJson(SALA_ZAP_PREFS_KEY, { enabled: false });
-  const alertsOn = !!(prefs && prefs.enabled);
-  const zapOn = !!(zapCfg && zapCfg.enabled && zapCfg.phoneDigits && (zapCfg.callMeBotKey || zapCfg.webhookUrl));
-  if (!alertsOn && !zapOn) return;
+  if (!prefs || !prefs.enabled) return;
 
   const assets = [
     { asset: 'XAU/USD', product: 'PAXG-USD' },
@@ -275,21 +226,14 @@ async function runBackgroundStrongSignalScan() {
 
       keys.push(key);
       await writeNotifyJson(DEDUP_KEY, { keys: keys.slice(-30), lastAt: Date.now() });
-      const horario = formatBrtTimeNow();
-      const priceText = price >= 100 ? price.toFixed(2) : price.toFixed(4);
-      if (alertsOn) {
-        await showFormattedSignalNotification({
-          asset: cfg.asset,
-          side,
-          horario,
-          score,
-          priceText,
-          tag: `duo-strong-${key}`
-        });
-      }
-      if (zapOn) {
-        await dispatchBackgroundSalaZap(zapCfg, { asset: cfg.asset, side, horario, score, priceText });
-      }
+      await showFormattedSignalNotification({
+        asset: cfg.asset,
+        side,
+        horario: formatBrtTimeNow(),
+        score,
+        priceText: price >= 100 ? price.toFixed(2) : price.toFixed(4),
+        tag: `duo-strong-${key}`
+      });
       break;
     } catch (e) {}
   }
