@@ -2190,16 +2190,22 @@
                     <h2 class="text-sm sm:text-base font-black text-white uppercase tracking-wide">
                         Gerenciamento de Banca • <span class="gold-gradient-text">Ciclo 21 Dias</span>
                     </h2>
-                    <p class="text-[11px] text-slate-400">Simulação progressiva de entradas, payout e evolução da banca</p>
+                    <p class="text-[11px] text-slate-400">Padrão: 1 entrada por dia • Opcional escolher de 1 a 5 entradas/dia com cálculo exato</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <div class="inline-flex rounded-lg bg-[#08080d] p-1 border border-gold/25">
-                    <button type="button" id="mgmtMode2x1" onclick="setMgmtMode('2x1')"
-                            class="px-2.5 py-1 rounded bg-gold text-obsidian font-bold cursor-pointer">2x1</button>
-                    <button type="button" id="mgmtMode4x2" onclick="setMgmtMode('4x2')"
-                            class="px-2.5 py-1 rounded text-slate-300 hover:text-white cursor-pointer">4x2</button>
+                <div class="flex items-center gap-1.5 rounded-xl bg-[#08080d] px-2.5 py-1 border border-gold/25">
+                    <span class="text-[10px] text-slate-400 uppercase font-bold">Entradas/Dia:</span>
+                    <button type="button" data-mgmt-entries="1" onclick="setMgmtEntriesPerDay(1)" class="mgmt-entries-btn px-2 py-0.5 rounded bg-gold text-obsidian font-black cursor-pointer">1</button>
+                    <button type="button" data-mgmt-entries="2" onclick="setMgmtEntriesPerDay(2)" class="mgmt-entries-btn px-2 py-0.5 rounded text-slate-300 hover:text-white cursor-pointer">2</button>
+                    <button type="button" data-mgmt-entries="3" onclick="setMgmtEntriesPerDay(3)" class="mgmt-entries-btn px-2 py-0.5 rounded text-slate-300 hover:text-white cursor-pointer">3</button>
+                    <button type="button" data-mgmt-entries="4" onclick="setMgmtEntriesPerDay(4)" class="mgmt-entries-btn px-2 py-0.5 rounded text-slate-300 hover:text-white cursor-pointer">4</button>
+                    <button type="button" data-mgmt-entries="5" onclick="setMgmtEntriesPerDay(5)" class="mgmt-entries-btn px-2 py-0.5 rounded text-slate-300 hover:text-white cursor-pointer">5</button>
+                </div>
+                <div id="mgmtHandModeWrap" class="hidden inline-flex rounded-xl bg-[#08080d] p-1 border border-cyan-400/30">
+                    <button type="button" id="mgmtHandFixedBtn" onclick="setMgmtHandMode('fixed')" class="px-2.5 py-0.5 rounded bg-cyan-500/25 text-cyan-200 font-bold cursor-pointer">Mão Fixa</button>
+                    <button type="button" id="mgmtHandSorosBtn" onclick="setMgmtHandMode('soros')" class="px-2.5 py-0.5 rounded text-slate-300 hover:text-white cursor-pointer">Soros</button>
                 </div>
                 <button type="button" onclick="resetMgmtRows()"
                         class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 font-bold cursor-pointer transition">
@@ -2208,21 +2214,57 @@
             </div>
         </div>
 
-        <div class="p-2 sm:p-5 overflow-x-auto max-h-[72dvh]">
-            <table class="w-full min-w-[760px] border-collapse text-xs font-mono text-left">
-                <thead>
-                    <tr class="bg-[#12121a] text-gold-light uppercase text-[10px]">
-                        <th class="p-2.5 border border-white/10">Dia</th>
-                        <th class="p-2.5 border border-white/10">Banca Atual</th>
-                        <th class="p-2.5 border border-white/10">Entrada 1</th>
-                        <th class="p-2.5 border border-white/10">Payout %</th>
-                        <th class="p-2.5 border border-white/10">Resultado</th>
-                        <th class="p-2.5 border border-white/10">Mão 2</th>
-                        <th class="p-2.5 border border-white/10">Mão 3</th>
-                        <th class="p-2.5 border border-white/10">Mão 4</th>
-                        <th class="p-2.5 border border-white/10">Mão 5</th>
-                        <th class="p-2.5 border border-white/10">Banca Final</th>
-                    </tr>
+        <!-- Barra de Configuração Rápida + Resumo do Ciclo -->
+        <div class="px-3 sm:px-6 pt-3 sm:pt-4 space-y-3">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <div class="rounded-xl bg-[#11131d] border border-white/10 p-3">
+                    <div class="text-[10px] font-mono uppercase text-slate-400">Banca Inicial (Dia 1)</div>
+                    <div id="mgmtKpiInitial" class="mt-1 text-sm sm:text-base font-black font-mono text-white">R$ 0,00</div>
+                </div>
+                <div class="rounded-xl bg-[#11131d] border border-gold/30 p-3">
+                    <div class="text-[10px] font-mono uppercase text-gold">Banca Final do Ciclo</div>
+                    <div id="mgmtKpiFinal" class="mt-1 text-sm sm:text-base font-black font-mono text-gold-light">R$ 0,00</div>
+                </div>
+                <div class="rounded-xl bg-[#11131d] border border-white/10 p-3">
+                    <div class="text-[10px] font-mono uppercase text-slate-400">Resultado Acumulado</div>
+                    <div id="mgmtKpiProfit" class="mt-1 text-sm sm:text-base font-black font-mono text-slate-200">R$ 0,00 (0%)</div>
+                </div>
+                <div class="rounded-xl bg-[#11131d] border border-white/10 p-3">
+                    <div class="text-[10px] font-mono uppercase text-slate-400">Placar (WIN / LOSS)</div>
+                    <div id="mgmtKpiScore" class="mt-1 text-sm sm:text-base font-black font-mono text-cyan-300">0W / 0L • 0%</div>
+                </div>
+            </div>
+
+            <div class="rounded-xl bg-[#10121a] border border-gold/25 p-2.5 sm:p-3 flex flex-wrap items-center gap-3 text-xs font-mono">
+                <label class="flex items-center gap-1.5 text-slate-300">
+                    <span class="text-[10px] uppercase text-gold font-bold">Banca Dia 1 (R$):</span>
+                    <input type="number" step="0.01" id="mgmtQuickBank" onchange="applyMgmtQuickBank(this.value)" placeholder="1000.00"
+                           class="w-28 bg-[#090a0f] border border-white/15 rounded-lg px-2 py-1 text-white focus:outline-none focus:border-gold">
+                </label>
+                <label class="flex items-center gap-1.5 text-slate-300">
+                    <span class="text-[10px] uppercase text-cyan-300 font-bold">Gestão da Entrada:</span>
+                    <select id="mgmtRiskPctSelect" onchange="setMgmtRiskPct(this.value)"
+                            class="bg-[#090a0f] border border-white/15 rounded-lg px-2 py-1 text-white focus:outline-none focus:border-gold">
+                        <option value="0">Manual (R$ por dia)</option>
+                        <option value="1">1% da Banca</option>
+                        <option value="2">2% da Banca</option>
+                        <option value="3">3% da Banca</option>
+                        <option value="5">5% da Banca</option>
+                        <option value="10">10% da Banca</option>
+                    </select>
+                </label>
+                <label class="flex items-center gap-1.5 text-slate-300">
+                    <span class="text-[10px] uppercase text-slate-400 font-bold">Payout Padrão %:</span>
+                    <input type="number" min="1" max="100" step="1" id="mgmtQuickPayout" value="87" onchange="applyMgmtDefaultPayout(this.value)"
+                           class="w-16 bg-[#090a0f] border border-white/15 rounded-lg px-2 py-1 text-gold focus:outline-none focus:border-gold">
+                </label>
+            </div>
+        </div>
+
+        <div class="p-2 sm:p-5 overflow-x-auto max-h-[58dvh]">
+            <table class="w-full min-w-[680px] border-collapse text-xs font-mono text-left">
+                <thead id="mgmtTableHead">
+                    <!-- Renderizado via JS conforme quantidade de entradas/dia -->
                 </thead>
                 <tbody id="mgmtTableBody" class="divide-y divide-white/5 text-slate-200">
                     <!-- Renderizado via JS -->
@@ -2650,7 +2692,11 @@
         ];
 
         let leaderUnlocked = false;
-        let mgmtMode = '2x1';
+        const STORAGE_MGMT_CFG_KEY = 'duo_trader_mgmt_cfg_v2';
+        let mgmtMode = '1x';
+        let mgmtEntriesPerDay = 1;
+        let mgmtHandMode = 'fixed';
+        let mgmtRiskPct = 0;
         let mgmtRows = [];
         let meetSecondsElapsed = 0;
         let meetTimerInterval = null;
@@ -3286,18 +3332,46 @@
                 bancaAtual: '',
                 entrada1: '',
                 payout: 87,
-                resultado1: ''
+                resultado1: '',
+                resultados: ['', '', '', '', '']
             }));
+        }
+
+        function normalizeMgmtRow(r, i) {
+            const base = r && typeof r === 'object' ? r : {};
+            const arr = Array.isArray(base.resultados) ? base.resultados.slice(0, 5) : [base.resultado1 || '', '', '', '', ''];
+            while (arr.length < 5) arr.push('');
+            return {
+                day: base.day || `Dia ${i + 1}`,
+                bancaAtual: base.bancaAtual ?? '',
+                entrada1: base.entrada1 ?? '',
+                payout: base.payout ?? 87,
+                resultado1: arr[0] || '',
+                resultados: arr
+            };
         }
 
         function loadMgmtRows() {
             try {
                 const raw = localStorage.getItem(STORAGE_MGMT_KEY);
                 const parsed = raw ? JSON.parse(raw) : null;
-                mgmtRows = Array.isArray(parsed) && parsed.length === 21 ? parsed : createDefaultMgmtRows();
+                mgmtRows = Array.isArray(parsed) && parsed.length === 21
+                    ? parsed.map((r, i) => normalizeMgmtRow(r, i))
+                    : createDefaultMgmtRows();
             } catch (e) {
                 mgmtRows = createDefaultMgmtRows();
             }
+            try {
+                const cfgRaw = localStorage.getItem(STORAGE_MGMT_CFG_KEY);
+                const cfg = cfgRaw ? JSON.parse(cfgRaw) : null;
+                if (cfg && typeof cfg === 'object') {
+                    const n = parseInt(cfg.entriesPerDay, 10);
+                    mgmtEntriesPerDay = (n >= 1 && n <= 5) ? n : 1;
+                    mgmtHandMode = cfg.handMode === 'soros' ? 'soros' : 'fixed';
+                    const rp = parseFloat(cfg.riskPct);
+                    mgmtRiskPct = (Number.isFinite(rp) && rp >= 0 && rp <= 100) ? rp : 0;
+                }
+            } catch (e) {}
         }
         window.toggleDuoAiEngine = toggleDuoAiEngine;
 
@@ -6950,13 +7024,53 @@
         function saveMgmtRows() {
             try {
                 localStorage.setItem(STORAGE_MGMT_KEY, JSON.stringify(mgmtRows));
+                localStorage.setItem(STORAGE_MGMT_CFG_KEY, JSON.stringify({
+                    entriesPerDay: mgmtEntriesPerDay,
+                    handMode: mgmtHandMode,
+                    riskPct: mgmtRiskPct
+                }));
             } catch (e) {
                 console.warn('Falha ao salvar gerenciamento:', e);
             }
         }
 
+        function roundMoney(v) {
+            return Math.round((Number(v) + Number.EPSILON) * 100) / 100;
+        }
+
+        function syncMgmtControlsUi() {
+            document.querySelectorAll('.mgmt-entries-btn').forEach(btn => {
+                const n = parseInt(btn.getAttribute('data-mgmt-entries'), 10);
+                const active = n === mgmtEntriesPerDay;
+                btn.className = 'mgmt-entries-btn px-2 py-0.5 rounded cursor-pointer ' + (
+                    active ? 'bg-gold text-obsidian font-black' : 'text-slate-300 hover:text-white'
+                );
+            });
+            const modeWrap = document.getElementById('mgmtHandModeWrap');
+            if (modeWrap) {
+                modeWrap.classList.toggle('hidden', mgmtEntriesPerDay <= 1);
+            }
+            const fixedBtn = document.getElementById('mgmtHandFixedBtn');
+            const sorosBtn = document.getElementById('mgmtHandSorosBtn');
+            if (fixedBtn && sorosBtn) {
+                fixedBtn.className = mgmtHandMode === 'fixed'
+                    ? 'px-2.5 py-0.5 rounded bg-cyan-500/25 text-cyan-200 font-bold cursor-pointer'
+                    : 'px-2.5 py-0.5 rounded text-slate-300 hover:text-white cursor-pointer';
+                sorosBtn.className = mgmtHandMode === 'soros'
+                    ? 'px-2.5 py-0.5 rounded bg-cyan-500/25 text-cyan-200 font-bold cursor-pointer'
+                    : 'px-2.5 py-0.5 rounded text-slate-300 hover:text-white cursor-pointer';
+            }
+            const riskSel = document.getElementById('mgmtRiskPctSelect');
+            if (riskSel) riskSel.value = String(mgmtRiskPct || 0);
+            const quickBank = document.getElementById('mgmtQuickBank');
+            if (quickBank && mgmtRows[0]) {
+                quickBank.value = mgmtRows[0].bancaAtual !== '' ? mgmtRows[0].bancaAtual : '';
+            }
+        }
+
         function openGerenciamentoModal() {
             loadMgmtRows();
+            syncMgmtControlsUi();
             renderMgmtTable();
             document.getElementById('gerenciamentoModal')?.classList.remove('hidden');
         }
@@ -6965,36 +7079,80 @@
             document.getElementById('gerenciamentoModal')?.classList.add('hidden');
         }
 
+        function setMgmtEntriesPerDay(count) {
+            const n = parseInt(count, 10);
+            mgmtEntriesPerDay = (n >= 1 && n <= 5) ? n : 1;
+            saveMgmtRows();
+            syncMgmtControlsUi();
+            renderMgmtTable();
+        }
+
+        function setMgmtHandMode(mode) {
+            mgmtHandMode = mode === 'soros' ? 'soros' : 'fixed';
+            saveMgmtRows();
+            syncMgmtControlsUi();
+            renderMgmtTable();
+        }
+
+        function setMgmtRiskPct(val) {
+            const rp = parseFloat(val);
+            mgmtRiskPct = (Number.isFinite(rp) && rp >= 0 && rp <= 100) ? rp : 0;
+            saveMgmtRows();
+            syncMgmtControlsUi();
+            renderMgmtTable();
+        }
+
+        function applyMgmtQuickBank(val) {
+            if (!mgmtRows[0]) return;
+            const num = parseFloat(val);
+            mgmtRows[0].bancaAtual = (Number.isFinite(num) && num >= 0) ? roundMoney(num) : '';
+            saveMgmtRows();
+            renderMgmtTable();
+        }
+
+        function applyMgmtDefaultPayout(val) {
+            const p = parseFloat(val);
+            if (!Number.isFinite(p) || p <= 0 || p > 100) return;
+            mgmtRows.forEach(r => { r.payout = p; });
+            saveMgmtRows();
+            renderMgmtTable();
+        }
+
         function setMgmtMode(mode) {
             mgmtMode = mode;
-            const b2 = document.getElementById('mgmtMode2x1');
-            const b4 = document.getElementById('mgmtMode4x2');
-            if (b2 && b4) {
-                b2.className = mode === '2x1'
-                    ? 'px-2.5 py-1 rounded bg-gold text-obsidian font-bold cursor-pointer'
-                    : 'px-2.5 py-1 rounded text-slate-300 hover:text-white cursor-pointer';
-                b4.className = mode === '4x2'
-                    ? 'px-2.5 py-1 rounded bg-gold text-obsidian font-bold cursor-pointer'
-                    : 'px-2.5 py-1 rounded text-slate-300 hover:text-white cursor-pointer';
-            }
-            renderMgmtTable();
+            if (mode === '2x1') setMgmtEntriesPerDay(2);
+            else if (mode === '4x2') setMgmtEntriesPerDay(4);
+            else setMgmtEntriesPerDay(1);
         }
 
         function resetMgmtRows() {
             mgmtRows = createDefaultMgmtRows();
+            mgmtEntriesPerDay = 1;
+            mgmtHandMode = 'fixed';
+            mgmtRiskPct = 0;
             saveMgmtRows();
+            syncMgmtControlsUi();
             renderMgmtTable();
         }
 
-        function updateMgmtField(idx, field, value) {
+        function updateMgmtField(idx, field, value, handIdx = 0) {
             if (!mgmtRows[idx]) return;
-            if (field === 'resultado1') {
+            if (!Array.isArray(mgmtRows[idx].resultados)) {
+                mgmtRows[idx].resultados = [mgmtRows[idx].resultado1 || '', '', '', '', ''];
+            }
+            if (field === 'resultado') {
+                const h = Math.max(0, Math.min(4, Number(handIdx) || 0));
+                mgmtRows[idx].resultados[h] = value;
+                if (h === 0) mgmtRows[idx].resultado1 = value;
+            } else if (field === 'resultado1') {
+                mgmtRows[idx].resultados[0] = value;
                 mgmtRows[idx].resultado1 = value;
             } else {
                 const num = parseFloat(value);
-                mgmtRows[idx][field] = Number.isFinite(num) ? num : '';
+                mgmtRows[idx][field] = Number.isFinite(num) ? roundMoney(num) : '';
             }
             saveMgmtRows();
+            syncMgmtControlsUi();
             renderMgmtTable();
         }
 
@@ -7003,71 +7161,233 @@
             return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
+        function fmtSignedBRL(val) {
+            if (!Number.isFinite(val)) return 'R$ -';
+            const prefix = val > 0 ? '+' : '';
+            return prefix + val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function computeMgmtDaySummary(row, prevDayFinalBank, handCount, handMode, riskPct) {
+            const manualBank = row.bancaAtual !== '' ? parseFloat(row.bancaAtual) : NaN;
+            const effectiveBank = Number.isFinite(manualBank)
+                ? manualBank
+                : (Number.isFinite(prevDayFinalBank) ? prevDayFinalBank : NaN);
+
+            const payoutPct = parseFloat(row.payout);
+            const payoutFactor = (Number.isFinite(payoutPct) && payoutPct > 0) ? (payoutPct / 100) : 0;
+
+            const manualStake = row.entrada1 !== '' ? parseFloat(row.entrada1) : NaN;
+            const baseStake = Number.isFinite(manualStake) && manualStake > 0
+                ? manualStake
+                : (riskPct > 0 && Number.isFinite(effectiveBank) && effectiveBank > 0
+                    ? roundMoney(effectiveBank * (riskPct / 100))
+                    : NaN);
+
+            const resultados = Array.isArray(row.resultados)
+                ? row.resultados
+                : [row.resultado1 || '', '', '', '', ''];
+
+            const hands = [];
+            let dayDelta = 0;
+            let wins = 0;
+            let losses = 0;
+            let hasAnyResult = false;
+            let prevStake = baseStake;
+
+            for (let h = 0; h < handCount; h++) {
+                let stake = baseStake;
+                if (h > 0 && Number.isFinite(baseStake)) {
+                    if (handMode === 'soros' && resultados[h - 1] === 'WIN' && Number.isFinite(prevStake)) {
+                        stake = roundMoney(prevStake + prevStake * payoutFactor);
+                    } else {
+                        stake = baseStake;
+                    }
+                }
+                const res = resultados[h] || '';
+                let handDelta = 0;
+                if (res === 'WIN' && Number.isFinite(stake) && stake > 0) {
+                    handDelta = roundMoney(stake * payoutFactor);
+                    dayDelta = roundMoney(dayDelta + handDelta);
+                    wins++;
+                    hasAnyResult = true;
+                } else if (res === 'LOSS' && Number.isFinite(stake) && stake > 0) {
+                    handDelta = -roundMoney(stake);
+                    dayDelta = roundMoney(dayDelta + handDelta);
+                    losses++;
+                    hasAnyResult = true;
+                }
+                hands.push({ stake, res, handDelta });
+                prevStake = stake;
+            }
+
+            const finalBank = Number.isFinite(effectiveBank)
+                ? roundMoney(effectiveBank + dayDelta)
+                : NaN;
+
+            return {
+                effectiveBank,
+                isChainedBank: !Number.isFinite(manualBank) && Number.isFinite(prevDayFinalBank),
+                baseStake,
+                isAutoStake: !(Number.isFinite(manualStake) && manualStake > 0) && Number.isFinite(baseStake),
+                payoutFactor,
+                hands,
+                dayDelta,
+                hasAnyResult,
+                wins,
+                losses,
+                finalBank
+            };
+        }
+
         function renderMgmtTable() {
+            const thead = document.getElementById('mgmtTableHead');
             const tbody = document.getElementById('mgmtTableBody');
             if (!tbody) return;
 
+            const n = Math.max(1, Math.min(5, mgmtEntriesPerDay || 1));
+
+            if (thead) {
+                if (n === 1) {
+                    thead.innerHTML = `
+                        <tr class="bg-[#12121a] text-gold-light uppercase text-[10px]">
+                            <th class="p-2.5 border border-white/10">Dia</th>
+                            <th class="p-2.5 border border-white/10">Banca Atual</th>
+                            <th class="p-2.5 border border-white/10">Entrada (1x/Dia)</th>
+                            <th class="p-2.5 border border-white/10">Payout %</th>
+                            <th class="p-2.5 border border-white/10">Resultado</th>
+                            <th class="p-2.5 border border-white/10">Lucro / Prej.</th>
+                            <th class="p-2.5 border border-white/10">Banca Final</th>
+                        </tr>
+                    `;
+                } else {
+                    const handHeaders = Array.from({ length: n }, (_, h) =>
+                        `<th class="p-2.5 border border-white/10">Mão ${h + 1} (${mgmtHandMode === 'soros' ? 'Soros' : 'Fixa'})</th>`
+                    ).join('');
+                    thead.innerHTML = `
+                        <tr class="bg-[#12121a] text-gold-light uppercase text-[10px]">
+                            <th class="p-2.5 border border-white/10">Dia</th>
+                            <th class="p-2.5 border border-white/10">Banca Atual</th>
+                            <th class="p-2.5 border border-white/10">Entrada Base</th>
+                            <th class="p-2.5 border border-white/10">Payout %</th>
+                            ${handHeaders}
+                            <th class="p-2.5 border border-white/10">Lucro / Prej.</th>
+                            <th class="p-2.5 border border-white/10">Banca Final</th>
+                        </tr>
+                    `;
+                }
+            }
+
+            let prevFinalBank = NaN;
+            let totalWins = 0;
+            let totalLosses = 0;
+            let firstBank = NaN;
+            let lastFinalBank = NaN;
+            let totalProfit = 0;
+
             tbody.innerHTML = mgmtRows.map((row, idx) => {
-                const banca = parseFloat(row.bancaAtual);
-                const e1 = parseFloat(row.entrada1);
-                const payoutFactor = (parseFloat(row.payout) || 0) / 100;
-                const res1 = row.resultado1 || '';
+                const calc = computeMgmtDaySummary(row, prevFinalBank, n, mgmtHandMode, mgmtRiskPct);
+                if (Number.isFinite(calc.effectiveBank)) {
+                    if (!Number.isFinite(firstBank)) firstBank = calc.effectiveBank;
+                    if (calc.hasAnyResult) lastFinalBank = calc.finalBank;
+                    else if (!Number.isFinite(lastFinalBank)) lastFinalBank = calc.finalBank;
+                }
+                totalWins += calc.wins;
+                totalLosses += calc.losses;
+                if (calc.hasAnyResult) totalProfit = roundMoney(totalProfit + calc.dayDelta);
 
-                const hasE1 = Number.isFinite(e1) && e1 > 0;
-                const e2 = hasE1 ? (res1 === 'WIN' ? e1 + e1 * payoutFactor : e1) : NaN;
-                const e3 = Number.isFinite(e2) ? e2 + e2 * payoutFactor : NaN;
-                const e4 = Number.isFinite(e3) ? e3 + e3 * payoutFactor : NaN;
-                const e5 = Number.isFinite(e4) ? e4 + e4 * payoutFactor : NaN;
+                // Encadeia Banca Final do dia para o dia seguinte
+                prevFinalBank = Number.isFinite(calc.finalBank) ? calc.finalBank : prevFinalBank;
 
-                let bancaFinal = NaN;
-                if (Number.isFinite(banca) && hasE1) {
-                    if (res1 === 'WIN') {
-                        bancaFinal = banca + e1 * payoutFactor + (Number.isFinite(e2) ? e2 * payoutFactor : 0);
-                    } else if (res1 === 'LOSS') {
-                        bancaFinal = banca - e1;
-                    } else {
-                        bancaFinal = banca;
-                    }
+                const bankValueAttr = row.bancaAtual !== ''
+                    ? row.bancaAtual
+                    : (calc.isChainedBank && Number.isFinite(calc.effectiveBank) ? calc.effectiveBank.toFixed(2) : '');
+                const stakeValueAttr = row.entrada1 !== ''
+                    ? row.entrada1
+                    : (calc.isAutoStake && Number.isFinite(calc.baseStake) ? calc.baseStake.toFixed(2) : '');
+
+                const deltaCls = !calc.hasAnyResult
+                    ? 'text-slate-400'
+                    : (calc.dayDelta > 0 ? 'text-emerald-400 font-bold' : (calc.dayDelta < 0 ? 'text-rose-400 font-bold' : 'text-slate-200'));
+
+                let handsCellsHtml = '';
+                if (n === 1) {
+                    const r0 = calc.hands[0]?.res || '';
+                    handsCellsHtml = `
+                        <td class="p-1.5 border border-white/10">
+                            <select onchange="updateMgmtField(${idx}, 'resultado', this.value, 0)"
+                                    class="bg-[#12121a] border border-white/15 rounded px-2 py-1 text-xs font-bold ${
+                                        r0 === 'WIN' ? 'text-emerald-400' : (r0 === 'LOSS' ? 'text-rose-400' : 'text-slate-300')
+                                    }">
+                                <option value="">Selecionar</option>
+                                <option value="WIN" ${r0 === 'WIN' ? 'selected' : ''}>WIN ✓</option>
+                                <option value="LOSS" ${r0 === 'LOSS' ? 'selected' : ''}>LOSS ✗</option>
+                            </select>
+                        </td>
+                    `;
+                } else {
+                    handsCellsHtml = calc.hands.map((hand, hIdx) => `
+                        <td class="p-1.5 border border-white/10">
+                            <div class="flex flex-col gap-1 min-w-[96px]">
+                                <span class="text-[11px] font-bold ${hand.res === 'WIN' ? 'text-emerald-300' : (hand.res === 'LOSS' ? 'text-rose-300' : 'text-slate-200')}">${fmtBRL(hand.stake)}</span>
+                                <select onchange="updateMgmtField(${idx}, 'resultado', this.value, ${hIdx})"
+                                        class="bg-[#12121a] border border-white/15 rounded px-1.5 py-0.5 text-[11px] font-bold ${
+                                            hand.res === 'WIN' ? 'text-emerald-400' : (hand.res === 'LOSS' ? 'text-rose-400' : 'text-slate-300')
+                                        }">
+                                    <option value="">—</option>
+                                    <option value="WIN" ${hand.res === 'WIN' ? 'selected' : ''}>WIN ✓</option>
+                                    <option value="LOSS" ${hand.res === 'LOSS' ? 'selected' : ''}>LOSS ✗</option>
+                                </select>
+                            </div>
+                        </td>
+                    `).join('');
                 }
 
                 return `
                     <tr class="hover:bg-white/[0.02]">
                         <td class="p-2 border border-white/10 font-bold text-gold">${row.day}</td>
                         <td class="p-1.5 border border-white/10">
-                            <input type="number" step="0.01" value="${row.bancaAtual !== '' ? row.bancaAtual : ''}"
+                            <input type="number" step="0.01" value="${bankValueAttr}"
                                    onchange="updateMgmtField(${idx}, 'bancaAtual', this.value)"
                                    placeholder="0.00"
-                                   class="w-28 bg-[#12121a] border border-white/15 rounded px-2 py-1 text-white focus:outline-none focus:border-gold">
+                                   title="${calc.isChainedBank ? 'Encadeada do dia anterior (edite se quiser ajustar)' : 'Banca manual do dia'}"
+                                   class="w-28 bg-[#12121a] border ${calc.isChainedBank ? 'border-cyan-500/30 text-cyan-200' : 'border-white/15 text-white'} rounded px-2 py-1 focus:outline-none focus:border-gold">
                         </td>
                         <td class="p-1.5 border border-white/10">
-                            <input type="number" step="0.01" value="${row.entrada1 !== '' ? row.entrada1 : ''}"
+                            <input type="number" step="0.01" value="${stakeValueAttr}"
                                    onchange="updateMgmtField(${idx}, 'entrada1', this.value)"
                                    placeholder="0.00"
-                                   class="w-24 bg-[#12121a] border border-white/15 rounded px-2 py-1 text-white focus:outline-none focus:border-gold">
+                                   class="w-24 bg-[#12121a] border ${calc.isAutoStake ? 'border-gold/35 text-gold-light' : 'border-white/15 text-white'} rounded px-2 py-1 focus:outline-none focus:border-gold">
                         </td>
                         <td class="p-1.5 border border-white/10">
                             <input type="number" step="1" value="${row.payout !== '' ? row.payout : ''}"
                                    onchange="updateMgmtField(${idx}, 'payout', this.value)"
                                    class="w-16 bg-[#12121a] border border-white/15 rounded px-2 py-1 text-gold focus:outline-none focus:border-gold">
                         </td>
-                        <td class="p-1.5 border border-white/10">
-                            <select onchange="updateMgmtField(${idx}, 'resultado1', this.value)"
-                                    class="bg-[#12121a] border border-white/15 rounded px-2 py-1 text-xs font-bold ${
-                                        res1 === 'WIN' ? 'text-emerald-400' : (res1 === 'LOSS' ? 'text-rose-400' : 'text-slate-300')
-                                    }">
-                                <option value="">Selecionar</option>
-                                <option value="WIN" ${res1 === 'WIN' ? 'selected' : ''}>WIN ✓</option>
-                                <option value="LOSS" ${res1 === 'LOSS' ? 'selected' : ''}>LOSS ✗</option>
-                            </select>
-                        </td>
-                        <td class="p-2 border border-white/10 text-emerald-300">${fmtBRL(e2)}</td>
-                        <td class="p-2 border border-white/10 text-emerald-300">${fmtBRL(e3)}</td>
-                        <td class="p-2 border border-white/10 text-emerald-300">${fmtBRL(e4)}</td>
-                        <td class="p-2 border border-white/10 text-emerald-300">${fmtBRL(e5)}</td>
-                        <td class="p-2 border border-white/10 font-bold text-gold-light">${fmtBRL(bancaFinal)}</td>
+                        ${handsCellsHtml}
+                        <td class="p-2 border border-white/10 ${deltaCls}">${calc.hasAnyResult ? fmtSignedBRL(calc.dayDelta) : 'R$ 0,00'}</td>
+                        <td class="p-2 border border-white/10 font-bold text-gold-light">${fmtBRL(calc.finalBank)}</td>
                     </tr>
                 `;
             }).join('');
+
+            // Atualiza os 4 cartões de resumo no topo
+            const kpiInit = document.getElementById('mgmtKpiInitial');
+            const kpiFinal = document.getElementById('mgmtKpiFinal');
+            const kpiProfit = document.getElementById('mgmtKpiProfit');
+            const kpiScore = document.getElementById('mgmtKpiScore');
+            const totalTrades = totalWins + totalLosses;
+            const winrate = totalTrades > 0 ? Math.round((totalWins / totalTrades) * 100) : 0;
+            const roiPct = (Number.isFinite(firstBank) && firstBank > 0) ? ((totalProfit / firstBank) * 100).toFixed(1) : '0.0';
+
+            if (kpiInit) kpiInit.textContent = Number.isFinite(firstBank) ? fmtBRL(firstBank) : 'R$ 0,00';
+            if (kpiFinal) kpiFinal.textContent = Number.isFinite(lastFinalBank) ? fmtBRL(lastFinalBank) : 'R$ 0,00';
+            if (kpiProfit) {
+                kpiProfit.textContent = `${fmtSignedBRL(totalProfit)} (${totalProfit >= 0 ? '+' : ''}${roiPct}%)`;
+                kpiProfit.className = 'mt-1 text-sm sm:text-base font-black font-mono ' + (
+                    totalProfit > 0 ? 'text-emerald-400' : (totalProfit < 0 ? 'text-rose-400' : 'text-slate-200')
+                );
+            }
+            if (kpiScore) kpiScore.textContent = `${totalWins}W / ${totalLosses}L • ${winrate}%`;
         }
 
         // =====================================================================
