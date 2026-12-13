@@ -893,13 +893,13 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- APLICAÇÃO PRINCIPAL (ABRE DIRETO, SEM LOGIN)                         -->
+    <!-- APLICAÇÃO PRINCIPAL (LOGIN OBRIGATÓRIO: TESTE 7 DIAS, ASSINANTE, ADM) -->
     <!-- ===================================================================== -->
-    <!-- Tela inicial: conectar ADM ou Acesso por 30 dias / Assinante -->
+    <!-- Tela inicial: Login Teste 7 Dias (E-mail e Senha) / Assinante / ADM -->
     <div id="admEntryGate" class="fixed inset-0 z-[120] bg-black/85 backdrop-blur-md flex items-center justify-center p-3">
         <div class="relative w-full max-w-lg max-h-[96dvh] overflow-y-auto rounded-3xl bg-[#0a0a0f] border border-gold/45 shadow-2xl">
-            <button type="button" onclick="enterWith30DayTrial()" aria-label="Fechar e usar acesso por 30 dias"
-                    class="absolute top-3 right-3 z-10 w-11 h-11 rounded-full bg-[#1a1a24] hover:bg-[#262635] border border-white/15 text-white text-lg font-black flex items-center justify-center cursor-pointer transition">
+            <button type="button" id="gateCloseIfEnteredBtn" onclick="closeGateIfEntered()" aria-label="Voltar ao portal"
+                    class="hidden absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-[#1a1a24] hover:bg-[#262635] border border-white/15 text-white text-base font-black items-center justify-center cursor-pointer transition">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <div class="px-6 pt-7 pb-5 text-center bg-gradient-to-b from-[#171207]/60 to-[#0a0a0f]">
@@ -911,24 +911,104 @@
                         </div>
                     </div>
                 </div>
-                <h2 id="gateTitle" class="mt-3 text-xl font-black uppercase tracking-wide text-white">Conectar <span class="gold-gradient-text">ADM</span></h2>
-                <p id="gatePendingText" class="mt-1.5 text-xs text-slate-400">Entre como ADM, teste grátis por 30 dias ou assine abaixo.</p>
+                <h2 id="gateTitle" class="mt-3 text-xl font-black uppercase tracking-wide text-white">Acesso <span class="gold-gradient-text">7 Dias Grátis</span></h2>
+                <p id="gatePendingText" class="mt-1.5 text-xs text-slate-400">Faça login ou crie sua conta com e-mail e senha para usar por 7 dias.</p>
             </div>
             <div class="px-6 pb-3 space-y-2.5">
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" id="gateTabAdm" onclick="showGateView('adm')" class="min-h-[44px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase tracking-wide cursor-pointer">ADM</button>
-                    <button type="button" id="gateTabAssinante" onclick="showGateView('assinante')" class="min-h-[44px] rounded-xl bg-[#15151f] border border-gold/35 text-gold text-xs font-black uppercase tracking-wide cursor-pointer">Assinante</button>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" id="gateTabTrial" onclick="showGateView('trial')" class="min-h-[44px] rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-300 text-obsidian text-[11px] sm:text-xs font-black uppercase tracking-wide cursor-pointer">Teste 7 Dias</button>
+                    <button type="button" id="gateTabAssinante" onclick="showGateView('assinante')" class="min-h-[44px] rounded-xl bg-[#15151f] border border-gold/35 text-gold text-[11px] sm:text-xs font-black uppercase tracking-wide cursor-pointer">Assinante</button>
+                    <button type="button" id="gateTabAdm" onclick="showGateView('adm')" class="min-h-[44px] rounded-xl bg-[#15151f] border border-gold/35 text-gold text-[11px] sm:text-xs font-black uppercase tracking-wide cursor-pointer">ADM</button>
                 </div>
                 <div id="trialExpiredAlert" class="hidden rounded-xl border border-rose-400/50 bg-rose-500/15 px-3.5 py-2.5 text-center text-xs font-bold text-rose-200">
-                    ⏰ Seu acesso gratuito de 30 dias expirou! Escolha um plano abaixo e assine para continuar usando o portal.
+                    ⏰ Seu acesso gratuito de 7 dias expirou! Escolha um plano abaixo e assine para continuar usando o portal.
                 </div>
-                <button type="button" id="trial30AccessBtn" onclick="enterWith30DayTrial()"
-                        class="w-full min-h-[48px] rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/55 text-emerald-200 text-xs sm:text-sm font-black uppercase tracking-wide cursor-pointer transition flex items-center justify-center gap-2 shadow-lg">
-                    <i class="fa-solid fa-clock-rotate-left text-emerald-300"></i>
-                    <span id="trial30AccessBtnLabel">Acesso por 30 dias</span>
-                </button>
+                <div id="trialAlreadyLoggedAlert" class="hidden rounded-xl border border-amber-400/55 bg-amber-500/15 px-3.5 py-2.5 text-center text-xs font-bold text-amber-200 space-y-2">
+                    <div id="trialAlreadyLoggedMsg">🚫 Este e-mail já está logado!</div>
+                    <div id="trialAlreadyLoggedActions" class="hidden flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" onclick="continueActiveTrialSession()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-obsidian text-[11px] font-black uppercase cursor-pointer">Voltar ao portal</button>
+                        <button type="button" onclick="logoutTrialSession()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/50 text-rose-200 text-[11px] font-black uppercase cursor-pointer">Sair da conta</button>
+                    </div>
+                </div>
             </div>
-            <form id="gateAdmView" onsubmit="connectAdmFromGate(event)" class="px-6 pb-6 space-y-3">
+
+            <!-- ABA 1: TESTE GRÁTIS 7 DIAS (E-MAIL E SENHA OBRIGATÓRIOS) -->
+            <div id="gateTrialView" class="px-6 pb-6 space-y-3">
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#07070b] border border-white/10">
+                    <button type="button" id="trialModeRegisterBtn" onclick="setTrialAuthMode('register')"
+                            class="min-h-[38px] rounded-lg bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-[11px] font-black uppercase tracking-wide cursor-pointer">
+                        Criar Conta (7 Dias)
+                    </button>
+                    <button type="button" id="trialModeLoginBtn" onclick="setTrialAuthMode('login')"
+                            class="min-h-[38px] rounded-lg text-slate-400 hover:text-white text-[11px] font-black uppercase tracking-wide cursor-pointer">
+                        Já tenho conta (Entrar)
+                    </button>
+                </div>
+
+                <!-- Formulário Cadastro 7 Dias -->
+                <form id="trialRegisterForm" onsubmit="registerTrialAccount(event)" class="space-y-3">
+                    <div>
+                        <label for="trialRegNameInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Seu nome</label>
+                        <input type="text" id="trialRegNameInput" maxlength="40" autocomplete="name" required placeholder="Ex.: Maria Silva"
+                               class="mt-1 w-full min-h-[46px] bg-[#07070b] border border-white/15 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="trialRegEmailInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Seu e-mail</label>
+                        <input type="email" id="trialRegEmailInput" maxlength="90" autocomplete="email" required placeholder="seunome@email.com"
+                               class="mt-1 w-full min-h-[46px] bg-[#07070b] border border-white/15 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="trialRegPasswordInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Crie uma senha (mín. 6 caracteres)</label>
+                        <div class="relative mt-1">
+                            <input type="password" id="trialRegPasswordInput" minlength="6" maxlength="64" autocomplete="new-password" required placeholder="••••••"
+                                   class="w-full min-h-[46px] bg-[#07070b] border border-white/15 focus:border-emerald-400 rounded-xl pl-3.5 pr-11 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+                            <button type="button" onclick="toggleInputPasswordVisibility('trialRegPasswordInput', this)" aria-label="Mostrar senha"
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-white flex items-center justify-center cursor-pointer">
+                                <i class="fa-regular fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="trialRegFeedback" class="hidden rounded-xl border border-rose-400/40 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-200 text-center"></div>
+                    <button type="submit" id="trialRegSubmitBtn"
+                            class="w-full min-h-[50px] rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-300 text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition flex items-center justify-center gap-2 shadow-lg">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Criar Conta e Liberar 7 Dias</span>
+                    </button>
+                </form>
+
+                <!-- Formulário Login (Já tenho conta) -->
+                <form id="trialLoginForm" onsubmit="loginTrialAccount(event)" class="hidden space-y-3">
+                    <div>
+                        <label for="trialLoginEmailInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">E-mail cadastrado</label>
+                        <input type="email" id="trialLoginEmailInput" maxlength="90" autocomplete="email" required placeholder="seunome@email.com"
+                               class="mt-1 w-full min-h-[46px] bg-[#07070b] border border-white/15 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="trialLoginPasswordInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Sua senha</label>
+                        <div class="relative mt-1">
+                            <input type="password" id="trialLoginPasswordInput" minlength="4" maxlength="64" autocomplete="current-password" required placeholder="••••••"
+                                   class="w-full min-h-[46px] bg-[#07070b] border border-white/15 focus:border-emerald-400 rounded-xl pl-3.5 pr-11 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+                            <button type="button" onclick="toggleInputPasswordVisibility('trialLoginPasswordInput', this)" aria-label="Mostrar senha"
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-white flex items-center justify-center cursor-pointer">
+                                <i class="fa-regular fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="trialLoginFeedback" class="hidden rounded-xl border border-rose-400/40 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-200 text-center"></div>
+                    <button type="submit" id="trialLoginSubmitBtn"
+                            class="w-full min-h-[50px] rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-300 text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition flex items-center justify-center gap-2 shadow-lg">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Entrar com E-mail e Senha</span>
+                    </button>
+                </form>
+
+                <div class="rounded-xl border border-emerald-400/20 bg-emerald-500/[0.05] px-3 py-2.5 text-[11px] leading-relaxed text-slate-300 text-center">
+                    🔒 <b class="text-emerald-300">Acesso válido por 7 dias</b> com e-mail salvo para evitar burlas. Apenas 1 sessão ativa por vez; se já estiver logado, saia antes de entrar em outro aparelho.
+                </div>
+            </div>
+
+            <!-- ABA 2: ADM -->
+            <form id="gateAdmView" onsubmit="connectAdmFromGate(event)" class="hidden px-6 pb-6 space-y-3">
                 <div>
                     <label for="gateNameInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Seu nome</label>
                     <input type="text" id="gateNameInput" maxlength="40" autocomplete="name" placeholder="Ex.: Leonardo"
@@ -944,8 +1024,10 @@
                 <button type="submit" id="gateAdmSubmitBtn" class="w-full min-h-[50px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition">
                     Conectar ADM
                 </button>
-                <p class="text-center text-xs text-slate-400">Quer experimentar? Toque em <span class="font-black text-emerald-300">Acesso por 30 dias</span> ou assine na aba <span class="font-black text-gold">Assinante</span>.</p>
+                <p class="text-center text-xs text-slate-400">Quer experimentar? Use a aba <span class="font-black text-emerald-300">Teste 7 Dias</span> ou assine na aba <span class="font-black text-gold">Assinante</span>.</p>
             </form>
+
+            <!-- ABA 3: ASSINANTE -->
             <div id="gateSubscriptionView" class="hidden px-6 pb-6 space-y-3">
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" id="planMensalBtn" onclick="selectSubscriptionPlan('mensal')"
@@ -1025,7 +1107,7 @@
                     </button>
                 </div>
                 <div class="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-center text-[11px] leading-relaxed text-slate-400">
-                    ⏱️ Use o botão <span class="text-emerald-300 font-bold">Acesso por 30 dias</span> acima para testar o portal com contagem regressiva no topo.<br>
+                    ⏱️ Use a aba <span class="text-emerald-300 font-bold">Teste 7 Dias</span> para criar seu login (e-mail e senha) e testar o portal por 7 dias.<br>
                     Após expirar ou para liberar Membros e Live VIP, assine via Pix ou conecte como <span class="text-white font-bold">ADM</span>.
                 </div>
             </div>
@@ -1041,19 +1123,26 @@
 
             <!-- Header Principal DUO TRADER -->
             <header class="duo-tech-header relative sm:sticky sm:top-0 z-40 px-2.5 sm:px-5 py-2.5">
-                <!-- Barra Cronômetro de Acesso Gratuito 30 Dias -->
+                <!-- Barra Cronômetro de Acesso Gratuito 7 Dias -->
                 <div id="trial30TopBar" class="hidden max-w-[1560px] mx-auto mb-2 rounded-xl border border-emerald-400/40 bg-[#0d1c16]/95 px-3 py-1.5 flex-wrap items-center justify-between gap-2 text-xs shadow-lg">
-                    <div class="flex items-center gap-2 min-w-0">
+                    <div class="flex items-center gap-2 min-w-0 flex-wrap">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot shrink-0"></span>
-                        <span class="font-black uppercase tracking-wider text-emerald-300 text-[10px] sm:text-xs">Acesso gratuito 30 dias</span>
+                        <span class="font-black uppercase tracking-wider text-emerald-300 text-[10px] sm:text-xs">Acesso gratuito 7 dias</span>
+                        <span id="trialTopUserEmail" class="text-[11px] font-mono text-slate-300 truncate max-w-[190px]"></span>
                         <span class="text-slate-400 hidden sm:inline">•</span>
                         <span class="text-[11px] text-slate-300">Expira em:</span>
-                        <span id="trial30TimerDisplay" class="px-2 py-0.5 rounded-md bg-black/50 border border-emerald-400/35 font-mono font-black text-gold-light tracking-wider">30d 00h 00m 00s</span>
+                        <span id="trial30TimerDisplay" class="px-2 py-0.5 rounded-md bg-black/50 border border-emerald-400/35 font-mono font-black text-gold-light tracking-wider">07d 00h 00m 00s</span>
                     </div>
-                    <button type="button" onclick="openSubscriptionFromTrialBanner()"
-                            class="px-3 py-1 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] hover:brightness-110 text-obsidian text-[10px] sm:text-[11px] font-black uppercase tracking-wide cursor-pointer transition shrink-0">
-                        Assinar agora
-                    </button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="openSubscriptionFromTrialBanner()"
+                                class="px-3 py-1 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] hover:brightness-110 text-obsidian text-[10px] sm:text-[11px] font-black uppercase tracking-wide cursor-pointer transition">
+                            Assinar agora
+                        </button>
+                        <button type="button" onclick="logoutTrialSession()"
+                                class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 text-[10px] sm:text-[11px] font-black uppercase tracking-wide cursor-pointer transition">
+                            Sair
+                        </button>
+                    </div>
                 </div>
                 <div class="max-w-[1560px] mx-auto flex flex-col items-stretch gap-2.5 lg:flex-row lg:items-center lg:justify-between">
                     <!-- Esquerda: Emblema 3D + DUO TRADER + Pill + Status Online -->
@@ -1072,6 +1161,10 @@
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
                                     <span id="llSessionUserText">Online</span>
                                 </span>
+                                <button type="button" id="btnLogoutSession" onclick="logoutTrialSession()"
+                                        class="hidden px-2 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/35 text-[10px] font-mono font-bold text-rose-200 cursor-pointer transition">
+                                    Sair
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -2511,6 +2604,8 @@
         const BACKEND_CHAT_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-meet-chat';
         const BACKEND_PUBLIC_CHAT_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-public-chat';
         const BACKEND_RESULTS_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-signal-results';
+        const BACKEND_TRIAL_ACCOUNTS_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-trial-accounts';
+        const BACKEND_TRIAL_SESSIONS_TOPIC = 'duo-trader-' + BACKEND_NAMESPACE + '-trial-sessions';
         // Links de checkout (Mercado Pago/Hubla) entram aqui quando a conta de cobrança estiver pronta.
         const SUPABASE_URL = 'https://jahkfzbasojyxytadntc.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_PT1Lx15Zi4VaDG9FBDek8Q_A07NUgRu';
@@ -3516,12 +3611,20 @@
 
         function updateSessionBadgeUI(user) {
             const badgeText = document.getElementById('llSessionUserText');
+            const logoutBtn = document.getElementById('btnLogoutSession');
             const isAdmSession = Boolean(user?.isAdm || leaderUnlocked);
+            const activeTrial = (!isAdmSession && typeof hasValidSubscription === 'function' && !hasValidSubscription() && typeof getTrial7State === 'function')
+                ? getTrial7State()
+                : null;
+            if (logoutBtn) {
+                const showLogout = Boolean(hasEnteredSite && activeTrial && activeTrial.active && !isAdmSession);
+                logoutBtn.classList.toggle('hidden', !showLogout);
+            }
 
             if (!badgeText) return;
             if (user) {
                 badgeText.textContent = `${user.nome}${isAdmSession ? ' [ADM]' : ''} • ${user.status}`;
-            } else {
+            } else if (!hasEnteredSite) {
                 badgeText.textContent = 'ONLINE';
             }
         }
@@ -3575,6 +3678,7 @@
             const actualPeerId = (meetPeer && !meetPeer.destroyed && meetPeer.id)
                 ? meetPeer.id
                 : (presencePeerIsHost ? 'duo-trader-host-' + BACKEND_NAMESPACE : 'duo-trader-' + getPresenceId());
+            const activeTrial = (!leaderUnlocked && typeof getTrial7State === 'function') ? getTrial7State() : null;
             return {
                 id: getPresenceId(),
                 name: currentMemberName || (leaderUnlocked ? 'ADM DUO TRADER' : 'Visitante'),
@@ -3589,6 +3693,8 @@
                 cam: false,
                 screen: false,
                 peerId: actualPeerId,
+                trialEmailHash: activeTrial && activeTrial.active ? (activeTrial.emailHash || '') : '',
+                trialSessionId: activeTrial && activeTrial.active ? (activeTrial.sessionId || '') : '',
                 enteredAt: window.__duoEnteredAt || Date.now(),
                 lastSeen: Date.now()
             };
@@ -3932,7 +4038,7 @@
             }
             setBackendStatus('Conectando ao backend...', false);
             const source = new EventSource(
-                'https://ntfy.sh/' + BACKEND_PRESENCE_TOPIC + ',' + BACKEND_CHAT_TOPIC + ',' + BACKEND_PUBLIC_CHAT_TOPIC + ',' + BACKEND_RESULTS_TOPIC + '/sse?since=30d'
+                'https://ntfy.sh/' + BACKEND_PRESENCE_TOPIC + ',' + BACKEND_CHAT_TOPIC + ',' + BACKEND_PUBLIC_CHAT_TOPIC + ',' + BACKEND_RESULTS_TOPIC + ',' + BACKEND_TRIAL_SESSIONS_TOPIC + '/sse?since=30d'
             );
             backendClient = source;
             source.onopen = () => {
@@ -3946,6 +4052,10 @@
                 if (!envelope || envelope.event !== 'message' || !envelope.message) return;
                 let payload;
                 try { payload = JSON.parse(envelope.message); } catch (e) { return; }
+                if (envelope.topic === BACKEND_TRIAL_SESSIONS_TOPIC) {
+                    if (typeof receiveTrialSessionEvent === 'function') receiveTrialSessionEvent(payload);
+                    return;
+                }
                 if (envelope.topic === BACKEND_RESULTS_TOPIC) {
                     receiveSignalResult(payload);
                     return;
@@ -4076,27 +4186,312 @@
             meetInviteVerified = true;
         }
 
-        const TRIAL_30D_STORAGE_KEY = 'duo_trader_trial_30d_v1';
-        const TRIAL_30D_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
-        let trial30CountdownTimer = null;
+        const TRIAL_7D_STORAGE_KEY = 'duo_trader_trial_7d_v2';
+        const TRIAL_30D_LEGACY_KEY = 'duo_trader_trial_30d_v1';
+        const TRIAL_ACCOUNTS_KEY = 'duo_trader_trial_accounts_v2';
+        const TRIAL_DEVICE_LOCK_KEY = 'duo_trader_trial_device_lock_v2';
+        const TRIAL_DEVICE_ID_KEY = 'duo_trader_trial_device_id_v2';
+        const TRIAL_LIVE_TAB_LOCK_KEY = 'duo_trader_trial_live_lock_v2';
+        const TRIAL_7D_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+        const TRIAL_SESSION_TTL_MS = 55 * 1000;
+        const TRIAL_TAB_ID = 'tab_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+        let trial7CountdownTimer = null;
+        let trialHeartbeatTimer = null;
+        let trialAuthMode = 'register';
+        let trialBroadcastChannel = null;
+        const remoteTrialSessionMap = new Map();
 
-        function getTrial30State() {
+        function normalizeTrialEmail(email) {
+            return String(email || '').trim().toLowerCase();
+        }
+
+        function isValidTrialEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizeTrialEmail(email));
+        }
+
+        function maskTrialEmail(email) {
+            const clean = normalizeTrialEmail(email);
+            const parts = clean.split('@');
+            if (parts.length !== 2) return '***';
+            const user = parts[0];
+            const visible = user.slice(0, Math.min(2, user.length));
+            return `${visible}***@${parts[1]}`;
+        }
+
+        async function sha256Hex(text) {
+            const input = String(text || '');
             try {
-                const raw = JSON.parse(localStorage.getItem(TRIAL_30D_STORAGE_KEY) || 'null');
-                if (!raw || !Number.isFinite(Number(raw.startedAt)) || !Number.isFinite(Number(raw.expiresAt))) return null;
+                if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+                    const bytes = new TextEncoder().encode(input);
+                    const digest = await crypto.subtle.digest('SHA-256', bytes);
+                    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+                }
+            } catch (e) {}
+            // Fallback determinístico caso WebCrypto não esteja disponível em contexto restrito
+            let h1 = 0x811c9dc5;
+            let h2 = 0x9e3779b9;
+            for (let i = 0; i < input.length; i++) {
+                const c = input.charCodeAt(i);
+                h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+                h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+            }
+            return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0') + '_' + input.length;
+        }
+
+        function readTrialCookie(name) {
+            try {
+                const prefix = name + '=';
+                const parts = String(document.cookie || '').split(';');
+                for (const p of parts) {
+                    const trimmed = p.trim();
+                    if (trimmed.startsWith(prefix)) {
+                        return decodeURIComponent(trimmed.slice(prefix.length));
+                    }
+                }
+            } catch (e) {}
+            return '';
+        }
+
+        function writeTrialCookie(name, value, maxAgeSeconds = 2592000) {
+            try {
+                document.cookie = `${name}=${encodeURIComponent(String(value || ''))}; max-age=${maxAgeSeconds}; path=/; SameSite=Lax`;
+            } catch (e) {}
+        }
+
+        function readIdbVault(key) {
+            return new Promise(resolve => {
+                try {
+                    if (typeof indexedDB === 'undefined') return resolve(null);
+                    const req = indexedDB.open('duo_trader_vault_db', 1);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+                    };
+                    req.onsuccess = () => {
+                        try {
+                            const db = req.result;
+                            const tx = db.transaction('kv', 'readonly');
+                            const getReq = tx.objectStore('kv').get(key);
+                            getReq.onsuccess = () => resolve(getReq.result ?? null);
+                            getReq.onerror = () => resolve(null);
+                        } catch (e) { resolve(null); }
+                    };
+                    req.onerror = () => resolve(null);
+                } catch (e) { resolve(null); }
+            });
+        }
+
+        function writeIdbVault(key, value) {
+            return new Promise(resolve => {
+                try {
+                    if (typeof indexedDB === 'undefined') return resolve(false);
+                    const req = indexedDB.open('duo_trader_vault_db', 1);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+                    };
+                    req.onsuccess = () => {
+                        try {
+                            const db = req.result;
+                            const tx = db.transaction('kv', 'readwrite');
+                            tx.objectStore('kv').put(value, key);
+                            tx.oncomplete = () => resolve(true);
+                            tx.onerror = () => resolve(false);
+                        } catch (e) { resolve(false); }
+                    };
+                    req.onerror = () => resolve(false);
+                } catch (e) { resolve(false); }
+            });
+        }
+
+        function getTrialDeviceId() {
+            let id = '';
+            try { id = localStorage.getItem(TRIAL_DEVICE_ID_KEY) || ''; } catch (e) {}
+            if (!id) id = readTrialCookie('duo_trial_dev');
+            if (!id) {
+                id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+            }
+            try { localStorage.setItem(TRIAL_DEVICE_ID_KEY, id); } catch (e) {}
+            writeTrialCookie('duo_trial_dev', id, 31536000);
+            writeIdbVault(TRIAL_DEVICE_ID_KEY, id).catch(() => {});
+            return id;
+        }
+
+        async function hydrateTrialDeviceIdAsync() {
+            let id = '';
+            try { id = localStorage.getItem(TRIAL_DEVICE_ID_KEY) || ''; } catch (e) {}
+            if (!id) id = readTrialCookie('duo_trial_dev');
+            if (!id) {
+                const fromIdb = await readIdbVault(TRIAL_DEVICE_ID_KEY);
+                if (typeof fromIdb === 'string' && fromIdb) id = fromIdb;
+            }
+            if (!id) return getTrialDeviceId();
+            try { localStorage.setItem(TRIAL_DEVICE_ID_KEY, id); } catch (e) {}
+            writeTrialCookie('duo_trial_dev', id, 31536000);
+            return id;
+        }
+
+        async function saveDeviceVaultLock(lockObj) {
+            if (!lockObj || !lockObj.email) return;
+            const clean = {
+                email: normalizeTrialEmail(lockObj.email),
+                maskedEmail: lockObj.maskedEmail || maskTrialEmail(lockObj.email),
+                startedAt: Number(lockObj.startedAt || Date.now()),
+                expiresAt: Number(lockObj.expiresAt || (Date.now() + TRIAL_7D_DURATION_MS)),
+                deviceId: lockObj.deviceId || getTrialDeviceId()
+            };
+            try { localStorage.setItem(TRIAL_DEVICE_LOCK_KEY, JSON.stringify(clean)); } catch (e) {}
+            try { writeTrialCookie('duo_trial_lock', JSON.stringify(clean), 31536000); } catch (e) {}
+            await writeIdbVault(TRIAL_DEVICE_LOCK_KEY, clean).catch(() => {});
+        }
+
+        async function readDeviceVaultLock() {
+            let lock = null;
+            try {
+                const raw = JSON.parse(localStorage.getItem(TRIAL_DEVICE_LOCK_KEY) || 'null');
+                if (raw && (raw.email || raw.startedAt)) lock = raw;
+            } catch (e) {}
+            if (!lock) {
+                try {
+                    const ck = readTrialCookie('duo_trial_lock');
+                    if (ck) lock = JSON.parse(ck);
+                } catch (e) {}
+            }
+            if (!lock) {
+                const fromIdb = await readIdbVault(TRIAL_DEVICE_LOCK_KEY);
+                if (fromIdb && (fromIdb.email || fromIdb.startedAt)) lock = fromIdb;
+            }
+            // Migração automática do antigo registro de 30 dias (reduzindo teto para 7 dias)
+            if (!lock) {
+                try {
+                    const legacy = JSON.parse(localStorage.getItem(TRIAL_30D_LEGACY_KEY) || 'null');
+                    if (legacy && Number.isFinite(Number(legacy.startedAt))) {
+                        const startedAt = Number(legacy.startedAt);
+                        lock = {
+                            email: '',
+                            maskedEmail: '',
+                            startedAt,
+                            expiresAt: startedAt + TRIAL_7D_DURATION_MS,
+                            deviceId: getTrialDeviceId(),
+                            legacyUnbound: true
+                        };
+                    }
+                } catch (e) {}
+            }
+            if (lock && lock.email) {
+                saveDeviceVaultLock(lock).catch(() => {});
+            }
+            return lock;
+        }
+
+        function readLocalTrialAccounts() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(TRIAL_ACCOUNTS_KEY) || '{}');
+                return (parsed && typeof parsed === 'object') ? parsed : {};
+            } catch (e) { return {}; }
+        }
+
+        function saveLocalTrialAccount(account) {
+            if (!account || !account.email) return;
+            const email = normalizeTrialEmail(account.email);
+            const map = readLocalTrialAccounts();
+            const existing = map[email] || {};
+            const startedAt = Number(existing.startedAt || account.startedAt || Date.now());
+            const expiresAt = Math.min(
+                Number(existing.expiresAt || account.expiresAt || (startedAt + TRIAL_7D_DURATION_MS)),
+                startedAt + TRIAL_7D_DURATION_MS
+            );
+            map[email] = {
+                email,
+                emailHash: account.emailHash || existing.emailHash || '',
+                name: String(account.name || existing.name || 'Trader').slice(0, 40),
+                passHash: account.passHash || existing.passHash || '',
+                startedAt,
+                expiresAt,
+                deviceId: account.deviceId || existing.deviceId || '',
+                createdAt: Number(existing.createdAt || account.createdAt || startedAt)
+            };
+            try { localStorage.setItem(TRIAL_ACCOUNTS_KEY, JSON.stringify(map)); } catch (e) {}
+            writeIdbVault(TRIAL_ACCOUNTS_KEY, map).catch(() => {});
+            return map[email];
+        }
+
+        async function fetchRemoteTrialAccounts() {
+            const merged = { ...readLocalTrialAccounts() };
+            const fromIdb = await readIdbVault(TRIAL_ACCOUNTS_KEY);
+            if (fromIdb && typeof fromIdb === 'object') {
+                Object.entries(fromIdb).forEach(([k, v]) => {
+                    if (!merged[k] && v && v.email) merged[k] = v;
+                });
+            }
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 5000);
+                const res = await fetch('https://ntfy.sh/' + BACKEND_TRIAL_ACCOUNTS_TOPIC + '/json?poll=1&since=30d', {
+                    signal: controller.signal
+                }).finally(() => clearTimeout(timer));
+                if (res.ok) {
+                    const text = await res.text();
+                    text.split('\n').forEach(line => {
+                        if (!line.trim()) return;
+                        try {
+                            const env = JSON.parse(line);
+                            if (!env || env.event !== 'message' || !env.message) return;
+                            const acc = JSON.parse(env.message);
+                            if (!acc || !acc.email || !acc.passHash) return;
+                            const em = normalizeTrialEmail(acc.email);
+                            const startedAt = Number(acc.startedAt || env.time * 1000 || Date.now());
+                            const expiresAt = Math.min(Number(acc.expiresAt || (startedAt + TRIAL_7D_DURATION_MS)), startedAt + TRIAL_7D_DURATION_MS);
+                            if (!merged[em]) {
+                                merged[em] = {
+                                    email: em,
+                                    emailHash: acc.emailHash || '',
+                                    name: String(acc.name || 'Trader').slice(0, 40),
+                                    passHash: acc.passHash,
+                                    startedAt,
+                                    expiresAt,
+                                    deviceId: acc.deviceId || '',
+                                    createdAt: startedAt
+                                };
+                            }
+                        } catch (e) {}
+                    });
+                }
+            } catch (e) {}
+            try { localStorage.setItem(TRIAL_ACCOUNTS_KEY, JSON.stringify(merged)); } catch (e) {}
+            return merged;
+        }
+
+        function getTrial7State() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(TRIAL_7D_STORAGE_KEY) || 'null');
+                if (!raw || !raw.email || !raw.sessionId || !Number.isFinite(Number(raw.startedAt)) || !Number.isFinite(Number(raw.expiresAt))) {
+                    return null;
+                }
                 const startedAt = Number(raw.startedAt);
-                const expiresAt = Math.min(Number(raw.expiresAt), startedAt + TRIAL_30D_DURATION_MS);
+                const expiresAt = Math.min(Number(raw.expiresAt), startedAt + TRIAL_7D_DURATION_MS);
                 const remainingMs = Math.max(0, expiresAt - Date.now());
-                return { startedAt, expiresAt, remainingMs, active: remainingMs > 0, expired: remainingMs <= 0 };
+                return {
+                    email: normalizeTrialEmail(raw.email),
+                    emailHash: String(raw.emailHash || ''),
+                    name: String(raw.name || 'Trader').slice(0, 40),
+                    sessionId: String(raw.sessionId),
+                    deviceId: String(raw.deviceId || ''),
+                    startedAt,
+                    expiresAt,
+                    remainingMs,
+                    active: remainingMs > 0,
+                    expired: remainingMs <= 0
+                };
             } catch (e) { return null; }
         }
 
-        function hasActiveTrial30() {
-            const st = getTrial30State();
-            return Boolean(st && st.active);
+        function hasActiveTrial7() {
+            const st = getTrial7State();
+            return Boolean(st && st.active && st.email && st.sessionId);
         }
 
-        function formatCountdown30d(ms) {
+        function formatCountdown7d(ms) {
             const total = Math.max(0, Math.floor(ms / 1000));
             const days = Math.floor(total / 86400);
             const hours = Math.floor((total % 86400) / 3600);
@@ -4105,43 +4500,246 @@
             return `${String(days).padStart(2, '0')}d ${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
         }
 
-        function syncTrial30GateUi() {
-            const btn = document.getElementById('trial30AccessBtn');
-            const label = document.getElementById('trial30AccessBtnLabel');
-            const alertBox = document.getElementById('trialExpiredAlert');
-            const st = getTrial30State();
-            if (st && st.expired && !leaderUnlocked && !hasValidSubscription()) {
-                if (alertBox) alertBox.classList.remove('hidden');
-                if (btn) {
-                    btn.disabled = true;
-                    btn.className = 'w-full min-h-[48px] rounded-xl bg-rose-500/10 border border-rose-400/35 text-rose-200/75 text-xs sm:text-sm font-black uppercase tracking-wide cursor-not-allowed flex items-center justify-center gap-2 opacity-75';
+        function writeLiveTabSessionLock(st) {
+            if (!st || !st.email || !st.sessionId) return;
+            const lockPayload = {
+                email: normalizeTrialEmail(st.email),
+                emailHash: st.emailHash || '',
+                sessionId: st.sessionId,
+                tabId: TRIAL_TAB_ID,
+                ts: Date.now()
+            };
+            try { localStorage.setItem(TRIAL_LIVE_TAB_LOCK_KEY, JSON.stringify(lockPayload)); } catch (e) {}
+            try {
+                if (trialBroadcastChannel) trialBroadcastChannel.postMessage({ type: 'HEARTBEAT', ...lockPayload });
+            } catch (e) {}
+        }
+
+        function clearLiveTabSessionLock(expectedEmail = '') {
+            try {
+                const cur = JSON.parse(localStorage.getItem(TRIAL_LIVE_TAB_LOCK_KEY) || 'null');
+                if (!expectedEmail || (cur && normalizeTrialEmail(cur.email) === normalizeTrialEmail(expectedEmail))) {
+                    localStorage.removeItem(TRIAL_LIVE_TAB_LOCK_KEY);
                 }
-                if (label) label.textContent = 'Acesso de 30 dias expirado • Assine abaixo';
-            } else if (st && st.active) {
-                if (alertBox) alertBox.classList.add('hidden');
-                if (btn) {
-                    btn.disabled = false;
-                    btn.className = 'w-full min-h-[48px] rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/55 text-emerald-200 text-xs sm:text-sm font-black uppercase tracking-wide cursor-pointer transition flex items-center justify-center gap-2 shadow-lg';
+            } catch (e) {}
+            try {
+                if (trialBroadcastChannel) {
+                    trialBroadcastChannel.postMessage({ type: 'LOGOUT', email: normalizeTrialEmail(expectedEmail), tabId: TRIAL_TAB_ID, ts: Date.now() });
                 }
-                if (label) label.textContent = `Acesso por 30 dias (${formatCountdown30d(st.remainingMs)} restantes)`;
-            } else {
-                if (alertBox) alertBox.classList.add('hidden');
-                if (btn) {
-                    btn.disabled = false;
-                    btn.className = 'w-full min-h-[48px] rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/55 text-emerald-200 text-xs sm:text-sm font-black uppercase tracking-wide cursor-pointer transition flex items-center justify-center gap-2 shadow-lg';
+            } catch (e) {}
+        }
+
+        function receiveTrialSessionEvent(payload) {
+            if (!payload || !payload.emailHash || !payload.sessionId) return;
+            remoteTrialSessionMap.set(payload.emailHash, {
+                emailHash: payload.emailHash,
+                sessionId: payload.sessionId,
+                state: payload.state || 'ONLINE',
+                deviceId: payload.deviceId || '',
+                ts: Number(payload.ts || Date.now())
+            });
+            const cur = getTrial7State();
+            if (cur && cur.active && payload.emailHash === cur.emailHash && payload.sessionId !== cur.sessionId && payload.state === 'ONLINE' && (Date.now() - Number(payload.ts || 0)) < TRIAL_SESSION_TTL_MS) {
+                // Conflito remoto detectado em sessão já aberta
+                if (Number(payload.ts || 0) > cur.startedAt) {
+                    handleDuplicateSessionConflict('Este e-mail já está logado em outro local.');
                 }
-                if (label) label.textContent = 'Acesso por 30 dias';
             }
         }
 
-        function expireTrial30Session() {
-            clearInterval(trial30CountdownTimer);
-            trial30CountdownTimer = null;
+        async function checkEmailAlreadyLoggedIn(email, emailHash, currentSessionId = '') {
+            const cleanEmail = normalizeTrialEmail(email);
+            const now = Date.now();
+            // 1) Sessão ativa na mesma aba
+            const cur = getTrial7State();
+            if (cur && cur.active && cur.email === cleanEmail && (!currentSessionId || cur.sessionId === currentSessionId)) {
+                return { loggedIn: true, reason: 'self', sessionId: cur.sessionId };
+            }
+            // 2) Outra aba aberta no mesmo navegador
+            try {
+                const tabLock = JSON.parse(localStorage.getItem(TRIAL_LIVE_TAB_LOCK_KEY) || 'null');
+                if (tabLock && normalizeTrialEmail(tabLock.email) === cleanEmail && tabLock.tabId !== TRIAL_TAB_ID && (now - Number(tabLock.ts || 0)) < TRIAL_SESSION_TTL_MS) {
+                    return { loggedIn: true, reason: 'tab', sessionId: tabLock.sessionId };
+                }
+            } catch (e) {}
+            // 3) Consulta direta ntfy.sh aos eventos mais recentes de sessão (ONLINE/OFFLINE atualizado)
+            let ntfyFetched = false;
+            let latestFromNtfy = null;
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 4500);
+                const res = await fetch('https://ntfy.sh/' + BACKEND_TRIAL_SESSIONS_TOPIC + '/json?poll=1&since=2m', {
+                    signal: controller.signal
+                }).finally(() => clearTimeout(timer));
+                if (res.ok) {
+                    ntfyFetched = true;
+                    const text = await res.text();
+                    text.split('\n').forEach(line => {
+                        if (!line.trim()) return;
+                        try {
+                            const env = JSON.parse(line);
+                            if (!env || env.event !== 'message' || !env.message) return;
+                            const msg = JSON.parse(env.message);
+                            if (msg && msg.emailHash === emailHash) {
+                                const msgTs = Number(msg.ts || (env.time ? env.time * 1000 : 0));
+                                if (!latestFromNtfy || msgTs >= latestFromNtfy.ts) {
+                                    latestFromNtfy = { ...msg, ts: msgTs };
+                                }
+                            }
+                        } catch (e) {}
+                    });
+                    if (latestFromNtfy) {
+                        remoteTrialSessionMap.set(emailHash, latestFromNtfy);
+                        if (latestFromNtfy.state === 'ONLINE' && latestFromNtfy.sessionId !== currentSessionId && (now - latestFromNtfy.ts) < TRIAL_SESSION_TTL_MS) {
+                            return { loggedIn: true, reason: 'ntfy', sessionId: latestFromNtfy.sessionId };
+                        }
+                        if (latestFromNtfy.state === 'OFFLINE') {
+                            return { loggedIn: false };
+                        }
+                    }
+                }
+            } catch (e) {}
+            // 4) Presença em tempo real recebida via SSE / cache se ntfy poll não trouxe resultado definitivo
+            for (const member of presenceMap.values()) {
+                if (member && member.status === 'ONLINE' && member.trialEmailHash === emailHash && member.trialSessionId && member.trialSessionId !== currentSessionId && (now - Number(member.lastSeen || 0)) < TRIAL_SESSION_TTL_MS) {
+                    if (!ntfyFetched || !latestFromNtfy || Number(member.lastSeen || 0) > latestFromNtfy.ts) {
+                        return { loggedIn: true, reason: 'presence', sessionId: member.trialSessionId };
+                    }
+                }
+            }
+            if (!ntfyFetched) {
+                const cachedRemote = remoteTrialSessionMap.get(emailHash);
+                if (cachedRemote && cachedRemote.state === 'ONLINE' && cachedRemote.sessionId !== currentSessionId && (now - Number(cachedRemote.ts || 0)) < TRIAL_SESSION_TTL_MS) {
+                    return { loggedIn: true, reason: 'remote', sessionId: cachedRemote.sessionId };
+                }
+            }
+            return { loggedIn: false };
+        }
+
+        function setTrialFeedback(boxId, message, isSuccess = false) {
+            const box = document.getElementById(boxId);
+            if (!box) return;
+            if (!message) {
+                box.classList.add('hidden');
+                box.textContent = '';
+                return;
+            }
+            box.className = 'rounded-xl px-3 py-2 text-xs font-bold text-center border ' + (isSuccess
+                ? 'border-emerald-400/45 bg-emerald-500/15 text-emerald-200'
+                : 'border-rose-400/45 bg-rose-500/15 text-rose-200');
+            box.textContent = message;
+            box.classList.remove('hidden');
+        }
+
+        function showAlreadyLoggedAlert(message, showSelfActions = false) {
+            const alert = document.getElementById('trialAlreadyLoggedAlert');
+            const msgEl = document.getElementById('trialAlreadyLoggedMsg');
+            const actionsEl = document.getElementById('trialAlreadyLoggedActions');
+            if (!alert) return;
+            if (!message) {
+                alert.classList.add('hidden');
+                return;
+            }
+            if (msgEl) msgEl.textContent = message;
+            if (actionsEl) actionsEl.classList.toggle('hidden', !showSelfActions);
+            alert.classList.remove('hidden');
+        }
+
+        function setTrialAuthMode(mode) {
+            trialAuthMode = mode === 'login' ? 'login' : 'register';
+            const regForm = document.getElementById('trialRegisterForm');
+            const loginForm = document.getElementById('trialLoginForm');
+            const regBtn = document.getElementById('trialModeRegisterBtn');
+            const loginBtn = document.getElementById('trialModeLoginBtn');
+            if (regForm) regForm.classList.toggle('hidden', trialAuthMode !== 'register');
+            if (loginForm) loginForm.classList.toggle('hidden', trialAuthMode !== 'login');
+            const activeCls = 'min-h-[38px] rounded-lg bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-[11px] font-black uppercase tracking-wide cursor-pointer';
+            const inactiveCls = 'min-h-[38px] rounded-lg text-slate-400 hover:text-white text-[11px] font-black uppercase tracking-wide cursor-pointer';
+            if (regBtn) regBtn.className = trialAuthMode === 'register' ? activeCls : inactiveCls;
+            if (loginBtn) loginBtn.className = trialAuthMode === 'login' ? activeCls : inactiveCls;
+            setTrialFeedback('trialRegFeedback', '');
+            setTrialFeedback('trialLoginFeedback', '');
+        }
+
+        function toggleInputPasswordVisibility(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            if (btn) {
+                btn.innerHTML = show ? '<i class="fa-regular fa-eye-slash text-xs"></i>' : '<i class="fa-regular fa-eye text-xs"></i>';
+            }
+        }
+
+        function syncTrial7GateUi() {
+            const alertBox = document.getElementById('trialExpiredAlert');
+            const closeBtn = document.getElementById('gateCloseIfEnteredBtn');
+            if (closeBtn) {
+                closeBtn.classList.toggle('hidden', !hasEnteredSite);
+                closeBtn.classList.toggle('flex', hasEnteredSite);
+            }
+            const st = getTrial7State();
+            if (st && st.expired && !leaderUnlocked && !hasValidSubscription()) {
+                if (alertBox) alertBox.classList.remove('hidden');
+            } else {
+                if (alertBox) alertBox.classList.add('hidden');
+            }
+            if (st && st.active && !leaderUnlocked && !hasValidSubscription()) {
+                showAlreadyLoggedAlert(`⚠️ Você já está logado neste navegador com o e-mail ${st.email}.`, true);
+            } else {
+                showAlreadyLoggedAlert('');
+            }
+        }
+
+        function handleDuplicateSessionConflict(reasonText) {
+            clearInterval(trial7CountdownTimer);
+            clearInterval(trialHeartbeatTimer);
+            trial7CountdownTimer = null;
+            trialHeartbeatTimer = null;
+            try { localStorage.removeItem(TRIAL_7D_STORAGE_KEY); } catch (e) {}
             const bar = document.getElementById('trial30TopBar');
             if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
             if (leaderUnlocked || hasValidSubscription() || hasValidMeetInvite()) return;
             hasEnteredSite = false;
             updateAdminOnlyUi();
+            updateSessionBadgeUI(null);
+            if (typeof closeFullScreenMeet === 'function') closeFullScreenMeet();
+            if (typeof closeLiderMembrosModal === 'function') closeLiderMembrosModal();
+            if (typeof closeGerenciamentoModal === 'function') closeGerenciamentoModal();
+            if (typeof closeMeetRecordings === 'function') closeMeetRecordings();
+            document.getElementById('publicChatPanel')?.classList.add('hidden');
+            document.getElementById('mobileBottomNav')?.classList.add('hidden');
+            const gate = document.getElementById('admEntryGate');
+            gate?.classList.remove('hidden');
+            showGateView('trial');
+            setTrialAuthMode('login');
+            showAlreadyLoggedAlert('🚫 ' + (reasonText || 'Este e-mail já está logado em outro aparelho ou aba!'), false);
+            syncTrial7GateUi();
+        }
+
+        function expireTrial7Session() {
+            clearInterval(trial7CountdownTimer);
+            clearInterval(trialHeartbeatTimer);
+            trial7CountdownTimer = null;
+            trialHeartbeatTimer = null;
+            const cur = getTrial7State();
+            if (cur) {
+                clearLiveTabSessionLock(cur.email);
+                backendPublish(BACKEND_TRIAL_SESSIONS_TOPIC, {
+                    emailHash: cur.emailHash,
+                    sessionId: cur.sessionId,
+                    state: 'OFFLINE',
+                    deviceId: cur.deviceId,
+                    ts: Date.now()
+                }).catch(() => {});
+                supabaseRpc('logout_trial_account', { p_email: cur.email, p_session_id: cur.sessionId }).catch(() => {});
+            }
+            const bar = document.getElementById('trial30TopBar');
+            if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+            if (leaderUnlocked || hasValidSubscription() || hasValidMeetInvite()) return;
+            hasEnteredSite = false;
+            updateAdminOnlyUi();
+            updateSessionBadgeUI(null);
             if (typeof closeFullScreenMeet === 'function') closeFullScreenMeet();
             if (typeof closeLiderMembrosModal === 'function') closeLiderMembrosModal();
             if (typeof closeGerenciamentoModal === 'function') closeGerenciamentoModal();
@@ -4151,38 +4749,61 @@
             const gate = document.getElementById('admEntryGate');
             gate?.classList.remove('hidden');
             showGateView('assinante');
-            syncTrial30GateUi();
+            syncTrial7GateUi();
         }
 
-        function startTrial30CountdownUi() {
-            clearInterval(trial30CountdownTimer);
-            trial30CountdownTimer = null;
+        function sendTrialSessionHeartbeat() {
+            const st = getTrial7State();
+            if (!st || !st.active || leaderUnlocked || hasValidSubscription()) return;
+            writeLiveTabSessionLock(st);
+            backendPublish(BACKEND_TRIAL_SESSIONS_TOPIC, {
+                emailHash: st.emailHash,
+                sessionId: st.sessionId,
+                state: 'ONLINE',
+                deviceId: st.deviceId,
+                ts: Date.now()
+            }).catch(() => {});
+            supabaseRpc('heartbeat_trial_session', {
+                p_email: st.email,
+                p_session_id: st.sessionId
+            }).catch(() => {});
+        }
+
+        function startTrial7CountdownUi() {
+            clearInterval(trial7CountdownTimer);
+            clearInterval(trialHeartbeatTimer);
+            trial7CountdownTimer = null;
+            trialHeartbeatTimer = null;
             const bar = document.getElementById('trial30TopBar');
             const display = document.getElementById('trial30TimerDisplay');
+            const emailEl = document.getElementById('trialTopUserEmail');
             if (leaderUnlocked || hasValidSubscription() || hasValidMeetInvite()) {
                 if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
                 return;
             }
-            const st = getTrial30State();
+            const st = getTrial7State();
             if (!st || st.expired) {
                 if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
-                if (st && st.expired) expireTrial30Session();
+                if (st && st.expired) expireTrial7Session();
                 return;
             }
+            if (emailEl) emailEl.textContent = st.email;
             if (bar) { bar.classList.remove('hidden'); bar.classList.add('flex'); }
             const tick = () => {
                 if (leaderUnlocked || hasValidSubscription() || hasValidMeetInvite()) {
-                    clearInterval(trial30CountdownTimer);
-                    trial30CountdownTimer = null;
+                    clearInterval(trial7CountdownTimer);
+                    clearInterval(trialHeartbeatTimer);
+                    trial7CountdownTimer = null;
+                    trialHeartbeatTimer = null;
                     if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
                     return;
                 }
-                const cur = getTrial30State();
+                const cur = getTrial7State();
                 if (!cur || cur.expired) {
-                    expireTrial30Session();
+                    expireTrial7Session();
                     return;
                 }
-                if (display) display.textContent = formatCountdown30d(cur.remainingMs);
+                if (display) display.textContent = formatCountdown7d(cur.remainingMs);
                 if (bar) {
                     const urgent = cur.remainingMs <= 24 * 3600 * 1000;
                     const warn = cur.remainingMs <= 3 * 24 * 3600 * 1000;
@@ -4191,57 +4812,422 @@
                 }
             };
             tick();
-            trial30CountdownTimer = setInterval(tick, 1000);
+            trial7CountdownTimer = setInterval(tick, 1000);
+            sendTrialSessionHeartbeat();
+            trialHeartbeatTimer = setInterval(sendTrialSessionHeartbeat, 20000);
         }
 
         function openSubscriptionFromTrialBanner() {
             const gate = document.getElementById('admEntryGate');
             gate?.classList.remove('hidden');
             showGateView('assinante');
-            syncTrial30GateUi();
+            syncTrial7GateUi();
         }
 
-        function enterWith30DayTrial() {
-            if (leaderUnlocked || hasValidSubscription() || hasValidMeetInvite()) {
-                enterAsVisitor();
-                return;
-            }
-            let st = getTrial30State();
-            if (!st) {
-                const now = Date.now();
-                try {
-                    localStorage.setItem(TRIAL_30D_STORAGE_KEY, JSON.stringify({
-                        startedAt: now,
-                        expiresAt: now + TRIAL_30D_DURATION_MS
-                    }));
-                } catch (e) {}
-                st = getTrial30State();
-            }
-            if (st && st.expired) {
-                syncTrial30GateUi();
-                showGateView('assinante');
-                document.getElementById('trialExpiredAlert')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                return;
-            }
-            enterAsVisitor();
+        function closeGateIfEntered() {
+            if (!hasEnteredSite) return;
+            document.getElementById('admEntryGate')?.classList.add('hidden');
         }
+
+        function continueActiveTrialSession() {
+            const st = getTrial7State();
+            if (!st || !st.active) {
+                syncTrial7GateUi();
+                return;
+            }
+            leaderUnlocked = false;
+            currentMemberName = st.name || st.email.split('@')[0];
+            finishSiteEntry();
+        }
+
+        async function logoutTrialSession() {
+            const st = getTrial7State();
+            clearInterval(trial7CountdownTimer);
+            clearInterval(trialHeartbeatTimer);
+            trial7CountdownTimer = null;
+            trialHeartbeatTimer = null;
+            if (st) {
+                clearLiveTabSessionLock(st.email);
+                backendPublish(BACKEND_TRIAL_SESSIONS_TOPIC, {
+                    emailHash: st.emailHash,
+                    sessionId: st.sessionId,
+                    state: 'OFFLINE',
+                    deviceId: st.deviceId,
+                    ts: Date.now()
+                }).catch(() => {});
+                supabaseRpc('logout_trial_account', {
+                    p_email: st.email,
+                    p_session_id: st.sessionId
+                }).catch(() => {});
+            }
+            if (hasEnteredSite) {
+                publishPresence('OFFLINE');
+            }
+            // Remove apenas a sessão atual, mantendo TRIAL_ACCOUNTS_KEY e TRIAL_DEVICE_LOCK_KEY intactos!
+            try { localStorage.removeItem(TRIAL_7D_STORAGE_KEY); } catch (e) {}
+            hasEnteredSite = false;
+            leaderUnlocked = false;
+            const bar = document.getElementById('trial30TopBar');
+            if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+            updateAdminOnlyUi();
+            updateSessionBadgeUI(null);
+            if (typeof closeFullScreenMeet === 'function') closeFullScreenMeet();
+            if (typeof closeLiderMembrosModal === 'function') closeLiderMembrosModal();
+            if (typeof closeGerenciamentoModal === 'function') closeGerenciamentoModal();
+            if (typeof closeMeetRecordings === 'function') closeMeetRecordings();
+            document.getElementById('publicChatPanel')?.classList.add('hidden');
+            document.getElementById('mobileBottomNav')?.classList.add('hidden');
+            const gate = document.getElementById('admEntryGate');
+            gate?.classList.remove('hidden');
+            showGateView('trial');
+            setTrialAuthMode('login');
+            if (st && st.email) {
+                const loginEmail = document.getElementById('trialLoginEmailInput');
+                if (loginEmail) loginEmail.value = st.email;
+            }
+            setTrialFeedback('trialLoginFeedback', 'Sessão encerrada com sucesso. Seu e-mail e tempo restante de 7 dias continuam salvos.', true);
+            syncTrial7GateUi();
+        }
+
+        async function registerTrialAccount(event) {
+            if (event) event.preventDefault();
+            setTrialFeedback('trialRegFeedback', '');
+            showAlreadyLoggedAlert('');
+
+            const existingSelf = getTrial7State();
+            if (existingSelf && existingSelf.active) {
+                showAlreadyLoggedAlert(`🚫 Você já está logado com o e-mail ${existingSelf.email}! Saia da sessão atual antes de tentar outro login ou cadastro.`, true);
+                return;
+            }
+
+            const name = (document.getElementById('trialRegNameInput')?.value || '').trim().slice(0, 40);
+            const email = normalizeTrialEmail(document.getElementById('trialRegEmailInput')?.value);
+            const password = String(document.getElementById('trialRegPasswordInput')?.value || '');
+
+            if (name.length < 2) {
+                setTrialFeedback('trialRegFeedback', 'Informe seu nome completo para liberar o teste de 7 dias.');
+                return;
+            }
+            if (!isValidTrialEmail(email)) {
+                setTrialFeedback('trialRegFeedback', 'Informe um e-mail válido.');
+                return;
+            }
+            if (password.length < 6) {
+                setTrialFeedback('trialRegFeedback', 'Crie uma senha com pelo menos 6 caracteres.');
+                return;
+            }
+
+            const btn = document.getElementById('trialRegSubmitBtn');
+            if (btn) btn.disabled = true;
+            try {
+                const deviceId = await hydrateTrialDeviceIdAsync();
+                const emailHash = await sha256Hex('email:' + email);
+                const passHash = await sha256Hex('duo-trader-v2:' + email + ':' + password);
+                const sessionId = 'ts_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+
+                // 1) Bloqueio por cofre local multi-camada (localStorage + cookie + IndexedDB)
+                const deviceLock = await readDeviceVaultLock();
+                if (deviceLock) {
+                    if (deviceLock.legacyUnbound && Date.now() >= Number(deviceLock.expiresAt || 0)) {
+                        setTrialFeedback('trialRegFeedback', '⏰ O período de teste gratuito de 7 dias neste aparelho já expirou! Escolha um plano na aba Assinante.');
+                        showGateView('assinante');
+                        return;
+                    }
+                    if (deviceLock.email && normalizeTrialEmail(deviceLock.email) !== email) {
+                        setTrialFeedback('trialRegFeedback', `🔒 Este aparelho já usou o teste de 7 dias com o e-mail ${deviceLock.maskedEmail || maskTrialEmail(deviceLock.email)}. Entre com esse e-mail na aba "Já tenho conta".`);
+                        return;
+                    }
+                }
+
+                // 2) Verificação de e-mail já cadastrado (local + ntfy.sh)
+                const accounts = await fetchRemoteTrialAccounts();
+                if (accounts[email]) {
+                    const existing = accounts[email];
+                    if (Date.now() >= Number(existing.expiresAt || 0)) {
+                        setTrialFeedback('trialRegFeedback', '⏰ O teste de 7 dias para este e-mail já expirou! Escolha um plano na aba Assinante.');
+                        showGateView('assinante');
+                        return;
+                    }
+                    setTrialFeedback('trialRegFeedback', 'Este e-mail já possui conta salva! Use a aba "Já tenho conta (Entrar)" com sua senha.');
+                    setTrialAuthMode('login');
+                    const loginEmail = document.getElementById('trialLoginEmailInput');
+                    if (loginEmail) loginEmail.value = email;
+                    return;
+                }
+
+                // 3) Validação opcional no servidor Supabase (se supabase_trial_auth_update.sql estiver aplicado)
+                let startedAt = Date.now();
+                let expiresAt = startedAt + TRIAL_7D_DURATION_MS;
+                try {
+                    const rpcRes = await supabaseRpc('register_trial_account', {
+                        p_name: name,
+                        p_email: email,
+                        p_password_hash: passHash,
+                        p_device_id: deviceId,
+                        p_session_id: sessionId
+                    });
+                    if (rpcRes && rpcRes.started_at) startedAt = new Date(rpcRes.started_at).getTime();
+                    if (rpcRes && rpcRes.expires_at) expiresAt = Math.min(new Date(rpcRes.expires_at).getTime(), startedAt + TRIAL_7D_DURATION_MS);
+                } catch (e) {
+                    const msg = String((e && e.message) || '');
+                    if (!/PGRST202|Could not find the function|schema cache|AbortError|Failed to fetch|NetworkError/i.test(msg)) {
+                        if (/EMAIL_ALREADY_EXISTS/i.test(msg)) {
+                            setTrialFeedback('trialRegFeedback', 'Este e-mail já foi cadastrado no servidor! Entre com sua senha na aba "Já tenho conta".');
+                            setTrialAuthMode('login');
+                            return;
+                        }
+                        if (/DEVICE_ALREADY_USED/i.test(msg)) {
+                            setTrialFeedback('trialRegFeedback', 'Este aparelho já utilizou o teste gratuito de 7 dias. Entre com sua conta original ou assine.');
+                            return;
+                        }
+                        if (/TRIAL_EXPIRED/i.test(msg)) {
+                            setTrialFeedback('trialRegFeedback', '⏰ Seu acesso de 7 dias já expirou! Assine um plano para continuar.');
+                            showGateView('assinante');
+                            return;
+                        }
+                        if (/ALREADY_LOGGED_IN/i.test(msg)) {
+                            showAlreadyLoggedAlert('🚫 Este e-mail já está logado em outro aparelho ou navegador! Encerre a sessão anterior antes de entrar.', false);
+                            return;
+                        }
+                    }
+                }
+
+                if (deviceLock && deviceLock.legacyUnbound && Number.isFinite(Number(deviceLock.startedAt))) {
+                    startedAt = Number(deviceLock.startedAt);
+                    expiresAt = startedAt + TRIAL_7D_DURATION_MS;
+                }
+
+                const accountRecord = saveLocalTrialAccount({
+                    email,
+                    emailHash,
+                    name,
+                    passHash,
+                    startedAt,
+                    expiresAt,
+                    deviceId,
+                    createdAt: startedAt
+                });
+                await saveDeviceVaultLock({
+                    email,
+                    maskedEmail: maskTrialEmail(email),
+                    startedAt: accountRecord.startedAt,
+                    expiresAt: accountRecord.expiresAt,
+                    deviceId
+                });
+                const sessionPayload = {
+                    email,
+                    emailHash,
+                    name,
+                    sessionId,
+                    deviceId,
+                    startedAt: accountRecord.startedAt,
+                    expiresAt: accountRecord.expiresAt
+                };
+                try { localStorage.setItem(TRIAL_7D_STORAGE_KEY, JSON.stringify(sessionPayload)); } catch (e) {}
+                writeLiveTabSessionLock(sessionPayload);
+
+                // Publica registro e sessão ONLINE no backend em tempo real
+                backendPublish(BACKEND_TRIAL_ACCOUNTS_TOPIC, accountRecord).catch(() => {});
+                backendPublish(BACKEND_TRIAL_SESSIONS_TOPIC, {
+                    emailHash,
+                    sessionId,
+                    state: 'ONLINE',
+                    deviceId,
+                    ts: Date.now()
+                }).catch(() => {});
+
+                leaderUnlocked = false;
+                currentMemberName = name;
+                pendingAdmAction = null;
+                finishSiteEntry();
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function loginTrialAccount(event) {
+            if (event) event.preventDefault();
+            setTrialFeedback('trialLoginFeedback', '');
+            showAlreadyLoggedAlert('');
+
+            const email = normalizeTrialEmail(document.getElementById('trialLoginEmailInput')?.value);
+            const password = String(document.getElementById('trialLoginPasswordInput')?.value || '');
+
+            if (!isValidTrialEmail(email)) {
+                setTrialFeedback('trialLoginFeedback', 'Informe um e-mail válido.');
+                return;
+            }
+            if (!password) {
+                setTrialFeedback('trialLoginFeedback', 'Digite sua senha.');
+                return;
+            }
+
+            // Se já está logado neste navegador com este e-mail (ou qualquer e-mail ativo)
+            const currentSession = getTrial7State();
+            if (currentSession && currentSession.active) {
+                if (currentSession.email === email) {
+                    showAlreadyLoggedAlert(`🚫 O e-mail ${email} já está logado! Não é possível logar novamente enquanto a sessão estiver ativa.`, true);
+                    return;
+                }
+                showAlreadyLoggedAlert(`🚫 Você já está logado com ${currentSession.email}. Clique em "Sair da conta" antes de entrar com outro e-mail.`, true);
+                return;
+            }
+
+            const btn = document.getElementById('trialLoginSubmitBtn');
+            if (btn) btn.disabled = true;
+            try {
+                const deviceId = await hydrateTrialDeviceIdAsync();
+                const emailHash = await sha256Hex('email:' + email);
+                const passHash = await sha256Hex('duo-trader-v2:' + email + ':' + password);
+                const sessionId = 'ts_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+
+                // 1) Verifica se este e-mail JÁ ESTÁ LOGADO em outra aba ou aparelho
+                const activeCheck = await checkEmailAlreadyLoggedIn(email, emailHash, '');
+                if (activeCheck.loggedIn) {
+                    showAlreadyLoggedAlert('🚫 Este e-mail já está logado em outra aba ou aparelho! Saia da outra sessão antes de entrar novamente.', false);
+                    setTrialFeedback('trialLoginFeedback', 'Bloqueado: este e-mail já está logado.');
+                    return;
+                }
+
+                // 2) Busca conta local + remota (ntfy.sh) e tenta validar no Supabase RPC
+                const accounts = await fetchRemoteTrialAccounts();
+                let account = accounts[email] || null;
+                let supabaseValidated = false;
+                try {
+                    const rpcRes = await supabaseRpc('login_trial_account', {
+                        p_email: email,
+                        p_password_hash: passHash,
+                        p_device_id: deviceId,
+                        p_session_id: sessionId
+                    });
+                    if (rpcRes && rpcRes.email) {
+                        supabaseValidated = true;
+                        const sAt = new Date(rpcRes.started_at || Date.now()).getTime();
+                        const eAt = Math.min(new Date(rpcRes.expires_at || (sAt + TRIAL_7D_DURATION_MS)).getTime(), sAt + TRIAL_7D_DURATION_MS);
+                        account = saveLocalTrialAccount({
+                            email,
+                            emailHash,
+                            name: rpcRes.name || 'Trader',
+                            passHash,
+                            startedAt: sAt,
+                            expiresAt: eAt,
+                            deviceId
+                        });
+                    }
+                } catch (e) {
+                    const msg = String((e && e.message) || '');
+                    if (!/PGRST202|Could not find the function|schema cache|AbortError|Failed to fetch|NetworkError/i.test(msg)) {
+                        if (/ALREADY_LOGGED_IN/i.test(msg)) {
+                            showAlreadyLoggedAlert('🚫 Este e-mail já está logado em outro aparelho ou navegador! Encerre a outra sessão antes de entrar.', false);
+                            setTrialFeedback('trialLoginFeedback', 'Bloqueado: este e-mail já está logado.');
+                            return;
+                        }
+                        if (/TRIAL_EXPIRED/i.test(msg)) {
+                            setTrialFeedback('trialLoginFeedback', '⏰ Seu acesso gratuito de 7 dias expirou! Escolha um plano na aba Assinante.');
+                            document.getElementById('trialExpiredAlert')?.classList.remove('hidden');
+                            showGateView('assinante');
+                            return;
+                        }
+                        if (/INVALID_CREDENTIALS|NOT_FOUND/i.test(msg)) {
+                            setTrialFeedback('trialLoginFeedback', 'E-mail ou senha incorretos. Confira seus dados ou crie sua conta na aba "Criar Conta (7 Dias)".');
+                            return;
+                        }
+                    }
+                }
+
+                if (!account) {
+                    setTrialFeedback('trialLoginFeedback', 'E-mail não encontrado. Crie sua conta na aba "Criar Conta (7 Dias)".');
+                    return;
+                }
+                if (!supabaseValidated && account.passHash && account.passHash !== passHash) {
+                    setTrialFeedback('trialLoginFeedback', 'Senha incorreta. Confira sua senha e tente novamente.');
+                    return;
+                }
+                if (Date.now() >= Number(account.expiresAt || 0)) {
+                    setTrialFeedback('trialLoginFeedback', '⏰ Seu acesso gratuito de 7 dias expirou! Assine um plano abaixo para continuar.');
+                    document.getElementById('trialExpiredAlert')?.classList.remove('hidden');
+                    showGateView('assinante');
+                    return;
+                }
+
+                await saveDeviceVaultLock({
+                    email,
+                    maskedEmail: maskTrialEmail(email),
+                    startedAt: account.startedAt,
+                    expiresAt: account.expiresAt,
+                    deviceId
+                });
+                const sessionPayload = {
+                    email,
+                    emailHash,
+                    name: account.name || email.split('@')[0],
+                    sessionId,
+                    deviceId,
+                    startedAt: account.startedAt,
+                    expiresAt: account.expiresAt
+                };
+                try { localStorage.setItem(TRIAL_7D_STORAGE_KEY, JSON.stringify(sessionPayload)); } catch (e) {}
+                writeLiveTabSessionLock(sessionPayload);
+                backendPublish(BACKEND_TRIAL_SESSIONS_TOPIC, {
+                    emailHash,
+                    sessionId,
+                    state: 'ONLINE',
+                    deviceId,
+                    ts: Date.now()
+                }).catch(() => {});
+
+                leaderUnlocked = false;
+                currentMemberName = sessionPayload.name;
+                pendingAdmAction = null;
+                finishSiteEntry();
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        try {
+            if (typeof BroadcastChannel !== 'undefined') {
+                trialBroadcastChannel = new BroadcastChannel('duo_trader_trial_lock_v2');
+                trialBroadcastChannel.onmessage = event => {
+                    const data = event && event.data;
+                    const cur = getTrial7State();
+                    if (!data || !cur || !cur.active) return;
+                    if (data.type === 'HEARTBEAT' && normalizeTrialEmail(data.email) === cur.email && data.tabId !== TRIAL_TAB_ID && data.sessionId !== cur.sessionId) {
+                        handleDuplicateSessionConflict('Este e-mail já está logado em outra aba deste navegador.');
+                    }
+                };
+            }
+        } catch (e) {}
+
+        window.addEventListener('storage', event => {
+            if (event.key === TRIAL_LIVE_TAB_LOCK_KEY && event.newValue) {
+                try {
+                    const data = JSON.parse(event.newValue);
+                    const cur = getTrial7State();
+                    if (cur && cur.active && normalizeTrialEmail(data.email) === cur.email && data.tabId !== TRIAL_TAB_ID && data.sessionId !== cur.sessionId) {
+                        handleDuplicateSessionConflict('Este e-mail já está logado em outra aba deste navegador.');
+                    }
+                } catch (e) {}
+            }
+        });
 
         window.addEventListener('focus', () => {
             if (hasEnteredSite && !leaderUnlocked && !hasValidSubscription() && !hasValidMeetInvite()) {
-                const st = getTrial30State();
-                if (!st || st.expired) expireTrial30Session();
+                const st = getTrial7State();
+                if (!st || st.expired) expireTrial7Session();
             }
         });
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden && hasEnteredSite && !leaderUnlocked && !hasValidSubscription() && !hasValidMeetInvite()) {
-                const st = getTrial30State();
-                if (!st || st.expired) expireTrial30Session();
+                const st = getTrial7State();
+                if (!st || st.expired) expireTrial7Session();
             }
         });
 
-        function setupEntryGate() {
+        async function setupEntryGate() {
             loadSignalResults();
-            syncTrial30GateUi();
+            syncTrial7GateUi();
+            hydrateTrialDeviceIdAsync().catch(() => {});
             const nameInput = document.getElementById('gateNameInput');
             try {
                 const savedName = localStorage.getItem('duo_trader_member_name_v1') || '';
@@ -4262,41 +5248,81 @@
                 verifyLocalSubscriptionRemote();
                 return;
             }
-            const trial = getTrial30State();
+            const trial = getTrial7State();
             if (!rawMeetInviteParam && trial && trial.active) {
+                const conflict = await checkEmailAlreadyLoggedIn(trial.email, trial.emailHash, trial.sessionId);
+                if (conflict.loggedIn && conflict.reason !== 'self') {
+                    handleDuplicateSessionConflict('Este e-mail já está logado em outro aparelho ou aba!');
+                    return;
+                }
                 leaderUnlocked = false;
-                if (!currentMemberName) currentMemberName = 'Acesso 30 Dias';
+                currentMemberName = trial.name || trial.email.split('@')[0];
                 finishSiteEntry();
-            } else if (trial && trial.expired) {
+                return;
+            }
+            const lock = await readDeviceVaultLock();
+            if (trial && trial.expired) {
                 showGateView('assinante');
-                syncTrial30GateUi();
+                syncTrial7GateUi();
+            } else if (lock && lock.email) {
+                showGateView('trial');
+                setTrialAuthMode('login');
+                const loginEmail = document.getElementById('trialLoginEmailInput');
+                if (loginEmail && !loginEmail.value) loginEmail.value = lock.email;
+                if (Date.now() >= Number(lock.expiresAt || 0)) {
+                    document.getElementById('trialExpiredAlert')?.classList.remove('hidden');
+                    showGateView('assinante');
+                } else {
+                    setTrialFeedback('trialLoginFeedback', `E-mail salvo neste aparelho: ${lock.maskedEmail || maskTrialEmail(lock.email)}. Digite sua senha para entrar.`, true);
+                }
+            } else if (lock && lock.legacyUnbound && Date.now() >= Number(lock.expiresAt || 0)) {
+                showGateView('assinante');
+                document.getElementById('trialExpiredAlert')?.classList.remove('hidden');
+            } else {
+                showGateView('trial');
+                setTrialAuthMode('register');
             }
         }
 
 
         function showGateView(view) {
-            const isAdm = view !== 'assinante';
-            document.getElementById('gateAdmView')?.classList.toggle('hidden', !isAdm);
-            document.getElementById('gateSubscriptionView')?.classList.toggle('hidden', isAdm);
+            const activeView = (view === 'assinante' || view === 'adm' || view === 'trial') ? view : 'trial';
+            document.getElementById('gateTrialView')?.classList.toggle('hidden', activeView !== 'trial');
+            document.getElementById('gateAdmView')?.classList.toggle('hidden', activeView !== 'adm');
+            document.getElementById('gateSubscriptionView')?.classList.toggle('hidden', activeView !== 'assinante');
             const title = document.getElementById('gateTitle');
             const pending = document.getElementById('gatePendingText');
-            if (title) title.innerHTML = isAdm
-                ? 'Conectar <span class="gold-gradient-text">ADM</span>'
-                : 'Acesso <span class="gold-gradient-text">Assinante</span>';
-            if (pending && !isAdm) pending.textContent = 'Escolha o plano e pague pelo site. ADM entra sem assinatura.';
+            if (title) {
+                if (activeView === 'adm') title.innerHTML = 'Conectar <span class="gold-gradient-text">ADM</span>';
+                else if (activeView === 'assinante') title.innerHTML = 'Acesso <span class="gold-gradient-text">Assinante</span>';
+                else title.innerHTML = 'Acesso <span class="gold-gradient-text">7 Dias Grátis</span>';
+            }
+            if (pending) {
+                if (activeView === 'adm') pending.textContent = 'Digite seu nome e o código de administrador para liberar o painel ADM.';
+                else if (activeView === 'assinante') pending.textContent = 'Escolha o plano e pague pelo site. ADM entra sem assinatura.';
+                else pending.textContent = 'Faça login ou crie sua conta com e-mail e senha para usar por 7 dias.';
+            }
+            const tabTrial = document.getElementById('gateTabTrial');
             const tabAdm = document.getElementById('gateTabAdm');
             const tabAssinante = document.getElementById('gateTabAssinante');
-            if (tabAdm) tabAdm.className = 'min-h-[44px] rounded-xl text-xs font-black uppercase tracking-wide cursor-pointer ' + (isAdm
+            if (tabTrial) tabTrial.className = 'min-h-[44px] rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wide cursor-pointer ' + (activeView === 'trial'
+                ? 'bg-gradient-to-r from-emerald-400 to-emerald-300 text-obsidian'
+                : 'bg-[#15151f] border border-emerald-400/35 text-emerald-300');
+            if (tabAdm) tabAdm.className = 'min-h-[44px] rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wide cursor-pointer ' + (activeView === 'adm'
                 ? 'bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian'
                 : 'bg-[#15151f] border border-gold/35 text-gold');
-            if (tabAssinante) tabAssinante.className = 'min-h-[44px] rounded-xl text-xs font-black uppercase tracking-wide cursor-pointer ' + (!isAdm
+            if (tabAssinante) tabAssinante.className = 'min-h-[44px] rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wide cursor-pointer ' + (activeView === 'assinante'
                 ? 'bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian'
                 : 'bg-[#15151f] border border-gold/35 text-gold');
-            if (!isAdm) {
-                const name = document.getElementById('gateNameInput')?.value || '';
+            if (activeView === 'assinante') {
+                const name = document.getElementById('gateNameInput')?.value || document.getElementById('trialRegNameInput')?.value || '';
                 const subName = document.getElementById('subscriberNameInput');
                 if (subName && name && !subName.value) subName.value = name;
+                const trialSt = getTrial7State();
+                const subEmail = document.getElementById('subscriberEmailInput');
+                if (subEmail && !subEmail.value && trialSt && trialSt.email) subEmail.value = trialSt.email;
             }
+            syncTrial7GateUi();
         }
 
         function selectSubscriptionPlan(plan) {
@@ -5628,16 +6654,17 @@
                     verifyLocalSubscriptionRemote();
                 }, 180000);
             }
-            startTrial30CountdownUi();
+            startTrial7CountdownUi();
+            syncTrial7GateUi();
             if (action === 'members' && (leaderUnlocked || hasValidSubscription())) openLiderMembrosModal();
             else if (action === 'meet') openFullScreenMeet();
             else if (!leaderUnlocked && hasValidMeetInvite()) openFullScreenMeet();
         }
 
         function enterAsVisitor() {
-            if (!leaderUnlocked && !hasValidMeetInvite() && !hasValidSubscription() && !hasActiveTrial30()) {
-                syncTrial30GateUi();
-                showGateView('assinante');
+            if (!leaderUnlocked && !hasValidMeetInvite() && !hasValidSubscription() && !hasActiveTrial7()) {
+                syncTrial7GateUi();
+                showGateView('trial');
                 return;
             }
             const nameInput = document.getElementById('gateNameInput');
@@ -5646,7 +6673,8 @@
                 leaderUnlocked = false;
                 let savedSubName = '';
                 try { savedSubName = (JSON.parse(localStorage.getItem('duo_trader_subscription_v1') || 'null') || {}).name || ''; } catch (e) {}
-                currentMemberName = (nameInput?.value || subNameInput?.value || '').trim().slice(0, 40) || savedSubName || ('Acesso 30D ' + getPresenceId().slice(-4).toUpperCase());
+                const trialSt = getTrial7State();
+                currentMemberName = (nameInput?.value || subNameInput?.value || '').trim().slice(0, 40) || savedSubName || (trialSt && trialSt.name) || ('Acesso 7D ' + getPresenceId().slice(-4).toUpperCase());
             }
             pendingAdmAction = null;
             finishSiteEntry();
@@ -5660,7 +6688,7 @@
             if ((codeInput?.value || '').trim() !== SENHA_ADM_OFICIAL) {
                 if (feedback) {
                     feedback.className = 'text-xs font-mono text-rose-400 text-center';
-                    feedback.textContent = 'Código ADM incorreto. Quem não é ADM usa a aba Assinante.';
+                    feedback.textContent = 'Código ADM incorreto. Quem não é ADM usa Teste 7 Dias ou Assinante.';
                     feedback.classList.remove('hidden');
                 }
                 if (codeInput) { codeInput.value = ''; codeInput.focus(); }
@@ -5680,6 +6708,27 @@
         }
 
         window.addEventListener('pagehide', () => {
+            const trialSt = getTrial7State();
+            if (trialSt && trialSt.active) {
+                try {
+                    const tabLock = JSON.parse(localStorage.getItem(TRIAL_LIVE_TAB_LOCK_KEY) || 'null');
+                    if (tabLock && tabLock.tabId === TRIAL_TAB_ID) {
+                        localStorage.removeItem(TRIAL_LIVE_TAB_LOCK_KEY);
+                    }
+                } catch (e) {}
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon(
+                        'https://ntfy.sh/' + BACKEND_TRIAL_SESSIONS_TOPIC,
+                        new Blob([JSON.stringify({
+                            emailHash: trialSt.emailHash,
+                            sessionId: trialSt.sessionId,
+                            state: 'OFFLINE',
+                            deviceId: trialSt.deviceId,
+                            ts: Date.now()
+                        })], { type: 'text/plain;charset=UTF-8' })
+                    );
+                }
+            }
             if (hasEnteredSite && navigator.sendBeacon) {
                 navigator.sendBeacon(
                     'https://ntfy.sh/' + BACKEND_PRESENCE_TOPIC,
