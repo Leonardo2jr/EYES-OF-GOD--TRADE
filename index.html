@@ -203,6 +203,48 @@
             border-radius: 0;
             border-color: transparent;
         }
+        .tiktok-guest-pip {
+            width: 112px;
+            height: 158px;
+            min-height: 0 !important;
+            border-radius: 1.15rem;
+            border: 2px solid rgba(212,175,55,.78);
+            box-shadow: 0 18px 42px rgba(0,0,0,.82), 0 0 18px rgba(254,44,85,.24);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .tiktok-guest-pip .wa-pip-avatar {
+            width: 2.9rem !important;
+            height: 2.9rem !important;
+            font-size: .9rem !important;
+        }
+        .tiktok-guest-pip .wa-pip-sub {
+            display: none;
+        }
+        @media (min-width: 1024px) {
+            .tiktok-guest-pip {
+                width: 162px;
+                height: 218px;
+            }
+            #liveVideoGrid.wa-meet-solo .meet-tile,
+            #liveVideoGrid.wa-meet-1on1 .meet-tile:not(.wa-meet-pip) {
+                border-radius: 0;
+            }
+            #liveSidebar {
+                display: flex !important;
+                position: static !important;
+                width: 370px !important;
+                height: 100% !important;
+                border-radius: 1.5rem !important;
+                border: 1px solid rgba(212,175,55,.28) !important;
+                box-shadow: 0 20px 50px rgba(0,0,0,.65) !important;
+            }
+        }
+        @media (min-width: 1280px) {
+            #liveSidebar {
+                width: 410px !important;
+            }
+        }
         #liveVideoGrid.wa-meet-1on1 .meet-tile.wa-meet-pip {
             position: absolute;
             right: 4.5rem;
@@ -1860,6 +1902,15 @@
         </div>
     </div>
 
+    <!-- Toast de entrada de clientes para o ADM no Portal -->
+    <div id="admEntryAlertToast" class="hidden fixed top-16 right-3 sm:right-5 z-[125] max-w-xs sm:max-w-sm rounded-2xl bg-[#0e111a]/95 border border-emerald-400/55 px-3.5 py-2.5 shadow-2xl backdrop-blur-xl flex items-center gap-2.5 pointer-events-none">
+        <span id="admEntryAlertDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <div class="min-w-0">
+            <div id="admEntryAlertTitle" class="text-xs font-black text-white truncate">Novo acesso</div>
+            <div id="admEntryAlertSub" class="text-[11px] text-slate-300 truncate">Conectado agora</div>
+        </div>
+    </div>
+
     <!-- Navegação Inferior Dedicada Mobile (< 768px) -->
     <nav id="mobileBottomNav" aria-label="Navegação mobile"
          class="hidden md:hidden fixed bottom-0 inset-x-0 z-[85] bg-[#080b14]/95 border-t border-gold/30 px-1.5 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.6)]">
@@ -2216,131 +2267,159 @@
 <!-- TELA CHEIA: DUO LIVE INSPIRADO NO TIKTOK LIVE (GRAVAR + TELA + CHAT)  -->
 <!-- ===================================================================== -->
     <div id="fullScreenLiveModal" class="hidden fixed inset-0 z-[110] w-full h-[100dvh] bg-[#060609] flex flex-col overflow-hidden">
-        <header class="absolute top-0 left-0 right-0 px-3 sm:px-5 pt-[max(0.65rem,env(safe-area-inset-top))] pb-3 flex items-center justify-between gap-2 z-30 pointer-events-none">
-            <div class="pointer-events-auto flex items-center gap-2 min-w-0 px-2 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 shadow-lg max-w-[66%] sm:max-w-md">
-                <div id="liveHostAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#F3E5AB] to-[#AA8220] ring-2 ring-[#fe2c55] text-obsidian text-xs font-black flex items-center justify-center shrink-0">DUO</div>
-                <div class="min-w-0 pr-1">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-xs sm:text-sm font-black text-white tracking-tight truncate">DUO LIVE</span>
-                        <span class="tiktok-live-badge inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-black text-white uppercase shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>LIVE</span>
-                        <span id="liveRoleBadge" class="hidden sm:inline px-1.5 py-0.5 rounded-full bg-gold/15 border border-gold/40 text-[9px] font-mono font-black text-gold shrink-0">ADM</span>
-                        <span id="liveRecIndicator" class="hidden shrink-0 items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-600/85 border border-rose-300/60 text-white text-[9px] font-black"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>REC <span id="liveRecTimer">00:00</span></span>
+        <div id="liveRemoteAudioPool" class="hidden" aria-hidden="true"></div>
+
+        <div class="relative flex-1 flex flex-col lg:flex-row lg:p-3 lg:gap-3 min-h-0 overflow-hidden">
+            <div class="relative flex-1 min-w-0 flex flex-col overflow-hidden lg:rounded-3xl lg:border lg:border-white/10 lg:bg-black/75 lg:shadow-2xl">
+                <header class="absolute top-0 left-0 right-0 px-3 sm:px-5 pt-[max(0.65rem,env(safe-area-inset-top))] lg:pt-3.5 pb-3 flex items-center justify-between gap-2 z-30 pointer-events-none">
+                    <div class="pointer-events-auto flex items-center gap-2 min-w-0 px-2 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 shadow-lg max-w-[62%] sm:max-w-md">
+                        <div id="liveHostAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#F3E5AB] to-[#AA8220] ring-2 ring-[#fe2c55] text-obsidian text-xs font-black flex items-center justify-center shrink-0">DUO</div>
+                        <div class="min-w-0 pr-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs sm:text-sm font-black text-white tracking-tight truncate">DUO LIVE</span>
+                                <span class="tiktok-live-badge inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-black text-white uppercase shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>LIVE</span>
+                                <span id="liveRoleBadge" class="hidden sm:inline px-1.5 py-0.5 rounded-full bg-gold/15 border border-gold/40 text-[9px] font-mono font-black text-gold shrink-0">ADM</span>
+                                <span id="liveRecIndicator" class="hidden shrink-0 items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-600/85 border border-rose-300/60 text-white text-[9px] font-black"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>REC <span id="liveRecTimer">00:00</span></span>
+                            </div>
+                            <p class="text-[10px] text-slate-300/90 font-mono truncate flex items-center gap-1.5">
+                                <span id="liveDurationTimer">00:00:00</span>
+                                <span>•</span>
+                                <span id="liveBackendStatus" class="truncate text-slate-300">Ao vivo</span>
+                            </p>
+                        </div>
                     </div>
-                    <p class="text-[10px] text-slate-300/90 font-mono truncate flex items-center gap-1.5">
-                        <span id="liveDurationTimer">00:00:00</span>
-                        <span>•</span>
-                        <span id="liveBackendStatus" class="truncate text-slate-300">Ao vivo</span>
-                    </p>
-                </div>
-            </div>
-            <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="toggleLiveSidebar()" title="Espectadores e Chat"
-                        class="relative h-9 px-2.5 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-white/15 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer transition">
-                    <i class="fa-solid fa-eye text-[11px] text-gold"></i>
-                    <span id="liveParticipantCount">1</span>
-                    <span id="liveChatUnreadTopDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#fe2c55] border border-[#060609]"></span>
-                </button>
-                <button type="button" id="btnLiveRecordings" onclick="openLiveRecordings()" title="Lives gravadas e aulas"
-                        class="hidden w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-gold/40 text-gold items-center justify-center cursor-pointer transition">
-                    <i class="fa-solid fa-folder-open text-xs"></i>
-                </button>
-                <button type="button" id="btnCopyLiveInvite" onclick="copyLiveInviteLink()" title="Compartilhar link da Live"
-                        class="w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-white/15 text-white flex items-center justify-center cursor-pointer transition">
-                    <i class="fa-solid fa-share text-xs"></i>
-                </button>
-                <button type="button" onclick="closeFullScreenLive()" aria-label="Sair da Live" title="Sair da Live"
-                        class="w-9 h-9 rounded-full bg-black/60 hover:bg-rose-600/80 backdrop-blur-md border border-white/15 text-white flex items-center justify-center cursor-pointer transition">
-                    <i class="fa-solid fa-xmark text-sm"></i>
-                </button>
-            </div>
-        </header>
-
-        <div class="relative flex-1 flex min-h-0 overflow-hidden">
-            <div id="liveReactionLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-40"></div>
-            <div id="liveToast" class="hidden absolute left-1/2 top-16 -translate-x-1/2 z-50 max-w-[90%] px-4 py-2 rounded-full bg-[#12121b]/95 border border-gold/45 text-white text-xs font-bold text-center shadow-2xl backdrop-blur-md"></div>
-            <button type="button" id="liveAudioUnlockPill" onclick="unlockAllLiveRemoteAudio(true)"
-                    class="hidden absolute left-1/2 top-28 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase tracking-wide shadow-2xl cursor-pointer hover:brightness-110 flex items-center gap-2">
-                <i class="fa-solid fa-volume-high"></i> Toque para ativar o áudio da Live
-            </button>
-
-            <section class="relative flex-1 min-w-0 flex flex-col overflow-hidden">
-                <div id="liveVideoGrid" class="wa-meet-solo flex-1 min-h-0">
-                    <div id="localLiveTile" onclick="handleLiveTileClick(this)" class="meet-tile">
-                        <video id="liveStageVideo" autoplay playsinline muted class="hidden meet-ultra-filter"></video>
-                        <div id="liveUltraBadge" class="hidden absolute left-3 top-16 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-gold/45 text-[10px] font-mono font-black text-gold-light">LIVE HD</div>
-                        <button type="button" id="localLiveFlipBtn" onclick="event.stopPropagation(); flipLiveCamera()" aria-label="Virar câmera"
-                                class="hidden absolute right-3 top-16 w-9 h-9 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-white items-center justify-center text-xs cursor-pointer hover:border-gold/50 z-20">
-                            <i class="fa-solid fa-camera-rotate"></i>
+                    <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
+                        <button type="button" id="btnLiveAudioStatus" onclick="unlockAllLiveRemoteAudio(true); showLiveToast('🔊 Áudio da Live ativado!')" title="Ativar/verificar áudio dos participantes"
+                                class="h-9 px-2.5 rounded-full bg-black/55 hover:bg-emerald-500/20 backdrop-blur-md border border-emerald-400/40 text-emerald-300 text-xs font-black flex items-center gap-1 cursor-pointer transition">
+                            <i class="fa-solid fa-volume-high text-[11px]"></i>
+                            <span class="hidden sm:inline text-[10px]">Som</span>
                         </button>
-                        <div id="liveStagePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center pb-28">
-                            <div id="localLiveAvatar" class="wa-avatar-pulse wa-pip-avatar w-24 h-24 rounded-full bg-gradient-to-br from-[#F3E5AB] to-[#AA8220] text-obsidian text-2xl font-black flex items-center justify-center shadow-2xl ring-4 ring-[#fe2c55]/70">ADM</div>
-                            <div>
-                                <div id="localLiveName" class="font-black text-white text-base sm:text-lg">Você</div>
-                                <div class="wa-pip-sub text-xs text-slate-300 mt-0.5">Ligue a câmera, compartilhe sua tela ou grave a Live</div>
+                        <button type="button" onclick="toggleLiveSidebar()" title="Espectadores e Chat"
+                                class="lg:hidden relative h-9 px-2.5 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-white/15 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer transition">
+                            <i class="fa-solid fa-eye text-[11px] text-gold"></i>
+                            <span id="liveParticipantCount">1</span>
+                            <span id="liveChatUnreadTopDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#fe2c55] border border-[#060609]"></span>
+                        </button>
+                        <button type="button" id="btnLiveRecordings" onclick="openLiveRecordings()" title="Lives gravadas e aulas"
+                                class="hidden w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-gold/40 text-gold items-center justify-center cursor-pointer transition">
+                            <i class="fa-solid fa-folder-open text-xs"></i>
+                        </button>
+                        <button type="button" id="btnCopyLiveInvite" onclick="copyLiveInviteLink()" title="Compartilhar link da Live"
+                                class="w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-white/15 text-white flex items-center justify-center cursor-pointer transition">
+                            <i class="fa-solid fa-share text-xs"></i>
+                        </button>
+                        <button type="button" onclick="closeFullScreenLive()" aria-label="Sair da Live" title="Sair da Live"
+                                class="w-9 h-9 rounded-full bg-black/60 hover:bg-rose-600/80 backdrop-blur-md border border-white/15 text-white flex items-center justify-center cursor-pointer transition">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+                </header>
+
+                <div id="liveReactionLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-40"></div>
+                <div id="liveToast" class="hidden absolute left-1/2 top-16 -translate-x-1/2 z-50 max-w-[90%] px-4 py-2 rounded-full bg-[#12121b]/95 border border-gold/45 text-white text-xs font-bold text-center shadow-2xl backdrop-blur-md"></div>
+                <div id="liveSpeakingBanner" class="hidden absolute left-3 top-16 z-30 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/55 text-emerald-200 text-[11px] font-black backdrop-blur-md flex items-center gap-1.5 shadow-lg">
+                    <span class="wa-voice-bars"><span></span><span></span><span></span></span>
+                    <span id="liveSpeakingBannerText">Falando...</span>
+                </div>
+                <button type="button" id="liveAudioUnlockPill" onclick="unlockAllLiveRemoteAudio(true)"
+                        class="hidden absolute left-1/2 top-28 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase tracking-wide shadow-2xl cursor-pointer hover:brightness-110 flex items-center gap-2">
+                    <i class="fa-solid fa-volume-high"></i> Toque para ativar o áudio da Live
+                </button>
+
+                <section class="relative flex-1 min-w-0 flex flex-col overflow-hidden">
+                    <div id="liveVideoGrid" class="wa-meet-solo flex-1 min-h-0">
+                        <div id="localLiveTile" onclick="handleLiveTileClick(this)" class="meet-tile">
+                            <video id="liveStageVideo" autoplay playsinline muted class="hidden meet-ultra-filter"></video>
+                            <div id="liveUltraBadge" class="hidden absolute left-3 top-24 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-gold/45 text-[10px] font-mono font-black text-gold-light">LIVE HD</div>
+                            <button type="button" id="localLiveFlipBtn" onclick="event.stopPropagation(); flipLiveCamera()" aria-label="Virar câmera"
+                                    class="hidden absolute right-3 top-16 w-9 h-9 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-white items-center justify-center text-xs cursor-pointer hover:border-gold/50 z-20">
+                                <i class="fa-solid fa-camera-rotate"></i>
+                            </button>
+                            <div id="liveStagePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center pb-24 lg:pb-6">
+                                <div id="localLiveAvatar" class="wa-avatar-pulse wa-pip-avatar w-24 h-24 rounded-full bg-gradient-to-br from-[#F3E5AB] to-[#AA8220] text-obsidian text-2xl font-black flex items-center justify-center shadow-2xl ring-4 ring-[#fe2c55]/70">ADM</div>
+                                <div>
+                                    <div id="localLiveName" class="font-black text-white text-base sm:text-lg">Você</div>
+                                    <div class="wa-pip-sub text-xs text-slate-300 mt-0.5">Ligue a câmera, compartilhe sua tela ou grave a Live</div>
+                                </div>
+                            </div>
+                            <div class="hidden">
+                                <span id="localLiveVoiceBars" class="wa-voice-bars hidden"><span></span><span></span><span></span></span>
+                                <span id="localLiveLabel" class="truncate">Você</span>
+                                <span id="localLiveHand" class="hidden">✋</span>
+                                <div id="localLiveMicBadge"></div>
                             </div>
                         </div>
-                        <div class="hidden">
-                            <span id="localLiveVoiceBars" class="wa-voice-bars hidden"><span></span><span></span><span></span></span>
-                            <span id="localLiveLabel" class="truncate">Você</span>
-                            <span id="localLiveHand" class="hidden">✋</span>
-                            <div id="localLiveMicBadge"></div>
+                    </div>
+
+                    <!-- Janelinhas flutuantes estilo TikTok para câmeras dos clientes/convidados na tela principal -->
+                    <div id="liveGuestPipRail" class="hidden absolute right-2.5 lg:right-4 top-16 z-25 flex flex-col gap-2 max-h-[55dvh] overflow-y-auto pointer-events-auto"></div>
+
+                    <!-- Feed flutuante de comentários estilo TikTok Live (mobile) -->
+                    <div id="liveStageComments" class="lg:hidden tiktok-live-comments pointer-events-none absolute left-3 right-20 bottom-3 max-h-[30dvh] overflow-y-auto flex flex-col gap-1.5 z-20 pr-1"></div>
+
+                    <!-- Barra de ações: vertical à direita no mobile / barra estúdio horizontal abaixo do vídeo no PC -->
+                    <div class="absolute right-2.5 bottom-3 z-30 flex flex-col items-center gap-2.5 lg:static lg:w-full lg:flex-row lg:justify-center lg:items-center lg:gap-5 lg:px-5 lg:py-2.5 lg:bg-[#0c0c15]/95 lg:border-t lg:border-white/10">
+                        <div class="flex flex-col items-center">
+                            <button type="button" onclick="sendLiveReaction('❤️')" aria-label="Curtir Live" class="meet-control !border-rose-400/40 text-rose-400 hover:!bg-rose-500/20">
+                                <i class="fa-solid fa-heart"></i>
+                            </button>
+                            <span class="tiktok-rail-label">Curtir</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <button type="button" id="btnShareScreenLive" onclick="toggleScreenShareLive()" aria-label="Compartilhar tela" class="meet-control">
+                                <i class="fa-solid fa-display"></i>
+                            </button>
+                            <span class="tiktok-rail-label">Tela</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <button type="button" id="btnRecordLive" onclick="toggleLiveRecording()" aria-label="Gravar Live" title="Gravar Live" class="meet-control !border-rose-400/50 text-rose-400">
+                                <i class="fa-solid fa-record-vinyl"></i>
+                            </button>
+                            <span id="btnRecordLiveLabel" class="tiktok-rail-label">Gravar</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <button type="button" id="btnToggleCamLive" onclick="toggleCamLive()" aria-label="Câmera" class="meet-control meet-control-off">
+                                <i class="fa-solid fa-video-slash"></i>
+                            </button>
+                            <span class="tiktok-rail-label">Câmera</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <button type="button" id="btnToggleMicLive" onclick="toggleMicLive()" aria-label="Microfone" class="meet-control meet-control-muted-alert">
+                                <i class="fa-solid fa-microphone-slash"></i>
+                            </button>
+                            <span class="tiktok-rail-label">Mic</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <button type="button" id="btnLiveMoreTray" onclick="toggleLiveMoreTray()" aria-label="Mais opções" class="meet-control">
+                                <i class="fa-solid fa-ellipsis"></i>
+                            </button>
+                            <span class="tiktok-rail-label">Mais</span>
+                        </div>
+                        <div class="hidden lg:flex flex-col items-center">
+                            <button type="button" onclick="toggleLiveFullscreen()" aria-label="Tela cheia" class="meet-control">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                            <span class="tiktok-rail-label">Tela cheia</span>
+                        </div>
+                        <div class="hidden lg:flex flex-col items-center">
+                            <button type="button" onclick="closeFullScreenLive()" aria-label="Sair da Live" class="meet-control !bg-rose-600/90 hover:!bg-rose-500 !border-rose-400/50 text-white">
+                                <i class="fa-solid fa-power-off"></i>
+                            </button>
+                            <span class="tiktok-rail-label">Sair</span>
                         </div>
                     </div>
-                </div>
-
-                <!-- Feed flutuante de comentários estilo TikTok Live (canto inferior esquerdo) -->
-                <div id="liveStageComments" class="tiktok-live-comments pointer-events-none absolute left-3 right-20 bottom-3 max-h-[30dvh] overflow-y-auto flex flex-col gap-1.5 z-20 pr-1"></div>
-
-                <!-- Barra vertical lateral estilo TikTok Live (Gravar Live, Compartilhar Tela, Cam, Mic, Curtir) -->
-                <div class="absolute right-2.5 bottom-3 z-30 flex flex-col items-center gap-2.5">
-                    <div class="flex flex-col items-center">
-                        <button type="button" onclick="sendLiveReaction('❤️')" aria-label="Curtir Live" class="meet-control !border-rose-400/40 text-rose-400 hover:!bg-rose-500/20">
-                            <i class="fa-solid fa-heart"></i>
-                        </button>
-                        <span class="tiktok-rail-label">Curtir</span>
-                    </div>
-                    <div class="flex flex-col items-center">
-                        <button type="button" id="btnShareScreenLive" onclick="toggleScreenShareLive()" aria-label="Compartilhar tela" class="meet-control">
-                            <i class="fa-solid fa-display"></i>
-                        </button>
-                        <span class="tiktok-rail-label">Tela</span>
-                    </div>
-                    <div class="flex flex-col items-center">
-                        <button type="button" id="btnRecordLive" onclick="toggleLiveRecording()" aria-label="Gravar Live" title="Gravar Live" class="meet-control !border-rose-400/50 text-rose-400">
-                            <i class="fa-solid fa-record-vinyl"></i>
-                        </button>
-                        <span id="btnRecordLiveLabel" class="tiktok-rail-label">Gravar</span>
-                    </div>
-                    <div class="flex flex-col items-center">
-                        <button type="button" id="btnToggleCamLive" onclick="toggleCamLive()" aria-label="Câmera" class="meet-control meet-control-off">
-                            <i class="fa-solid fa-video-slash"></i>
-                        </button>
-                        <span class="tiktok-rail-label">Câmera</span>
-                    </div>
-                    <div class="flex flex-col items-center">
-                        <button type="button" id="btnToggleMicLive" onclick="toggleMicLive()" aria-label="Microfone" class="meet-control meet-control-muted-alert">
-                            <i class="fa-solid fa-microphone-slash"></i>
-                        </button>
-                        <span class="tiktok-rail-label">Mic</span>
-                    </div>
-                    <div class="flex flex-col items-center">
-                        <button type="button" id="btnLiveMoreTray" onclick="toggleLiveMoreTray()" aria-label="Mais opções" class="meet-control">
-                            <i class="fa-solid fa-ellipsis"></i>
-                        </button>
-                        <span class="tiktok-rail-label">Mais</span>
-                    </div>
-                </div>
-            </section>
+                </section>
+            </div>
 
             <aside id="liveSidebar" class="w-80 xl:w-96 shrink-0 flex-col min-h-0">
                 <div class="p-3 border-b border-white/10 flex items-center gap-2">
                     <div class="flex-1 grid grid-cols-2 gap-1 p-1 rounded-full bg-[#171722] border border-white/10">
-                        <button type="button" id="liveTabParticipants" onclick="setLiveSidebarTab('participants')" class="min-h-[36px] rounded-full bg-gold text-obsidian text-xs font-black cursor-pointer transition">Espectadores</button>
-                        <button type="button" id="liveTabChat" onclick="setLiveSidebarTab('chat')" class="relative min-h-[36px] rounded-full text-slate-200 text-xs font-black cursor-pointer transition">Chat <span id="liveChatUnreadBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black items-center justify-center">0</span></button>
+                        <button type="button" id="liveTabParticipants" onclick="setLiveSidebarTab('participants')" class="min-h-[36px] rounded-full text-slate-200 text-xs font-black cursor-pointer transition">Espectadores (<span id="liveSidebarViewerCount">1</span>)</button>
+                        <button type="button" id="liveTabChat" onclick="setLiveSidebarTab('chat')" class="relative min-h-[36px] rounded-full bg-gold text-obsidian text-xs font-black cursor-pointer transition">Chat ao vivo <span id="liveChatUnreadBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black items-center justify-center">0</span></button>
                     </div>
-                    <button type="button" onclick="toggleLiveSidebar(false)" aria-label="Fechar painel" class="w-9 h-9 rounded-full bg-[#171722] border border-white/10 text-white cursor-pointer flex items-center justify-center hover:border-gold/40"><i class="fa-solid fa-xmark text-sm"></i></button>
+                    <button type="button" onclick="toggleLiveSidebar(false)" aria-label="Fechar painel" class="lg:hidden w-9 h-9 rounded-full bg-[#171722] border border-white/10 text-white cursor-pointer flex items-center justify-center hover:border-gold/40"><i class="fa-solid fa-xmark text-sm"></i></button>
                 </div>
-                <div id="liveParticipantsPanel" class="flex-1 overflow-y-auto p-3 space-y-4 min-h-0">
+                <div id="liveParticipantsPanel" class="hidden flex-1 overflow-y-auto p-3 space-y-4 min-h-0">
                     <div>
                         <div class="text-[11px] font-black uppercase tracking-wider text-rose-400 mb-2">Na Live agora</div>
                         <div id="liveParticipantsList" class="space-y-2"></div>
@@ -2350,7 +2429,7 @@
                         <div id="liveOnlineOutsideList" class="space-y-2"></div>
                     </div>
                 </div>
-                <div id="liveChatPanel" class="hidden flex-1 flex-col min-h-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <div id="liveChatPanel" class="flex-1 flex flex-col min-h-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                     <div id="liveChatMessages" class="flex-1 space-y-2 overflow-y-auto pr-1 text-xs mb-2 min-h-0 flex flex-col"></div>
                     <div class="flex gap-1 mb-2 overflow-x-auto pb-1">
                         <button type="button" onclick="insertLiveEmoji('🔥')" class="shrink-0 w-9 h-9 rounded-full bg-[#171722] border border-white/10 text-base cursor-pointer">🔥</button>
@@ -2404,41 +2483,41 @@
             </div>
         </div>
 
-        <footer class="relative shrink-0 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col items-center z-30 wa-meet-dock">
-            <div id="liveMoreTray" class="hidden wa-meet-tray w-full max-w-[400px] rounded-3xl p-3.5 mb-2.5 space-y-3">
-                <div id="liveReactionBar" class="flex items-center justify-between gap-1 px-1">
-                    <button type="button" onclick="sendLiveReaction('🔥'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">🔥</button>
-                    <button type="button" onclick="sendLiveReaction('🚀'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">🚀</button>
-                    <button type="button" onclick="sendLiveReaction('👏'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">👏</button>
-                    <button type="button" onclick="sendLiveReaction('❤️'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">❤️</button>
-                    <button type="button" onclick="sendLiveReaction('😂'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">😂</button>
-                    <button type="button" onclick="sendLiveReaction('👍'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">👍</button>
-                    <button type="button" onclick="sendLiveReaction('💰'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">💰</button>
-                    <button type="button" onclick="sendLiveReaction('📈'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">📈</button>
-                </div>
-                <div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
-                    <button type="button" id="btnRaiseHandLive" onclick="toggleRaiseHandLive(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
-                        <i class="fa-solid fa-hand text-sm"></i><span>Levantar mão</span>
-                    </button>
-                    <button type="button" onclick="flipLiveCamera(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
-                        <i class="fa-solid fa-camera-rotate text-sm"></i><span>Virar câmera</span>
-                    </button>
-                    <button type="button" onclick="toggleLiveFullscreen(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
-                        <i class="fa-solid fa-expand text-sm"></i><span>Tela cheia</span>
-                    </button>
-                    <button type="button" onclick="openLiveRecordings(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
-                        <i class="fa-solid fa-folder-open text-sm text-gold"></i><span>Lives gravadas</span>
-                    </button>
-                    <a href="https://leonardo2jr.github.io/EYES-OF-GOD--TRADE/" target="_blank" rel="noopener" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px] no-underline">
-                        <i class="fa-brands fa-chrome text-sm text-gold"></i><span>Abrir Chrome</span>
-                    </a>
-                    <button type="button" onclick="copyLiveInviteLink(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
-                        <i class="fa-solid fa-share-nodes text-sm text-gold"></i><span>Convidar</span>
-                    </button>
-                </div>
+        <div id="liveMoreTray" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 wa-meet-tray w-[92vw] max-w-[400px] rounded-3xl p-3.5 space-y-3">
+            <div id="liveReactionBar" class="flex items-center justify-between gap-1 px-1">
+                <button type="button" onclick="sendLiveReaction('🔥'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">🔥</button>
+                <button type="button" onclick="sendLiveReaction('🚀'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">🚀</button>
+                <button type="button" onclick="sendLiveReaction('👏'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">👏</button>
+                <button type="button" onclick="sendLiveReaction('❤️'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">❤️</button>
+                <button type="button" onclick="sendLiveReaction('😂'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">😂</button>
+                <button type="button" onclick="sendLiveReaction('👍'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">👍</button>
+                <button type="button" onclick="sendLiveReaction('💰'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">💰</button>
+                <button type="button" onclick="sendLiveReaction('📈'); toggleLiveMoreTray(false)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-gold/20 border border-white/10 text-lg cursor-pointer transition">📈</button>
             </div>
+            <div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
+                <button type="button" id="btnRaiseHandLive" onclick="toggleRaiseHandLive(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
+                    <i class="fa-solid fa-hand text-sm"></i><span>Levantar mão</span>
+                </button>
+                <button type="button" onclick="flipLiveCamera(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
+                    <i class="fa-solid fa-camera-rotate text-sm"></i><span>Virar câmera</span>
+                </button>
+                <button type="button" onclick="toggleLiveFullscreen(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
+                    <i class="fa-solid fa-expand text-sm"></i><span>Tela cheia</span>
+                </button>
+                <button type="button" onclick="openLiveRecordings(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
+                    <i class="fa-solid fa-folder-open text-sm text-gold"></i><span>Lives gravadas</span>
+                </button>
+                <a href="https://leonardo2jr.github.io/EYES-OF-GOD--TRADE/" target="_blank" rel="noopener" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px] no-underline">
+                    <i class="fa-brands fa-chrome text-sm text-gold"></i><span>Abrir Chrome</span>
+                </a>
+                <button type="button" onclick="copyLiveInviteLink(); toggleLiveMoreTray(false)" class="meet-control !w-full !h-auto !rounded-2xl py-2.5 px-2 flex-col gap-1.5 text-[11px]">
+                    <i class="fa-solid fa-share-nodes text-sm text-gold"></i><span>Convidar</span>
+                </button>
+            </div>
+        </div>
 
-            <!-- Barra inferior estilo TikTok Live (Comentar + Reações + Chat + Sair) -->
+        <footer class="lg:hidden relative shrink-0 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col items-center z-30 wa-meet-dock">
+            <!-- Barra inferior mobile estilo TikTok Live (Comentar + Reações + Chat + Sair) -->
             <div class="w-full max-w-4xl flex items-center gap-2">
                 <form onsubmit="sendLiveChatMessage(event, 'liveQuickChatInput')" class="flex-1 min-w-0 flex items-center gap-1.5 bg-white/10 border border-white/15 focus-within:border-gold/60 rounded-full pl-3.5 pr-1.5 py-1 backdrop-blur-md">
                     <input type="text" id="liveQuickChatInput" maxlength="500" placeholder="Comentar na live..."
@@ -3557,6 +3636,101 @@
             });
         }
 
+        const admKnownSiteOnlineIds = new Set();
+        const admKnownLiveMemberIds = new Set();
+        let admEntryAlertTimer = null;
+
+        function playAdmEntryChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = meetAudioContext || new AudioCtx();
+                meetAudioContext = ctx;
+                if (ctx.state === 'suspended') return;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(784, now);
+                osc.frequency.setValueAtTime(1046.5, now + 0.09);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.06, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } catch (e) {}
+        }
+
+        function showAdmEntryToast(title, sub, isLiveAlert = false) {
+            if (!leaderUnlocked) return;
+            const toast = document.getElementById('admEntryAlertToast');
+            const dot = document.getElementById('admEntryAlertDot');
+            const titleEl = document.getElementById('admEntryAlertTitle');
+            const subEl = document.getElementById('admEntryAlertSub');
+            if (titleEl) titleEl.textContent = title;
+            if (subEl) subEl.textContent = sub;
+            if (dot) {
+                dot.className = 'w-2.5 h-2.5 rounded-full animate-pulse shrink-0 ' + (isLiveAlert ? 'bg-[#fe2c55]' : 'bg-emerald-400');
+            }
+            if (toast) {
+                toast.className = 'fixed top-16 right-3 sm:right-5 z-[125] max-w-xs sm:max-w-sm rounded-2xl bg-[#0e111a]/95 px-3.5 py-2.5 shadow-2xl backdrop-blur-xl flex items-center gap-2.5 pointer-events-none border ' + (isLiveAlert ? 'border-[#fe2c55]/70' : 'border-emerald-400/55');
+                if (admEntryAlertTimer) clearTimeout(admEntryAlertTimer);
+                admEntryAlertTimer = setTimeout(() => toast.classList.add('hidden'), 5500);
+            }
+            playAdmEntryChime();
+        }
+
+        function processPresenceNotifications(prevMember, nextMember) {
+            if (!nextMember || !nextMember.id || nextMember.id === getPresenceId()) return;
+            const now = Date.now();
+            const age = now - Number(nextMember.lastSeen || 0);
+            const isRecentOnline = nextMember.status === 'ONLINE' && age < 55000;
+            const isLiveNow = Boolean(isRecentOnline && (nextMember.inMeet || nextMember.inLive));
+            const wasSiteKnown = admKnownSiteOnlineIds.has(nextMember.id);
+            const wasLiveKnown = admKnownLiveMemberIds.has(nextMember.id);
+            const displayName = nextMember.name || 'Cliente';
+            const device = nextMember.device || 'Navegador';
+            const liveOpen = !document.getElementById('fullScreenLiveModal')?.classList.contains('hidden');
+
+            if (!isRecentOnline) {
+                admKnownSiteOnlineIds.delete(nextMember.id);
+                admKnownLiveMemberIds.delete(nextMember.id);
+                return;
+            }
+
+            if (!wasSiteKnown) {
+                admKnownSiteOnlineIds.add(nextMember.id);
+                if (leaderUnlocked && age < 25000) {
+                    showAdmEntryToast(`🟢 ${displayName} entrou no site`, `${device} • Agora mesmo`, false);
+                    if (liveOpen) showLiveToast(`🟢 ${displayName} entrou no site`);
+                }
+            }
+
+            if (isLiveNow && !wasLiveKnown) {
+                admKnownLiveMemberIds.add(nextMember.id);
+                if (leaderUnlocked && age < 25000) {
+                    showAdmEntryToast(`🔴 ${displayName} entrou na Live!`, `${device} • Assistindo ao vivo`, true);
+                }
+                if (liveOpen && age < 25000) {
+                    showLiveToast(`🔴 ${displayName} entrou na Live!`);
+                    appendLiveStageComment('Entrada', `${displayName} entrou na Live 👋`);
+                }
+            } else if (!isLiveNow && wasLiveKnown) {
+                admKnownLiveMemberIds.delete(nextMember.id);
+            }
+
+            if (isLiveNow && liveOpen && prevMember) {
+                if (!prevMember.mic && nextMember.mic) {
+                    showLiveToast(`🎙️ ${displayName} ligou o microfone`);
+                }
+                if (!prevMember.cam && nextMember.cam) {
+                    showLiveToast(`📹 ${displayName} abriu a câmera`);
+                }
+            }
+        }
+
         function handleBackendData(data, conn) {
             if (!data || typeof data !== 'object') return;
             if (data.type === 'meet-invite-verify' && presencePeerIsHost && conn) {
@@ -3572,8 +3746,10 @@
             if (data.type === 'presence' && data.payload && data.payload.id) {
                 const safeId = sanitizeDomId(data.payload.id);
                 if (!safeId) return;
+                const prev = presenceMap.get(safeId) || null;
                 const safePayload = { ...data.payload, id: safeId, isAdm: data.payload.peerId === ('duo-trader-host-' + BACKEND_NAMESPACE) };
                 presenceMap.set(safeId, safePayload);
+                processPresenceNotifications(prev, safePayload);
                 renderSavedUsersList();
                 renderMeetParticipants();
                 syncMeetVideoGrid();
@@ -3581,11 +3757,13 @@
                 broadcastRoster();
             } else if (data.type === 'roster' && Array.isArray(data.members)) {
                 const self = presenceMap.get(getPresenceId());
+                const prevMap = presenceMap;
                 presenceMap = new Map(data.members.filter(m => m && m.id).map(m => {
                     const safeId = sanitizeDomId(m.id);
                     return [safeId, { ...m, id: safeId, isAdm: m.peerId === ('duo-trader-host-' + BACKEND_NAMESPACE) }];
                 }).filter(([k]) => Boolean(k)));
                 if (self) presenceMap.set(self.id, self);
+                presenceMap.forEach((nextM, id) => processPresenceNotifications(prevMap.get(id) || null, nextM));
                 renderSavedUsersList();
                 renderMeetParticipants();
                 syncMeetVideoGrid();
@@ -3798,12 +3976,16 @@
                 if (payload && payload.id) {
                     const safeId = sanitizeDomId(payload.id);
                     if (safeId) {
-                        if (payload.removed) presenceMap.delete(safeId);
-                        else {
+                        if (payload.removed) {
+                            presenceMap.delete(safeId);
+                            admKnownSiteOnlineIds.delete(safeId);
+                            admKnownLiveMemberIds.delete(safeId);
+                        } else {
                             const safePayload = { ...payload, id: safeId, isAdm: payload.peerId === ('duo-trader-host-' + BACKEND_NAMESPACE) };
                             const existing = presenceMap.get(safeId);
                             if (!existing || Number(safePayload.lastSeen || 0) >= Number(existing.lastSeen || 0)) {
                                 presenceMap.set(safeId, safePayload);
+                                processPresenceNotifications(existing || null, safePayload);
                             }
                         }
                     }
@@ -7300,6 +7482,8 @@
         }
         const closeMeetRecordings = closeLiveRecordings;
 
+        let meetFirstEnteredAt = 0;
+
         function openFullScreenLive() {
             if (!currentMemberName) {
                 try { currentMemberName = (localStorage.getItem('duo_trader_member_name_v1') || '').trim().slice(0, 40); } catch (e) {}
@@ -7308,6 +7492,7 @@
                 currentMemberName = leaderUnlocked ? 'ADM DUO TRADER' : ('Membro ' + getPresenceId().slice(-4).toUpperCase());
             }
             if (!leaderUnlocked && hasValidSubscription()) verifyLocalSubscriptionRemote();
+            meetFirstEnteredAt = Date.now();
             const liveModal = document.getElementById('fullScreenLiveModal');
             liveModal?.classList.remove('hidden');
             if (liveModal && typeof DUO_TRADER_MAIN_IMAGE !== 'undefined') {
@@ -7333,16 +7518,18 @@
             if (stageComments && !stageComments.children.length) {
                 appendLiveStageComment('Sistema', 'Bem-vindo à DUO LIVE! Comente abaixo, compartilhe a tela ou grave a Live.');
             }
+            setLiveSidebarTab('chat');
             startMeetTimer();
             ensureMeetDummyTracks();
-            unlockAllMeetRemoteAudio();
+            unlockAllMeetRemoteAudio(true);
             initMeetPeer();
             publishPresence('ONLINE');
             renderMeetParticipants();
             syncMeetVideoGrid();
             syncMeetControls();
             updateMeetRecordUi();
-            setTimeout(maybeCallMeetPeers, 500);
+            setTimeout(maybeCallMeetPeers, 400);
+            setTimeout(maybeCallMeetPeers, 2200);
         }
         const openFullScreenMeet = openFullScreenLive;
 
@@ -7421,16 +7608,15 @@
 
         function handleLiveTileClick(tile) {
             if (!tile) return;
-            const grid = document.getElementById('liveVideoGrid');
-            if (!grid) return;
-            if (grid.classList.contains('wa-meet-1on1')) {
-                if (tile.classList.contains('wa-meet-pip')) {
-                    meetStageSwapped = !meetStageSwapped;
-                    syncMeetVideoGrid();
-                }
-            } else if (grid.classList.contains('wa-meet-group')) {
-                const key = tile.id === 'localLiveTile' ? '__local__' : tile.getAttribute('data-meet-peer');
-                meetPinnedPeerKey = (meetPinnedPeerKey === key) ? null : key;
+            const key = tile.id === 'localLiveTile' ? '__local__' : tile.getAttribute('data-meet-peer');
+            if (!key) return;
+            if (tile.classList.contains('tiktok-guest-pip')) {
+                meetPinnedPeerKey = key;
+                syncMeetVideoGrid();
+                return;
+            }
+            if (meetPinnedPeerKey) {
+                meetPinnedPeerKey = null;
                 syncMeetVideoGrid();
             }
         }
@@ -7484,10 +7670,14 @@
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     if (AudioCtx) {
                         meetDummyAudioCtx = meetDummyAudioCtx || new AudioCtx();
+                        const osc = meetDummyAudioCtx.createOscillator();
                         const gain = meetDummyAudioCtx.createGain();
-                        gain.gain.value = 0;
+                        osc.frequency.value = 180;
+                        gain.gain.value = 0.00001;
                         const dest = meetDummyAudioCtx.createMediaStreamDestination();
+                        osc.connect(gain);
                         gain.connect(dest);
+                        try { osc.start(); } catch (e) {}
                         const track = dest.stream.getAudioTracks()[0];
                         if (track) meetDummyAudioTrack = track;
                     }
@@ -7598,40 +7788,68 @@
             return getMeetOutgoingStream();
         }
 
+        function findMeetSenderByKind(pc, kind) {
+            if (!pc) return null;
+            if (typeof pc.getTransceivers === 'function') {
+                const tr = pc.getTransceivers().find(t =>
+                    (t.sender && t.sender.track && t.sender.track.kind === kind) ||
+                    (t.receiver && t.receiver.track && t.receiver.track.kind === kind)
+                );
+                if (tr && tr.sender) return tr.sender;
+            }
+            if (typeof pc.getSenders === 'function') {
+                return pc.getSenders().find(s => s.track && s.track.kind === kind) || null;
+            }
+            return null;
+        }
+
         function syncMeetOutgoingTracks() {
             const { audioTrack, videoTrack } = getDesiredMeetTracks();
             getMeetOutgoingStream();
-            let needsRenegotiate = false;
-            meetCalls.forEach(call => {
+            const failedPeers = [];
+            meetCalls.forEach((call, peerId) => {
                 try {
                     const pc = call && call.peerConnection;
-                    if (!pc || !pc.getSenders) {
-                        needsRenegotiate = true;
+                    if (!pc || pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+                        failedPeers.push(peerId);
                         return;
                     }
-                    const senders = pc.getSenders();
-                    const audioSender = senders.find(s => s.track && s.track.kind === 'audio');
-                    const videoSender = senders.find(s => s.track && s.track.kind === 'video');
+                    const audioSender = findMeetSenderByKind(pc, 'audio');
+                    const videoSender = findMeetSenderByKind(pc, 'video');
                     if (audioTrack) {
                         if (audioSender && typeof audioSender.replaceTrack === 'function') {
-                            audioSender.replaceTrack(audioTrack).catch(() => {});
+                            audioSender.replaceTrack(audioTrack).catch(() => {
+                                meetCallAttempts.delete(peerId);
+                                maybeCallMeetPeers();
+                            });
                         } else {
-                            needsRenegotiate = true;
+                            failedPeers.push(peerId);
                         }
                     }
                     if (videoTrack) {
                         if (videoSender && typeof videoSender.replaceTrack === 'function') {
-                            videoSender.replaceTrack(videoTrack).catch(() => {});
+                            videoSender.replaceTrack(videoTrack).catch(() => {
+                                meetCallAttempts.delete(peerId);
+                                maybeCallMeetPeers();
+                            });
                         } else {
-                            needsRenegotiate = true;
+                            failedPeers.push(peerId);
                         }
                     }
                     tuneMeetCallSenders(call);
                 } catch (e) {
-                    needsRenegotiate = true;
+                    failedPeers.push(peerId);
                 }
             });
-            if (needsRenegotiate && meetCalls.size > 0) refreshMeetCalls();
+            if (failedPeers.length) {
+                failedPeers.forEach(peerId => {
+                    const old = meetCalls.get(peerId);
+                    try { old?.close(); } catch (e) {}
+                    meetCalls.delete(peerId);
+                    meetCallAttempts.delete(peerId);
+                });
+                setTimeout(maybeCallMeetPeers, 250);
+            }
         }
 
         function unlockAllLiveRemoteAudio(fromUserGesture = false) {
@@ -7641,7 +7859,7 @@
                 if (meetAudioMixCtx && meetAudioMixCtx.state === 'suspended') meetAudioMixCtx.resume().catch(() => {});
             } catch (e) {}
             const pill = document.getElementById('liveAudioUnlockPill');
-            const audioEls = document.querySelectorAll('#liveVideoGrid audio[data-meet-audio]');
+            const audioEls = document.querySelectorAll('#liveRemoteAudioPool audio[data-meet-audio]');
             let blocked = false;
             audioEls.forEach(audioEl => {
                 try {
@@ -7660,7 +7878,7 @@
                     }
                 } catch (e) {}
             });
-            document.querySelectorAll('#liveVideoGrid video[data-meet-video]').forEach(vEl => {
+            document.querySelectorAll('#fullScreenLiveModal video[data-meet-video]').forEach(vEl => {
                 try {
                     vEl.muted = true;
                     if (vEl.srcObject) vEl.play().catch(() => {});
@@ -7670,10 +7888,48 @@
         }
         const unlockAllMeetRemoteAudio = unlockAllLiveRemoteAudio;
 
+        function bindMeetRemoteStream(remotePeerId, incomingStream) {
+            if (!incomingStream) return;
+            const prev = meetRemoteStreams.get(remotePeerId);
+            const combined = prev || new MediaStream();
+            const tracks = typeof incomingStream.getTracks === 'function' ? incomingStream.getTracks() : [];
+            tracks.forEach(tr => {
+                if (!combined.getTracks().some(t => t.id === tr.id)) {
+                    try { combined.addTrack(tr); } catch (e) {}
+                }
+                try {
+                    tr.addEventListener('unmute', () => {
+                        syncMeetVideoGrid();
+                        unlockAllMeetRemoteAudio();
+                    });
+                } catch (e) {}
+            });
+            meetRemoteStreams.set(remotePeerId, combined);
+            try {
+                if (typeof incomingStream.addEventListener === 'function') {
+                    incomingStream.addEventListener('addtrack', ev => {
+                        if (ev && ev.track && !combined.getTracks().some(t => t.id === ev.track.id)) {
+                            try { combined.addTrack(ev.track); } catch (e) {}
+                        }
+                        syncMeetVideoGrid();
+                        unlockAllMeetRemoteAudio();
+                    });
+                    incomingStream.addEventListener('removetrack', () => syncMeetVideoGrid());
+                }
+            } catch (e) {}
+            syncMeetVideoGrid();
+            unlockAllMeetRemoteAudio();
+        }
+
         function registerMeetCall(call) {
             const remotePeerId = call.peer;
             const prevCall = meetCalls.get(remotePeerId);
             if (prevCall && prevCall !== call) {
+                const prevPc = prevCall.peerConnection;
+                const prevHealthy = prevPc && prevPc.connectionState === 'connected' && meetRemoteStreams.has(remotePeerId);
+                if (prevHealthy) {
+                    // Mantém a conexão já estável e fecha duplicada recém-chegada apenas se colidiu simultaneamente
+                }
                 try { prevCall.close(); } catch (e) {}
             }
             meetCalls.set(remotePeerId, call);
@@ -7681,37 +7937,30 @@
             try {
                 const pc = call.peerConnection;
                 if (pc && typeof pc.addEventListener === 'function') {
+                    pc.addEventListener('track', ev => {
+                        if (ev && ev.streams && ev.streams[0]) {
+                            bindMeetRemoteStream(remotePeerId, ev.streams[0]);
+                        } else if (ev && ev.track) {
+                            bindMeetRemoteStream(remotePeerId, new MediaStream([ev.track]));
+                        }
+                    });
                     pc.addEventListener('connectionstatechange', () => {
                         if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
                             if (meetCalls.get(remotePeerId) === call) {
                                 meetCalls.delete(remotePeerId);
                                 meetRemoteStreams.delete(remotePeerId);
                                 syncMeetVideoGrid();
-                                setTimeout(maybeCallMeetPeers, 1200);
+                                setTimeout(maybeCallMeetPeers, 1000);
                             }
+                        } else if (pc.connectionState === 'connected') {
+                            syncMeetOutgoingTracks();
+                            unlockAllMeetRemoteAudio();
                         }
                     });
                 }
             } catch (e) {}
             call.on('stream', stream => {
-                meetRemoteStreams.set(remotePeerId, stream);
-                try {
-                    if (typeof stream.addEventListener === 'function') {
-                        stream.addEventListener('addtrack', () => {
-                            syncMeetVideoGrid();
-                            unlockAllMeetRemoteAudio();
-                        });
-                        stream.addEventListener('removetrack', () => syncMeetVideoGrid());
-                    }
-                    stream.getTracks().forEach(tr => {
-                        tr.addEventListener('unmute', () => {
-                            syncMeetVideoGrid();
-                            unlockAllMeetRemoteAudio();
-                        });
-                    });
-                } catch (e) {}
-                syncMeetVideoGrid();
-                unlockAllMeetRemoteAudio();
+                bindMeetRemoteStream(remotePeerId, stream);
             });
             call.on('close', () => {
                 if (meetCalls.get(remotePeerId) === call) {
@@ -7732,14 +7981,19 @@
         function maybeCallMeetPeers() {
             const inMeet = !document.getElementById('fullScreenLiveModal')?.classList.contains('hidden');
             if (!inMeet || !meetPeer || !meetPeerReady) return;
+            const allowFallback = Date.now() - meetFirstEnteredAt > 3500;
             onlineMembers()
                 .filter(m => m.isOnlineNow && (m.inMeet || m.inLive) && m.id !== getPresenceId() && m.peerId)
                 .forEach(m => {
                     const existing = meetCalls.get(m.peerId);
-                    if (existing && (!existing.peerConnection || existing.peerConnection.connectionState !== 'failed')) return;
-                    if (String(getPresenceId()) > String(m.id)) return;
+                    const hasRemoteStream = meetRemoteStreams.has(m.peerId);
+                    if (existing && (!existing.peerConnection || existing.peerConnection.connectionState !== 'failed')) {
+                        if (hasRemoteStream || existing.peerConnection?.connectionState === 'connected') return;
+                        if (Date.now() - (meetCallAttempts.get(m.peerId) || 0) < 9000) return;
+                    }
+                    if (!allowFallback && !leaderUnlocked && String(getPresenceId()) > String(m.id)) return;
                     const last = meetCallAttempts.get(m.peerId) || 0;
-                    if (Date.now() - last < 5000) return;
+                    if (Date.now() - last < 4500) return;
                     meetCallAttempts.set(m.peerId, Date.now());
                     try {
                         const call = meetPeer.call(m.peerId, getMeetOutgoingStream());
@@ -7759,94 +8013,106 @@
             }, 350);
         }
 
+        function createLiveRemoteTile(m, key, isPip) {
+            const tile = document.createElement('div');
+            tile.className = isPip ? 'meet-tile tiktok-guest-pip' : 'meet-tile';
+            tile.setAttribute('data-meet-peer', key);
+            tile.setAttribute('onclick', 'handleLiveTileClick(this)');
+            tile.innerHTML = `
+                <video data-meet-video="${escapeHtml(key)}" autoplay playsinline muted class="hidden meet-ultra-remote"></video>
+                <div data-meet-placeholder="${escapeHtml(key)}" class="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center">
+                    <div data-meet-avatar class="wa-avatar-pulse wa-pip-avatar w-20 h-20 rounded-full bg-[#1b1b26] text-gold border border-gold/30 text-xl font-black flex items-center justify-center shadow-2xl">?</div>
+                    <div>
+                        <div data-meet-title class="font-black text-white text-xs sm:text-sm truncate max-w-full"></div>
+                        <div data-meet-sub class="wa-pip-sub text-[11px] text-slate-400 mt-0.5"></div>
+                    </div>
+                </div>
+                <div class="absolute ${isPip ? 'left-1.5 bottom-1.5 px-2 py-0.5 text-[10px]' : 'left-3 top-16 px-2.5 py-1 text-[11px]'} rounded-full bg-black/70 backdrop-blur-md border border-white/15 font-bold text-white flex items-center gap-1.5 max-w-[90%] truncate">
+                    <span data-meet-voice class="wa-voice-bars hidden"><span></span><span></span><span></span></span>
+                    <span data-meet-label class="truncate"></span>
+                </div>`;
+            return tile;
+        }
+
+        function updateLiveRemoteTileDom(tile, m, key, isPip) {
+            if (!tile) return;
+            tile.className = 'meet-tile' + (isPip ? ' tiktok-guest-pip' : '') + (m.mic ? ' meet-speaking' : '');
+            const stream = meetRemoteStreams.get(key) || null;
+            const videoEl = tile.querySelector('[data-meet-video]');
+            const placeholderEl = tile.querySelector('[data-meet-placeholder]');
+            const avatarEl = tile.querySelector('[data-meet-avatar]');
+            const titleEl = tile.querySelector('[data-meet-title]');
+            const subEl = tile.querySelector('[data-meet-sub]');
+            const voiceEl = tile.querySelector('[data-meet-voice]');
+            const labelEl = tile.querySelector('[data-meet-label]');
+
+            if (avatarEl) {
+                avatarEl.textContent = memberInitials(m.name);
+                avatarEl.className = 'wa-avatar-pulse wa-pip-avatar w-20 h-20 rounded-full text-xl font-black flex items-center justify-center shadow-2xl ' + (m.isAdm ? 'bg-gradient-to-br from-[#F3E5AB] to-[#AA8220] text-obsidian' : 'bg-[#1b1b26] text-gold border border-gold/30');
+            }
+            if (titleEl) titleEl.textContent = m.name || 'Membro';
+            if (subEl) subEl.textContent = (m.isAdm ? 'ADM' : 'Convidado') + ' • ' + (m.device || 'Ao vivo');
+            if (voiceEl) voiceEl.classList.toggle('hidden', !m.mic);
+            if (labelEl) {
+                labelEl.textContent = isPip
+                    ? ((m.name || 'Convidado').split(' ')[0] + (m.screen ? ' 🖥️' : ''))
+                    : ((m.name || 'Membro') + (m.isAdm ? ' • ADM' : '') + (m.screen ? ' 🖥️' : '') + (m.hand ? ' ✋' : ''));
+            }
+
+            const hasLiveVideoTrack = Boolean(stream && stream.getVideoTracks().some(t => t.readyState === 'live'));
+            const hasRealVideo = hasLiveVideoTrack && Boolean(m.cam || m.screen || (videoEl && videoEl.videoWidth > 4));
+            if (videoEl) {
+                videoEl.muted = true;
+                videoEl.classList.toggle('hidden', !hasRealVideo);
+                videoEl.classList.toggle('meet-screen-video', Boolean(m.screen));
+                videoEl.classList.toggle('meet-ultra-remote', !m.screen);
+                if (hasLiveVideoTrack && stream) {
+                    if (videoEl.srcObject !== stream) videoEl.srcObject = stream;
+                    if (hasRealVideo && videoEl.paused) videoEl.play().catch(() => {});
+                } else if (videoEl.srcObject) {
+                    videoEl.srcObject = null;
+                }
+            }
+            if (placeholderEl) placeholderEl.classList.toggle('hidden', hasRealVideo);
+        }
+
         function syncLiveVideoGrid() {
             const grid = document.getElementById('liveVideoGrid');
+            const pipRail = document.getElementById('liveGuestPipRail');
+            const audioPool = document.getElementById('liveRemoteAudioPool');
             if (!grid) return;
+
             const inMeetMembers = onlineMembers().filter(m => m.isOnlineNow && (m.inMeet || m.inLive) && m.id !== getPresenceId());
-            const wanted = new Set(inMeetMembers.map(m => m.peerId || m.id));
-            grid.querySelectorAll('[data-meet-peer]').forEach(tile => {
-                if (!wanted.has(tile.getAttribute('data-meet-peer'))) tile.remove();
-            });
-            const totalCount = inMeetMembers.length + 1;
-            const localTile = document.getElementById('localLiveTile');
-            grid.classList.remove('wa-meet-solo', 'wa-meet-1on1', 'wa-meet-group', 'wa-meet-group-2', 'wa-meet-group-5plus');
-            if (totalCount === 1) {
-                grid.classList.add('wa-meet-solo');
-                meetStageSwapped = false;
-                meetPinnedPeerKey = null;
-            } else if (totalCount === 2) {
-                grid.classList.add('wa-meet-1on1');
-                meetPinnedPeerKey = null;
-            } else {
-                grid.classList.add('wa-meet-group');
-                if (totalCount === 2) grid.classList.add('wa-meet-group-2');
-                if (totalCount >= 5) grid.classList.add('wa-meet-group-5plus');
-            }
+            const wantedKeys = new Set(inMeetMembers.map(m => m.peerId || m.id));
 
-            if (localTile) {
-                localTile.classList.toggle('wa-meet-pip', totalCount === 2 && !meetStageSwapped);
-                localTile.classList.toggle('wa-meet-pinned', totalCount >= 3 && meetPinnedPeerKey === '__local__');
-            }
-
-            inMeetMembers.forEach(m => {
-                const key = m.peerId || m.id;
-                let tile = grid.querySelector(`[data-meet-peer="${CSS.escape(key)}"]`);
-                if (!tile) {
-                    tile = document.createElement('div');
-                    tile.className = 'meet-tile';
-                    tile.setAttribute('data-meet-peer', key);
-                    tile.setAttribute('onclick', 'handleLiveTileClick(this)');
-                    tile.innerHTML = `
-                        <audio data-meet-audio="${escapeHtml(key)}" autoplay playsinline class="hidden"></audio>
-                        <video data-meet-video="${escapeHtml(key)}" autoplay playsinline muted class="hidden meet-ultra-remote"></video>
-                        <div data-meet-placeholder="${escapeHtml(key)}" class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center pb-28">
-                            <div data-meet-avatar class="wa-avatar-pulse wa-pip-avatar w-24 h-24 rounded-full bg-[#1b1b26] text-gold border border-gold/30 text-2xl font-black flex items-center justify-center shadow-2xl">?</div>
-                            <div>
-                                <div data-meet-title class="font-black text-white text-base sm:text-lg"></div>
-                                <div data-meet-sub class="wa-pip-sub text-xs text-slate-400 mt-0.5"></div>
-                            </div>
-                        </div>
-                        <div class="absolute left-3 top-16 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/10 text-[11px] font-bold text-white flex items-center gap-1.5 max-w-[68%] truncate">
-                            <span data-meet-voice class="wa-voice-bars hidden"><span></span><span></span><span></span></span>
-                            <span data-meet-label class="truncate"></span>
-                        </div>
-                        <div data-meet-micbadge class="hidden"></div>`;
-                    grid.appendChild(tile);
-                }
-
-                tile.classList.toggle('wa-meet-pip', totalCount === 2 && meetStageSwapped);
-                tile.classList.toggle('wa-meet-pinned', totalCount >= 3 && meetPinnedPeerKey === key);
-                tile.classList.toggle('meet-speaking', Boolean(m.mic));
-
-                const stream = meetRemoteStreams.get(key) || null;
-                const audioEl = tile.querySelector('[data-meet-audio]');
-                const videoEl = tile.querySelector('[data-meet-video]');
-                const placeholderEl = tile.querySelector('[data-meet-placeholder]');
-                const avatarEl = tile.querySelector('[data-meet-avatar]');
-                const titleEl = tile.querySelector('[data-meet-title]');
-                const subEl = tile.querySelector('[data-meet-sub]');
-                const voiceEl = tile.querySelector('[data-meet-voice]');
-                const labelEl = tile.querySelector('[data-meet-label]');
-                const micBadgeEl = tile.querySelector('[data-meet-micbadge]');
-
-                if (avatarEl) {
-                    avatarEl.textContent = memberInitials(m.name);
-                    avatarEl.className = 'wa-avatar-pulse wa-pip-avatar w-24 h-24 rounded-full text-2xl font-black flex items-center justify-center shadow-2xl ' + (m.isAdm ? 'bg-gradient-to-br from-[#F3E5AB] to-[#AA8220] text-obsidian' : 'bg-[#1b1b26] text-gold border border-gold/30');
-                }
-                if (titleEl) titleEl.textContent = m.name || 'Membro';
-                if (subEl) subEl.textContent = (m.isAdm ? 'ADM' : 'Membro') + ' • ' + (m.device || 'Ao vivo');
-                if (voiceEl) voiceEl.classList.toggle('hidden', !m.mic);
-                if (labelEl) labelEl.textContent = (m.name || 'Membro') + (m.isAdm ? ' • ADM' : '') + (m.screen ? ' 🖥️' : '') + (m.hand ? ' ✋' : '');
-                if (micBadgeEl) {
-                    micBadgeEl.className = 'hidden';
-                }
-
-                if (audioEl) {
+            // 1. Mantém elementos <audio> persistentes no #liveRemoteAudioPool (nunca destrói ao reorganizar a tela!)
+            if (audioPool) {
+                audioPool.querySelectorAll('audio[data-meet-audio]').forEach(el => {
+                    if (!wantedKeys.has(el.getAttribute('data-meet-audio'))) {
+                        try { el.pause(); el.srcObject = null; } catch (e) {}
+                        el.remove();
+                    }
+                });
+                inMeetMembers.forEach(m => {
+                    const key = m.peerId || m.id;
+                    let audioEl = audioPool.querySelector(`audio[data-meet-audio="${CSS.escape(key)}"]`);
+                    if (!audioEl) {
+                        audioEl = document.createElement('audio');
+                        audioEl.setAttribute('data-meet-audio', key);
+                        audioEl.autoplay = true;
+                        audioEl.playsInline = true;
+                        audioPool.appendChild(audioEl);
+                    }
                     audioEl.muted = false;
                     audioEl.volume = 1;
-                    if (stream) {
-                        if (audioEl.srcObject !== stream) {
-                            audioEl.srcObject = stream;
+                    const stream = meetRemoteStreams.get(key) || null;
+                    const audioTracks = stream ? stream.getAudioTracks().filter(t => t.readyState === 'live') : [];
+                    if (audioTracks.length) {
+                        const existingStream = audioEl.srcObject;
+                        const existingIds = existingStream ? existingStream.getAudioTracks().map(t => t.id).join(',') : '';
+                        const nextIds = audioTracks.map(t => t.id).join(',');
+                        if (existingIds !== nextIds) {
+                            audioEl.srcObject = new MediaStream(audioTracks);
                         }
                         if (audioEl.paused) {
                             const playPromise = audioEl.play();
@@ -7861,24 +8127,93 @@
                     } else if (audioEl.srcObject) {
                         audioEl.srcObject = null;
                     }
-                }
+                });
+            }
 
-                const hasLiveVideoTrack = Boolean(stream && stream.getVideoTracks().some(t => t.readyState === 'live'));
-                const hasRealVideo = hasLiveVideoTrack && Boolean(m.cam || m.screen || (videoEl && videoEl.videoWidth > 4));
-                if (videoEl) {
-                    videoEl.muted = true;
-                    videoEl.classList.toggle('hidden', !hasRealVideo);
-                    videoEl.classList.toggle('meet-screen-video', Boolean(m.screen));
-                    videoEl.classList.toggle('meet-ultra-remote', !m.screen);
-                    if (hasLiveVideoTrack && stream) {
-                        if (videoEl.srcObject !== stream) videoEl.srcObject = stream;
-                        if (hasRealVideo && videoEl.paused) videoEl.play().catch(() => {});
-                    } else if (videoEl.srcObject) {
-                        videoEl.srcObject = null;
-                    }
+            // 2. Banner de quem está falando com o microfone ligado na Live
+            const speakers = inMeetMembers.filter(m => m.mic).map(m => (m.name || 'Membro').split(' ')[0]);
+            const speakBanner = document.getElementById('liveSpeakingBanner');
+            const speakText = document.getElementById('liveSpeakingBannerText');
+            if (speakBanner && speakText) {
+                if (speakers.length) {
+                    speakText.textContent = 'Falando: ' + speakers.slice(0, 3).join(', ');
+                    speakBanner.classList.remove('hidden');
+                } else {
+                    speakBanner.classList.add('hidden');
                 }
-                if (placeholderEl) placeholderEl.classList.toggle('hidden', hasRealVideo);
+            }
+
+            // 3. Decide quem fica na Tela Principal (sem quebrar em grade!) vs Janelinhas estilo TikTok (#liveGuestPipRail)
+            const localCamOn = Boolean(meetCamStream && meetCamStream.getVideoTracks().some(t => t.readyState === 'live'));
+            const localScreenOn = Boolean(meetScreenStream && meetScreenStream.getVideoTracks().some(t => t.readyState === 'live'));
+            const localHasVideo = localCamOn || localScreenOn;
+            const admMember = inMeetMembers.find(m => m.isAdm);
+
+            let mainKey = '__local__';
+            if (meetPinnedPeerKey === '__local__') {
+                mainKey = '__local__';
+            } else if (meetPinnedPeerKey && wantedKeys.has(meetPinnedPeerKey)) {
+                mainKey = meetPinnedPeerKey;
+            } else if (!leaderUnlocked && admMember && !localScreenOn) {
+                // Cliente assistindo a Live: ADM fica na tela principal, e câmera do cliente abre em janelinha estilo TikTok!
+                mainKey = admMember.peerId || admMember.id;
+            } else {
+                mainKey = '__local__';
+            }
+
+            // Limpa tiles remotos obsoletos
+            document.querySelectorAll('#liveVideoGrid [data-meet-peer], #liveGuestPipRail [data-meet-peer]').forEach(tile => {
+                if (!wantedKeys.has(tile.getAttribute('data-meet-peer'))) tile.remove();
             });
+
+            grid.className = 'wa-meet-solo flex-1 min-h-0';
+            const localTile = document.getElementById('localLiveTile');
+            if (localTile) {
+                if (mainKey === '__local__') {
+                    localTile.className = 'meet-tile';
+                    localTile.classList.remove('hidden');
+                    if (localTile.parentElement !== grid) grid.appendChild(localTile);
+                } else if (localHasVideo && pipRail) {
+                    localTile.className = 'meet-tile tiktok-guest-pip';
+                    localTile.classList.remove('hidden');
+                    if (localTile.parentElement !== pipRail) pipRail.appendChild(localTile);
+                } else {
+                    // Cliente sem câmera assistindo o ADM na tela principal: mantém #localLiveTile oculto sem atrapalhar o palco
+                    localTile.classList.add('hidden');
+                    if (localTile.parentElement !== grid) grid.appendChild(localTile);
+                }
+            }
+
+            let pipCount = (localTile && localTile.parentElement === pipRail && !localTile.classList.contains('hidden')) ? 1 : 0;
+
+            inMeetMembers.forEach(m => {
+                const key = m.peerId || m.id;
+                const isMain = key === mainKey;
+                const stream = meetRemoteStreams.get(key) || null;
+                const hasLiveVid = Boolean(stream && stream.getVideoTracks().some(t => t.readyState === 'live'));
+                const wantsGuestPip = !isMain && Boolean(m.cam || m.screen || hasLiveVid);
+
+                let tile = document.querySelector(`#liveVideoGrid [data-meet-peer="${CSS.escape(key)}"], #liveGuestPipRail [data-meet-peer="${CSS.escape(key)}"]`);
+
+                if (isMain) {
+                    if (!tile) tile = createLiveRemoteTile(m, key, false);
+                    if (tile.parentElement !== grid) grid.appendChild(tile);
+                    updateLiveRemoteTileDom(tile, m, key, false);
+                } else if (wantsGuestPip && pipRail) {
+                    if (!tile) tile = createLiveRemoteTile(m, key, true);
+                    if (tile.parentElement !== pipRail) pipRail.appendChild(tile);
+                    updateLiveRemoteTileDom(tile, m, key, true);
+                    pipCount += 1;
+                } else if (tile) {
+                    tile.remove();
+                }
+            });
+
+            if (pipRail) {
+                pipRail.classList.toggle('hidden', pipCount === 0);
+            }
+
+            const totalCount = inMeetMembers.length + 1;
             const countEl = document.getElementById('liveParticipantCount');
             if (countEl) countEl.textContent = String(totalCount);
         }
@@ -8054,6 +8389,7 @@
                 if (!meetScreenStream) showLocalMeetStream(null, false);
                 syncMeetControls();
                 syncMeetOutgoingTracks();
+                syncMeetVideoGrid();
                 publishPresence('ONLINE');
                 return;
             }
@@ -8143,7 +8479,8 @@
             appendLiveChat(chat.name || 'Membro', chat.text || '', chat.time);
             const chatPanel = document.getElementById('liveChatPanel');
             const sidebar = document.getElementById('liveSidebar');
-            const chatVisible = chatPanel && !chatPanel.classList.contains('hidden') && sidebar?.classList.contains('live-sidebar-open');
+            const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024;
+            const chatVisible = chatPanel && !chatPanel.classList.contains('hidden') && (isDesktop || sidebar?.classList.contains('live-sidebar-open'));
             if (!chatVisible) {
                 meetChatUnread += 1;
                 const badge = document.getElementById('liveChatUnreadBadge');
@@ -8323,7 +8660,10 @@
             const outside = members.filter(m => !m.inMeet && !m.inLive);
             meetParticipants = inRoom;
             const countEl = document.getElementById('liveParticipantCount');
-            if (countEl) countEl.textContent = String(Math.max(inRoom.length, 1));
+            const sidebarCountEl = document.getElementById('liveSidebarViewerCount');
+            const viewerTotal = String(Math.max(inRoom.length, 1));
+            if (countEl) countEl.textContent = viewerTotal;
+            if (sidebarCountEl) sidebarCountEl.textContent = viewerTotal;
             if (listEl) {
                 listEl.innerHTML = inRoom.length
                     ? inRoom.map(m => meetMemberRow(m, true)).join('')
