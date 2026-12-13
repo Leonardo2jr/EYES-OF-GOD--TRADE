@@ -2158,6 +2158,19 @@
                     </div>
                 </div>
 
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="salaZapCallMeBotKeyInput" class="text-[10px] font-black uppercase tracking-wider text-emerald-200">Chave IA Zap (envio automático sem você mandar)</label>
+                        <a href="https://api.whatsapp.com/send?phone=34644718199&text=I%20allow%20callmebot%20to%20send%20me%20messages" target="_blank" rel="noopener noreferrer"
+                           class="text-[10px] font-black text-gold-light underline hover:text-white shrink-0">
+                            Pegar chave grátis (30s)
+                        </a>
+                    </div>
+                    <input type="text" id="salaZapCallMeBotKeyInput" maxlength="64" placeholder="Cole sua CallMeBot API Key (ex.: 1234567)"
+                           oninput="syncSalaZapCallMeBotDraft()"
+                           class="w-full min-h-[40px] rounded-xl bg-black/45 border border-white/15 focus:border-emerald-300 px-3 text-xs font-mono text-white placeholder-slate-500 focus:outline-none">
+                </div>
+
                 <div class="flex gap-2">
                     <button type="button" id="salaZapToggleBtn" onclick="toggleSalaZapRobot()"
                             class="flex-1 min-h-[46px] rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:brightness-110 text-obsidian text-xs font-black uppercase tracking-wide cursor-pointer shadow-lg transition flex items-center justify-center gap-2">
@@ -2166,35 +2179,31 @@
                     </button>
                     <button type="button" onclick="testSalaZapSignal()"
                             class="min-h-[46px] px-3.5 rounded-xl bg-black/45 hover:bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 text-xs font-black uppercase cursor-pointer transition">
-                        Testar
+                        Testar IA
                     </button>
                 </div>
 
                 <div id="salaZapFeedback" class="rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-[11px] leading-snug text-slate-200">
-                    Digite seu número, escolha <b>Comum</b> ou <b>Business</b> e ative o robô para receber os sinais no seu Zap.
+                    Digite seu número, escolha <b>Comum</b> ou <b>Business</b> e ative o robô para a IA salvar seu número e enviar os sinais automaticamente.
                 </div>
 
-                <div id="salaZapLastSignalBox" class="hidden rounded-2xl bg-emerald-500/12 border border-emerald-400/40 p-3 space-y-2">
+                <div id="salaZapLastSignalBox" class="hidden rounded-2xl bg-emerald-500/12 border border-emerald-400/40 p-3 space-y-1.5">
                     <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
-                        <span class="font-black text-emerald-300 uppercase">Último sinal pronto para o Zap</span>
+                        <span class="font-black text-emerald-300 uppercase">Último sinal disparado pela IA</span>
                         <span id="salaZapLastSignalTime" class="text-slate-300">--:--</span>
                     </div>
                     <div id="salaZapLastSignalSummary" class="text-xs font-bold text-white"></div>
-                    <a id="salaZapOpenLinkBtn" href="#" target="_blank" rel="noopener noreferrer"
-                       class="w-full min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian text-xs font-black uppercase flex items-center justify-center gap-2 cursor-pointer transition">
-                        <i class="fa-brands fa-whatsapp text-sm"></i>
-                        <span>Abrir &amp; Enviar no WhatsApp</span>
-                    </a>
+                    <div id="salaZapLastSignalDelivery" class="text-[11px] text-emerald-200/90"></div>
                 </div>
 
                 <details class="rounded-xl bg-black/30 border border-white/10 px-3 py-2 text-[11px] text-slate-300">
-                    <summary class="cursor-pointer font-bold text-emerald-200 select-none">Envio automático em 2º plano via Webhook/API (opcional)</summary>
+                    <summary class="cursor-pointer font-bold text-emerald-200 select-none">Gateway / Webhook Zap (Evolution / Z-API / Próprio)</summary>
                     <div class="mt-2 space-y-2">
-                        <input type="url" id="salaZapWebhookInput" placeholder="URL Webhook Zap (Evolution / Z-API / próprio)"
+                        <input type="url" id="salaZapWebhookInput" placeholder="URL Webhook / API WhatsApp (POST JSON)"
                                oninput="syncSalaZapWebhookDraft()"
                                class="w-full min-h-[38px] rounded-lg bg-black/50 border border-white/15 px-2.5 text-[11px] font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
                         <p class="text-[10px] text-slate-400 leading-relaxed">
-                            Sem Webhook, o robô abre seu <b>WhatsApp Comum</b> ou <b>WhatsApp Business</b> com o sinal pronto para enviar (ou pelo botão acima se o navegador segurar pop-up). Com Webhook/API, dispara 100% automático.
+                            Para a <b>IA enviar direto no seu número</b> sem você precisar mandar mensagem para si mesmo, use sua <b>Chave CallMeBot grátis</b> acima ou conecte a URL da sua API WhatsApp (Evolution, Z-API ou servidor próprio).
                         </p>
                     </div>
                 </details>
@@ -6228,7 +6237,8 @@
         // ----- SALA ZAP (Robô de Sinais para WhatsApp Comum & Business) -----
         const SALA_ZAP_STORAGE_KEY = 'duo_trader_sala_zap_v1';
         const SALA_ZAP_DEDUP_KEY = 'duo_trader_sala_zap_dedup_v1';
-        let salaZapConfig = { enabled: false, phoneRaw: '', phoneDigits: '', appType: 'common', webhookUrl: '' };
+        const BACKEND_SALA_ZAP_SUBS_TOPIC = 'duo_trader_sala_zap_subs_v1';
+        let salaZapConfig = { enabled: false, phoneRaw: '', phoneDigits: '', appType: 'common', callMeBotKey: '', webhookUrl: '' };
 
         function normalizeSalaZapPhone(raw) {
             let digits = String(raw || '').replace(/\D/g, '');
@@ -6247,6 +6257,7 @@
                         phoneRaw: String(parsed.phoneRaw || ''),
                         phoneDigits: normalizeSalaZapPhone(parsed.phoneDigits || parsed.phoneRaw || ''),
                         appType: parsed.appType === 'business' ? 'business' : 'common',
+                        callMeBotKey: String(parsed.callMeBotKey || '').trim(),
                         webhookUrl: String(parsed.webhookUrl || '').trim()
                     };
                 }
@@ -6255,6 +6266,31 @@
         }
         function saveSalaZapConfig() {
             try { localStorage.setItem(SALA_ZAP_STORAGE_KEY, JSON.stringify(salaZapConfig)); } catch (e) {}
+            syncSalaZapConfigToSw();
+        }
+        async function syncSalaZapConfigToSw() {
+            try {
+                if ('serviceWorker' in navigator) {
+                    const reg = await navigator.serviceWorker.ready;
+                    if (reg && reg.active) {
+                        reg.active.postMessage({
+                            type: 'DUO_SET_SALA_ZAP_CONFIG',
+                            config: {
+                                enabled: !!salaZapConfig.enabled,
+                                phoneDigits: salaZapConfig.phoneDigits,
+                                appType: salaZapConfig.appType,
+                                callMeBotKey: salaZapConfig.callMeBotKey,
+                                webhookUrl: salaZapConfig.webhookUrl
+                            }
+                        });
+                    }
+                    if (salaZapConfig.enabled && reg && 'periodicSync' in reg) {
+                        try {
+                            await reg.periodicSync.register('duo-strong-signal-scan', { minInterval: 15 * 60 * 1000 });
+                        } catch (e) {}
+                    }
+                }
+            } catch (e) {}
         }
         function buildSalaZapSignalText(signal) {
             const side = String(signal.side || signal.direction || 'COMPRA').toUpperCase();
@@ -6276,22 +6312,15 @@
                 if (signal.tp2) lines.push(`🏆 *TP2:* ${formatPrice(signal.tp2)}`);
             }
             lines.push('━━━━━━━━━━━━━━━━━━━━');
-            lines.push('_Enviado pelo Robô de Sinais DUO TRADER_');
+            lines.push('_Enviado automaticamente pela IA DUO TRADER_');
             return lines.join('\n');
         }
-        function buildSalaZapUrl(phoneDigits, appType, messageText) {
-            const digits = normalizeSalaZapPhone(phoneDigits);
-            const encoded = encodeURIComponent(String(messageText || ''));
-            const webFallback = `https://api.whatsapp.com/send?phone=${digits}&text=${encoded}`;
-            const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
-            if (/Android/i.test(ua)) {
-                const pkg = appType === 'business' ? 'com.whatsapp.w4b' : 'com.whatsapp';
-                return `intent://send?phone=${digits}&text=${encoded}#Intent;scheme=whatsapp;package=${pkg};S.browser_fallback_url=${encodeURIComponent(webFallback)};end`;
-            }
-            return webFallback;
+        function hasSalaZapAutoSender() {
+            return Boolean(salaZapConfig.callMeBotKey || (salaZapConfig.webhookUrl && /^https?:\/\//i.test(salaZapConfig.webhookUrl)));
         }
         function syncSalaZapUi() {
             const phoneInp = document.getElementById('salaZapPhoneInput');
+            const keyInp = document.getElementById('salaZapCallMeBotKeyInput');
             const whInp = document.getElementById('salaZapWebhookInput');
             const commonBtn = document.getElementById('salaZapTypeCommonBtn');
             const bizBtn = document.getElementById('salaZapTypeBusinessBtn');
@@ -6302,6 +6331,7 @@
             const fb = document.getElementById('salaZapFeedback');
 
             if (phoneInp && !phoneInp.value && salaZapConfig.phoneRaw) phoneInp.value = salaZapConfig.phoneRaw;
+            if (keyInp && !keyInp.value && salaZapConfig.callMeBotKey) keyInp.value = salaZapConfig.callMeBotKey;
             if (whInp && !whInp.value && salaZapConfig.webhookUrl) whInp.value = salaZapConfig.webhookUrl;
 
             const activeTypeClass = 'min-h-[42px] rounded-xl border-2 border-emerald-400 bg-emerald-500/20 text-emerald-100 text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition';
@@ -6310,6 +6340,7 @@
             if (bizBtn) bizBtn.className = salaZapConfig.appType === 'business' ? activeTypeClass : idleTypeClass;
 
             const isOn = !!salaZapConfig.enabled && salaZapConfig.phoneDigits.length >= 10;
+            const autoReady = hasSalaZapAutoSender();
             if (toggleLabel) toggleLabel.textContent = isOn ? 'ROBÔ ZAP ATIVO • DESLIGAR' : 'ATIVAR ROBÔ ZAP';
             if (toggleBtn) {
                 toggleBtn.className = isOn
@@ -6325,14 +6356,19 @@
             if (dot) dot.classList.toggle('hidden', !isOn);
             if (fb) {
                 const labelApp = salaZapConfig.appType === 'business' ? 'WhatsApp Business' : 'WhatsApp Comum';
-                fb.innerHTML = isOn
-                    ? `✅ <b>Robô ativo!</b> Novos sinais serão enviados para <b>+${escapeHtml(salaZapConfig.phoneDigits)}</b> (${labelApp})${salaZapConfig.webhookUrl ? ' via Webhook automático + link direto' : ''}.`
-                    : 'Digite seu número, escolha <b>Comum</b> ou <b>Business</b> e ative o robô para receber os sinais no seu Zap.';
+                if (!isOn) {
+                    fb.innerHTML = 'Digite seu número, escolha <b>Comum</b> ou <b>Business</b> e ative o robô para a IA salvar seu número e enviar os sinais automaticamente.';
+                } else if (autoReady) {
+                    fb.innerHTML = `✅ <b>Número salvo (+${escapeHtml(salaZapConfig.phoneDigits)}) • ${labelApp}!</b> A IA está enviando os sinais automaticamente para o seu WhatsApp sem você precisar mandar nada.`;
+                } else {
+                    fb.innerHTML = `✅ <b>Número salvo (+${escapeHtml(salaZapConfig.phoneDigits)}) • ${labelApp}!</b> Para a IA mandar direto no seu Zap sem você precisar enviar para si mesmo, clique em <b>Pegar chave grátis (30s)</b> acima e cole a chave recebida.`;
+                }
             }
         }
         function initSalaZapUi() {
             loadSalaZapConfig();
             syncSalaZapUi();
+            syncSalaZapConfigToSw();
             if (salaZapConfig.enabled && salaZapConfig.phoneDigits.length >= 10) {
                 if (typeof duoAiActive !== 'undefined' && !duoAiActive && typeof toggleDuoAiEngine === 'function') {
                     toggleDuoAiEngine();
@@ -6359,6 +6395,11 @@
             saveSalaZapConfig();
             syncSalaZapUi();
         }
+        function syncSalaZapCallMeBotDraft() {
+            salaZapConfig.callMeBotKey = String(document.getElementById('salaZapCallMeBotKeyInput')?.value || '').trim();
+            saveSalaZapConfig();
+            syncSalaZapUi();
+        }
         function syncSalaZapWebhookDraft() {
             salaZapConfig.webhookUrl = String(document.getElementById('salaZapWebhookInput')?.value || '').trim();
             saveSalaZapConfig();
@@ -6369,55 +6410,80 @@
             saveSalaZapConfig();
             syncSalaZapUi();
         }
-        function deliverSalaZapSignal(signal, allowWindowOpen = true) {
-            if (!salaZapConfig.phoneDigits || salaZapConfig.phoneDigits.length < 10) return false;
+        async function deliverSalaZapSignal(signal) {
+            if (!salaZapConfig.phoneDigits || salaZapConfig.phoneDigits.length < 10) return { sent: false, reason: 'no_phone' };
             const text = buildSalaZapSignalText(signal);
-            const url = buildSalaZapUrl(salaZapConfig.phoneDigits, salaZapConfig.appType, text);
             const horario = formatSignalHorarioBrt(signal.horario || signal.time);
+            let sentByAuto = false;
 
+            // 1) Envio automático pela IA via CallMeBot (direto para WhatsApp Comum ou Business)
+            if (salaZapConfig.callMeBotKey) {
+                const callUrl = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(salaZapConfig.phoneDigits)}&text=${encodeURIComponent(text)}&apikey=${encodeURIComponent(salaZapConfig.callMeBotKey)}`;
+                try {
+                    await fetch(callUrl, { method: 'GET', mode: 'no-cors' });
+                    sentByAuto = true;
+                } catch (e) {}
+            }
+
+            // 2) Envio automático pela IA via Webhook / API WhatsApp (Evolution, Z-API, servidor próprio)
+            if (salaZapConfig.webhookUrl && /^https?:\/\//i.test(salaZapConfig.webhookUrl)) {
+                try {
+                    const resp = await fetch(salaZapConfig.webhookUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            source: 'DUO_TRADER_SALA_ZAP',
+                            phone: salaZapConfig.phoneDigits,
+                            number: salaZapConfig.phoneDigits,
+                            appType: salaZapConfig.appType,
+                            message: text,
+                            text: text,
+                            signal: {
+                                asset: signal.asset,
+                                side: signal.side,
+                                horario,
+                                score: signal.score,
+                                price: signal.price,
+                                stop: signal.stop,
+                                tp1: signal.tp1,
+                                tp2: signal.tp2
+                            },
+                            timestamp: Date.now()
+                        })
+                    });
+                    if (resp && resp.ok) sentByAuto = true;
+                } catch (e) {}
+            }
+
+            // Atualiza resumo na janela transparente (sem abrir wa.me para o próprio usuário!)
             const box = document.getElementById('salaZapLastSignalBox');
             const timeEl = document.getElementById('salaZapLastSignalTime');
             const sumEl = document.getElementById('salaZapLastSignalSummary');
-            const linkBtn = document.getElementById('salaZapOpenLinkBtn');
+            const delivEl = document.getElementById('salaZapLastSignalDelivery');
             if (box) box.classList.remove('hidden');
             if (timeEl) timeEl.textContent = horario;
             if (sumEl) sumEl.textContent = `${signal.asset || 'XAU/USD'} • ${signal.side || 'COMPRA'} • Score ${signal.score || 80}/100`;
-            if (linkBtn) {
-                linkBtn.href = url;
-                const span = linkBtn.querySelector('span');
-                if (span) span.textContent = `Enviar no ${salaZapConfig.appType === 'business' ? 'WhatsApp Business' : 'WhatsApp Comum'}`;
+            if (delivEl) {
+                delivEl.textContent = sentByAuto
+                    ? `Enviado automaticamente pela IA para +${salaZapConfig.phoneDigits} (${salaZapConfig.appType === 'business' ? 'Business' : 'Comum'}).`
+                    : `Sinal registrado! Adicione a Chave CallMeBot (30s) ou Webhook para entrega automática no WhatsApp.`;
             }
 
-            if (salaZapConfig.webhookUrl && /^https?:\/\//i.test(salaZapConfig.webhookUrl)) {
-                fetch(salaZapConfig.webhookUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        source: 'DUO_TRADER_SALA_ZAP',
-                        phone: salaZapConfig.phoneDigits,
-                        appType: salaZapConfig.appType,
-                        message: text,
-                        signal: {
-                            asset: signal.asset,
-                            side: signal.side,
-                            horario,
-                            score: signal.score,
-                            price: signal.price,
-                            stop: signal.stop,
-                            tp1: signal.tp1,
-                            tp2: signal.tp2
-                        },
-                        timestamp: Date.now()
-                    })
-                }).catch(() => {});
+            if (!sentByAuto && typeof dispatchPhoneSignalNotification === 'function' && 'Notification' in window && Notification.permission === 'granted') {
+                dispatchPhoneSignalNotification({
+                    asset: signal.asset || 'XAU/USD',
+                    side: signal.side || 'COMPRA',
+                    horario,
+                    score: signal.score || 80,
+                    priceText: signal.price ? formatPrice(signal.price) : '',
+                    footer: `SALA ZAP +${salaZapConfig.phoneDigits} • ${salaZapConfig.appType === 'business' ? 'Business' : 'Comum'}`,
+                    tag: 'duo-salazap-' + (signal.asset || 'XAU')
+                });
             }
 
-            if (allowWindowOpen) {
-                try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) {}
-            }
-            return true;
+            return { sent: sentByAuto, reason: sentByAuto ? 'auto_sent' : 'missing_gateway' };
         }
-        function toggleSalaZapRobot() {
+        async function toggleSalaZapRobot() {
             const raw = String(document.getElementById('salaZapPhoneInput')?.value || salaZapConfig.phoneRaw || '');
             const digits = normalizeSalaZapPhone(raw);
             if (!salaZapConfig.enabled && digits.length < 10) {
@@ -6428,37 +6494,66 @@
             }
             salaZapConfig.phoneRaw = raw;
             salaZapConfig.phoneDigits = digits;
+            salaZapConfig.callMeBotKey = String(document.getElementById('salaZapCallMeBotKeyInput')?.value || salaZapConfig.callMeBotKey || '').trim();
+            salaZapConfig.webhookUrl = String(document.getElementById('salaZapWebhookInput')?.value || salaZapConfig.webhookUrl || '').trim();
             salaZapConfig.enabled = !salaZapConfig.enabled;
             saveSalaZapConfig();
             syncSalaZapUi();
 
             if (salaZapConfig.enabled) {
+                if (typeof backendPublish === 'function') {
+                    backendPublish(BACKEND_SALA_ZAP_SUBS_TOPIC, {
+                        phone: salaZapConfig.phoneDigits,
+                        appType: salaZapConfig.appType,
+                        enabled: true,
+                        ts: Date.now()
+                    }).catch(() => {});
+                }
                 if (typeof duoAiActive !== 'undefined' && !duoAiActive && typeof toggleDuoAiEngine === 'function') {
                     toggleDuoAiEngine();
                 }
-                const sample = (typeof lastXauTechnicalAnalysis !== 'undefined' && lastXauTechnicalAnalysis && lastXauTechnicalAnalysis.valid)
-                    ? lastXauTechnicalAnalysis
-                    : { asset: 'XAU/USD', side: 'COMPRA', score: 84, price: 2658.4, stop: 2651.2, tp1: 2670.0, time: formatSignalHorarioBrt() };
-                deliverSalaZapSignal(sample, true);
+                if ('Notification' in window && Notification.permission === 'default') {
+                    try { await Notification.requestPermission(); } catch (e) {}
+                }
+                if (hasSalaZapAutoSender()) {
+                    const sample = (typeof lastXauTechnicalAnalysis !== 'undefined' && lastXauTechnicalAnalysis && lastXauTechnicalAnalysis.valid)
+                        ? lastXauTechnicalAnalysis
+                        : { asset: 'XAU/USD', side: 'COMPRA', score: 84, price: 2658.4, stop: 2651.2, tp1: 2670.0, time: formatSignalHorarioBrt() };
+                    await deliverSalaZapSignal(sample);
+                }
             }
         }
-        function testSalaZapSignal() {
+        async function testSalaZapSignal() {
             const raw = String(document.getElementById('salaZapPhoneInput')?.value || salaZapConfig.phoneRaw || '');
             const digits = normalizeSalaZapPhone(raw);
             if (digits.length < 10) {
                 const fb = document.getElementById('salaZapFeedback');
-                if (fb) fb.innerHTML = '⚠️ Digite o número do WhatsApp com <b>DDD</b> para testar o envio.';
+                if (fb) fb.innerHTML = '⚠️ Digite o número do WhatsApp com <b>DDD</b> para testar.';
                 document.getElementById('salaZapPhoneInput')?.focus();
                 return;
             }
             salaZapConfig.phoneRaw = raw;
             salaZapConfig.phoneDigits = digits;
+            salaZapConfig.callMeBotKey = String(document.getElementById('salaZapCallMeBotKeyInput')?.value || salaZapConfig.callMeBotKey || '').trim();
+            salaZapConfig.webhookUrl = String(document.getElementById('salaZapWebhookInput')?.value || salaZapConfig.webhookUrl || '').trim();
             saveSalaZapConfig();
+
+            if (!hasSalaZapAutoSender()) {
+                const fb = document.getElementById('salaZapFeedback');
+                if (fb) fb.innerHTML = '⚠️ Número salvo! Para a IA mandar direto no seu Zap sem você precisar enviar para si mesmo, toque em <b>Pegar chave grátis (30s)</b> acima e cole sua <b>Chave API</b> (ou configure um Webhook).';
+                document.getElementById('salaZapCallMeBotKeyInput')?.focus();
+                return;
+            }
+
             const sample = (typeof lastXauTechnicalAnalysis !== 'undefined' && lastXauTechnicalAnalysis && lastXauTechnicalAnalysis.price)
                 ? { ...lastXauTechnicalAnalysis, side: (lastXauTechnicalAnalysis.side === 'VENDA' ? 'VENDA' : 'COMPRA') }
                 : { asset: 'XAU/USD', side: 'COMPRA', score: 86, price: 2658.4, stop: 2651.2, tp1: 2670.0 };
-            deliverSalaZapSignal(sample, true);
+            const res = await deliverSalaZapSignal(sample);
             syncSalaZapUi();
+            const fb = document.getElementById('salaZapFeedback');
+            if (fb && res.sent) {
+                fb.innerHTML = `✅ <b>Mensagem de teste disparada pela IA</b> para <b>+${escapeHtml(salaZapConfig.phoneDigits)}</b> (${salaZapConfig.appType === 'business' ? 'Business' : 'Comum'})! Confira seu WhatsApp.`;
+            }
         }
         function maybeSalaZapSignal(analysis) {
             if (!hasEnteredSite) return;
@@ -6484,7 +6579,7 @@
                 localStorage.setItem(SALA_ZAP_DEDUP_KEY, JSON.stringify({ keys: keys.slice(-30), lastAt: Date.now() }));
             } catch (e) {}
 
-            deliverSalaZapSignal({ ...analysis, side }, true);
+            deliverSalaZapSignal({ ...analysis, side });
         }
 
         // ----- Agenda pública -----
