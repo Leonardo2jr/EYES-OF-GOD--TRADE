@@ -7090,13 +7090,20 @@
                     showMsg('Este e-mail não está autorizado como ADM no Supabase.');
                     return;
                 }
+                const redirectTo = (window.location && window.location.origin && /^https?:/i.test(window.location.origin))
+                    ? (window.location.origin + window.location.pathname)
+                    : undefined;
                 const res = await fetch(SUPABASE_URL + '/auth/v1/otp', {
                     method: 'POST',
                     headers: {
                         'apikey': SUPABASE_PUBLISHABLE_KEY,
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ email, create_user: false })
+                    body: JSON.stringify({
+                        email,
+                        create_user: true,
+                        ...(redirectTo ? { email_redirect_to: redirectTo } : {})
+                    })
                 });
                 if (!res.ok) {
                     const err = await res.json().catch(() => ({}));
@@ -7104,7 +7111,7 @@
                     return;
                 }
                 admOtpCooldownUntil = Date.now() + 45000;
-                showMsg('✅ Código enviado para ' + email + '. Confira sua caixa de entrada ou spam.', true);
+                showMsg('✅ Enviado para ' + email + '! Confira sua caixa de entrada ou spam: digite o código OU clique no link "Sign in" do e-mail.', true);
             } catch (e) {
                 showMsg('Falha de rede ao enviar código ADM.');
             } finally {
@@ -11120,6 +11127,31 @@
         // =====================================================================
         // INICIALIZAÇÃO
         // =====================================================================
+        async function handleAdmMagicLinkRedirect() {
+            try {
+                const rawHash = String(window.location.hash || '').replace(/^#/, '');
+                if (!rawHash || !rawHash.includes('access_token=')) return false;
+                const params = new URLSearchParams(rawHash);
+                const token = String(params.get('access_token') || '').trim();
+                try {
+                    if (window.history && window.history.replaceState) {
+                        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                    }
+                } catch (e) {}
+                if (!token) return false;
+                const isAdmJwt = await supabaseRpc('verify_adm_jwt', {}, token);
+                if (isAdmJwt !== true) return false;
+                adminJwtToken = token;
+                leaderUnlocked = true;
+                currentMemberName = (document.getElementById('gateNameInput')?.value || '').trim().slice(0, 40) || 'ADM DUO TRADER';
+                pendingAdmAction = null;
+                finishSiteEntry();
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
         function initDuoPlatformBoot() {
             try {
                 localStorage.removeItem('duo_trader_carousel_slides_v1');
@@ -11137,6 +11169,7 @@
             renderCarouselMenu();
             renderSavedUsersList();
             setupEntryGate();
+            handleAdmMagicLinkRedirect();
             initStrongSignalAlertsUi();
             updateAdminOnlyUi();
 
