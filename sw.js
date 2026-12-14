@@ -1,4 +1,4 @@
-const CACHE = 'duo-trader-v31';
+const CACHE = 'duo-trader-v32';
 const NOTIFY_ASSETS_CACHE = 'duo-trader-notify-assets';
 const NOTIFY_PREFS_CACHE = 'duo-trader-notify-prefs';
 const PREFS_KEY = './duo-alerts-prefs.json';
