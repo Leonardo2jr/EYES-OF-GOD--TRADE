@@ -1010,16 +1010,6 @@
 
             <!-- ABA 2: ADM (100% validado no servidor Supabase) -->
             <form id="gateAdmView" onsubmit="connectAdmFromGate(event)" class="hidden px-6 pb-6 space-y-3">
-                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#07070b] border border-white/10">
-                    <button type="button" id="gateAdmModePassBtn" onclick="setGateAdmLoginMode('password')"
-                            class="min-h-[36px] rounded-lg bg-gold text-obsidian text-[11px] font-black uppercase cursor-pointer transition">
-                        Senha ADM
-                    </button>
-                    <button type="button" id="gateAdmModeOtpBtn" onclick="setGateAdmLoginMode('otp')"
-                            class="min-h-[36px] rounded-lg text-slate-300 text-[11px] font-black uppercase cursor-pointer transition">
-                        Código no E-mail
-                    </button>
-                </div>
                 <div>
                     <label for="gateNameInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Seu nome</label>
                     <input type="text" id="gateNameInput" maxlength="40" autocomplete="name" placeholder="Ex.: Leonardo"
@@ -1039,48 +1029,42 @@
                         </div>
                     </div>
                     <div id="gateAdmFirstSetupBox" class="hidden space-y-2.5 rounded-2xl border border-gold/40 bg-gold/[0.06] p-3.5">
-                        <div class="text-[11px] font-black uppercase tracking-wider text-gold">1ª Configuração • Defina sua Senha ADM</div>
-                        <p class="text-[11px] text-slate-300 leading-relaxed">Ainda não há senha ADM salva no servidor. Use o código único de ativação para criar sua própria senha definitiva (sem precisar de código por e-mail).</p>
+                        <div class="text-[11px] font-black uppercase tracking-wider text-gold">Configurar Nova Senha ADM</div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">Digite o código único de ativação para criar sua senha definitiva de ADM (sem código por e-mail).</p>
                         <div>
                             <label for="gateAdmSetupCodeInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Código único de ativação</label>
-                            <input type="text" id="gateAdmSetupCodeInput" autocomplete="one-time-code" maxlength="32" placeholder="Digite o código de ativação"
+                            <input type="text" id="gateAdmSetupCodeInput" autocomplete="one-time-code" maxlength="32" placeholder="Ex.: DUO-XXXXXX"
                                    class="mt-1 w-full min-h-[44px] bg-[#07070b] border border-gold/40 focus:border-gold rounded-xl px-3.5 py-2 text-sm font-mono uppercase tracking-widest text-white placeholder-slate-600 focus:outline-none">
                         </div>
                         <div>
-                            <label for="gateAdmSetupPassInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Crie sua Senha ADM (mín. 8 caracteres)</label>
-                            <input type="password" id="gateAdmSetupPassInput" autocomplete="new-password" maxlength="128" placeholder="Escolha uma senha forte"
-                                   class="mt-1 w-full min-h-[44px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2 text-sm font-mono text-white placeholder-slate-600 focus:outline-none">
+                            <label for="gateAdmSetupPassInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Crie sua Senha ADM (mín. 6 caracteres)</label>
+                            <div class="relative mt-1">
+                                <input type="password" id="gateAdmSetupPassInput" autocomplete="new-password" maxlength="128" placeholder="Escolha sua senha ADM"
+                                       class="w-full min-h-[44px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl pl-3.5 pr-11 py-2 text-sm font-mono text-white placeholder-slate-600 focus:outline-none">
+                                <button type="button" onclick="toggleInputPasswordVisibility('gateAdmSetupPassInput', this)" aria-label="Mostrar senha"
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-gold flex items-center justify-center cursor-pointer">
+                                    <i class="fa-regular fa-eye text-xs"></i>
+                                </button>
+                            </div>
                         </div>
                         <div>
                             <label for="gateAdmSetupConfirmInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Confirme a Senha ADM</label>
-                            <input type="password" id="gateAdmSetupConfirmInput" autocomplete="new-password" maxlength="128" placeholder="Repita a senha escolhida"
-                                   class="mt-1 w-full min-h-[44px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3.5 py-2 text-sm font-mono text-white placeholder-slate-600 focus:outline-none">
+                            <div class="relative mt-1">
+                                <input type="password" id="gateAdmSetupConfirmInput" autocomplete="new-password" maxlength="128" placeholder="Repita a senha escolhida"
+                                       class="w-full min-h-[44px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl pl-3.5 pr-11 py-2 text-sm font-mono text-white placeholder-slate-600 focus:outline-none">
+                                <button type="button" onclick="toggleInputPasswordVisibility('gateAdmSetupConfirmInput', this)" aria-label="Mostrar senha"
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-gold flex items-center justify-center cursor-pointer">
+                                    <i class="fa-regular fa-eye text-xs"></i>
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                </div>
-                <div id="gateAdmOtpWrap" class="hidden space-y-2.5">
-                    <div>
-                        <label for="gateAdmEmailInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">E-mail autorizado do ADM</label>
-                        <div class="mt-1 flex gap-2">
-                            <input type="email" id="gateAdmEmailInput" autocomplete="email" placeholder="seuemail@gmail.com"
-                                   class="flex-1 min-h-[44px] bg-[#07070b] border border-white/15 focus:border-gold rounded-xl px-3 text-sm text-white placeholder-slate-500 focus:outline-none">
-                            <button type="button" id="gateAdmSendOtpBtn" onclick="sendAdmGateOtp()"
-                                    class="min-h-[44px] px-3 rounded-xl bg-gold/15 border border-gold/45 text-gold text-[11px] font-black uppercase cursor-pointer shrink-0">
-                                Enviar código
-                            </button>
-                        </div>
-                    </div>
-                    <div>
-                        <label for="gateAdmOtpInput" class="text-[11px] font-black uppercase tracking-wider text-slate-300">Código recebido no e-mail</label>
-                        <input type="text" id="gateAdmOtpInput" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="Digite o código OTP"
-                               class="mt-1 w-full min-h-[46px] bg-[#07070b] border border-gold/40 focus:border-gold rounded-xl px-3.5 text-center text-lg font-mono tracking-[0.35em] text-white placeholder-slate-600 focus:outline-none">
                     </div>
                 </div>
                 <div id="gateFeedback" class="hidden text-xs font-mono text-rose-400 text-center"></div>
                 <button type="submit" id="gateAdmSubmitBtn" class="w-full min-h-[50px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition">
                     Conectar ADM
                 </button>
-                <p class="text-center text-[11px] text-slate-400">Autenticação protegida no servidor Supabase — nenhuma senha fica salva no código do site.</p>
+                <p class="text-center text-[11px] text-slate-400">Acesso direto ADM com Nome e Senha validados no servidor Supabase.</p>
             </form>
 
             <!-- ABA 3: ASSINANTE -->
@@ -1220,6 +1204,10 @@
                                 <button type="button" id="btnLogoutSession" onclick="logoutTrialSession()"
                                         class="hidden px-2 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/35 text-[10px] font-mono font-bold text-rose-200 cursor-pointer transition">
                                     Sair
+                                </button>
+                                <button type="button" id="btnSwitchToAdm" onclick="showAdmGate()"
+                                        class="px-2 py-0.5 rounded-full bg-gold/15 hover:bg-gold/30 border border-gold/40 text-[10px] font-mono font-bold text-gold cursor-pointer transition">
+                                    Entrar ADM
                                 </button>
                             </div>
                         </div>
@@ -2681,7 +2669,7 @@
                 </div>
                 <div id="adminPanelSetupForm" class="hidden space-y-2.5">
                     <div><label class="duo-admin-label" for="adminSetupCodeInput">Código temporário de primeira configuração</label><input id="adminSetupCodeInput" class="duo-admin-input" type="password" autocomplete="one-time-code" placeholder="Código recebido para configurar"></div>
-                    <div><label class="duo-admin-label" for="adminSetupPasswordInput">Criar senha do painel (mín. 8 caracteres)</label><input id="adminSetupPasswordInput" class="duo-admin-input" type="password" autocomplete="new-password" placeholder="Nova senha do painel"></div>
+                    <div><label class="duo-admin-label" for="adminSetupPasswordInput">Criar senha do painel (mín. 6 caracteres)</label><input id="adminSetupPasswordInput" class="duo-admin-input" type="password" autocomplete="new-password" placeholder="Nova senha do painel"></div>
                     <div><label class="duo-admin-label" for="adminSetupPasswordConfirmInput">Confirmar senha</label><input id="adminSetupPasswordConfirmInput" class="duo-admin-input" type="password" autocomplete="new-password" placeholder="Repita a senha"></div>
                     <button type="button" onclick="submitAdminPanelSetup()" class="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-sm font-black uppercase cursor-pointer hover:brightness-110">Configurar e abrir painel</button>
                 </div>
@@ -2769,6 +2757,19 @@
                     </div>
                     <button type="button" onclick="addAdminOnlineLesson()" class="min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer hover:brightness-110">Adicionar aula online</button>
                     <div id="adminOnlineLessonsList" class="space-y-2"></div>
+                </section>
+
+                <section class="rounded-3xl border border-gold/30 bg-gold/[0.04] p-4 sm:p-5 space-y-3">
+                    <div>
+                        <h3 class="text-sm font-black uppercase tracking-wide text-white"><i class="fa-solid fa-key text-gold mr-1.5"></i>Trocar Senha ADM</h3>
+                        <p class="mt-1 text-xs text-slate-400">Altere sua senha ADM a qualquer momento. A mudança vale imediatamente no servidor para todos os acessos ADM.</p>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-2.5">
+                        <div><label class="duo-admin-label" for="adminCurrentPassInput">Senha ADM atual</label><input id="adminCurrentPassInput" class="duo-admin-input" type="password" autocomplete="current-password" placeholder="Sua senha atual"></div>
+                        <div><label class="duo-admin-label" for="adminNewPassInput">Nova senha ADM (mín. 6)</label><input id="adminNewPassInput" class="duo-admin-input" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
+                        <div><label class="duo-admin-label" for="adminNewPassConfirmInput">Confirmar nova senha</label><input id="adminNewPassConfirmInput" class="duo-admin-input" type="password" autocomplete="new-password" placeholder="Repita a nova senha"></div>
+                    </div>
+                    <button type="button" onclick="submitAdminChangePassword()" class="min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer hover:brightness-110">Salvar nova senha ADM</button>
                 </section>
             </div>
         </div>
@@ -5615,8 +5616,6 @@
 
         let adminPanelPassword = '';
         let adminJwtToken = '';
-        let admLoginMode = 'otp';
-        let admOtpCooldownUntil = 0;
 
         function hasAdminSessionAuth() {
             return Boolean(leaderUnlocked || adminJwtToken || adminPanelPassword);
@@ -5718,6 +5717,8 @@
                 btn.classList.toggle('hidden', !leaderUnlocked);
                 btn.classList.toggle('flex', leaderUnlocked);
             }
+            const switchAdmBtn = document.getElementById('btnSwitchToAdm');
+            if (switchAdmBtn) switchAdmBtn.classList.toggle('hidden', leaderUnlocked);
             const showLudAdm = Boolean(leaderUnlocked && hasAdminSessionAuth());
             ['left', 'right'].forEach(slot => {
                 const ed = document.getElementById('ludEditor-' + slot);
@@ -6728,14 +6729,14 @@
         }
 
         async function submitAdminPanelSetup() {
-            const setupCode = document.getElementById('adminSetupCodeInput')?.value || '';
-            const password = document.getElementById('adminSetupPasswordInput')?.value || '';
-            const confirm = document.getElementById('adminSetupPasswordConfirmInput')?.value || '';
-            if (!setupCode.trim()) { setAdminPanelFeedback('Digite o código temporário de primeira configuração.'); return; }
-            if (password.length < 8) { setAdminPanelFeedback('Crie uma senha do painel com pelo menos 8 caracteres.'); return; }
+            const setupCode = String(document.getElementById('adminSetupCodeInput')?.value || '').trim().toUpperCase();
+            const password = String(document.getElementById('adminSetupPasswordInput')?.value || '').trim();
+            const confirm = String(document.getElementById('adminSetupPasswordConfirmInput')?.value || '').trim();
+            if (!setupCode) { setAdminPanelFeedback('Digite o código único de ativação.'); return; }
+            if (password.length < 6) { setAdminPanelFeedback('Crie uma senha ADM com pelo menos 6 caracteres.'); return; }
             if (password !== confirm) { setAdminPanelFeedback('A confirmação não bate com a nova senha.'); return; }
             try {
-                await supabaseRpc('setup_admin_panel_password', { p_setup_code: setupCode.trim(), p_new_password: password });
+                await supabaseRpc('setup_admin_panel_password', { p_setup_code: setupCode, p_new_password: password });
                 adminPanelPassword = password;
                 const wasGate = !hasEnteredSite || !leaderUnlocked;
                 leaderUnlocked = true;
@@ -6751,9 +6752,31 @@
                 setAdminPanelFeedback(duoRpcFriendlyError(e, 'Não consegui configurar o painel agora.'));
             }
         }
+        async function submitAdminChangePassword() {
+            const curInput = document.getElementById('adminCurrentPassInput');
+            const newInput = document.getElementById('adminNewPassInput');
+            const confirmInput = document.getElementById('adminNewPassConfirmInput');
+            const currentPass = String(curInput?.value || '').trim() || String(adminPanelPassword || '').trim();
+            const newPass = String(newInput?.value || '').trim();
+            const confirmPass = String(confirmInput?.value || '').trim();
+            if (!currentPass) { setAdminPanelFeedback('Digite sua senha ADM atual.'); curInput?.focus(); return; }
+            if (newPass.length < 6) { setAdminPanelFeedback('A nova senha ADM precisa ter pelo menos 6 caracteres.'); newInput?.focus(); return; }
+            if (newPass !== confirmPass) { setAdminPanelFeedback('A confirmação não bate com a nova senha.'); confirmInput?.focus(); return; }
+            try {
+                await supabaseRpc('admin_change_panel_password', {
+                    p_current_password: currentPass,
+                    p_new_password: newPass
+                });
+                adminPanelPassword = newPass;
+                [curInput, newInput, confirmInput].forEach(el => { if (el) el.value = ''; });
+                setAdminPanelFeedback('Nova senha ADM salva com sucesso ✅', true);
+            } catch (e) {
+                setAdminPanelFeedback(duoRpcFriendlyError(e, 'Não consegui alterar a senha ADM agora.'));
+            }
+        }
         async function submitAdminPanelLogin() {
             const input = document.getElementById('adminPanelPasswordInput');
-            const password = input?.value || '';
+            const password = String(input?.value || '').trim();
             if (!password) { setAdminPanelFeedback('Digite a senha do painel.'); return; }
             try {
                 const ok = await supabaseRpc('verify_admin_panel_password', { p_password: password });
@@ -7617,7 +7640,6 @@
             finishSiteEntry();
         }
 
-        let gateAdmLoginMode = 'password';
         let gateAdmNeedsSetup = false;
 
         async function syncGateAdmConfigState() {
@@ -7632,84 +7654,8 @@
             }
             loginBox?.classList.toggle('hidden', gateAdmNeedsSetup);
             setupBox?.classList.toggle('hidden', !gateAdmNeedsSetup);
-            if (submitBtn && gateAdmLoginMode === 'password') {
-                submitBtn.textContent = gateAdmNeedsSetup ? 'Salvar Senha ADM e Entrar' : 'Conectar ADM';
-            }
-        }
-
-        function setGateAdmLoginMode(mode) {
-            gateAdmLoginMode = mode === 'otp' ? 'otp' : 'password';
-            const passBtn = document.getElementById('gateAdmModePassBtn');
-            const otpBtn = document.getElementById('gateAdmModeOtpBtn');
-            const passWrap = document.getElementById('gateAdmPassWrap');
-            const otpWrap = document.getElementById('gateAdmOtpWrap');
-            const submitBtn = document.getElementById('gateAdmSubmitBtn');
-            const activeCls = 'min-h-[36px] rounded-lg bg-gold text-obsidian text-[11px] font-black uppercase cursor-pointer transition';
-            const idleCls = 'min-h-[36px] rounded-lg text-slate-300 text-[11px] font-black uppercase cursor-pointer transition';
-            if (passBtn) passBtn.className = gateAdmLoginMode === 'password' ? activeCls : idleCls;
-            if (otpBtn) otpBtn.className = gateAdmLoginMode === 'otp' ? activeCls : idleCls;
-            passWrap?.classList.toggle('hidden', gateAdmLoginMode !== 'password');
-            otpWrap?.classList.toggle('hidden', gateAdmLoginMode !== 'otp');
             if (submitBtn) {
-                submitBtn.textContent = (gateAdmLoginMode === 'password' && gateAdmNeedsSetup)
-                    ? 'Salvar Senha ADM e Entrar'
-                    : 'Conectar ADM';
-            }
-            document.getElementById('gateFeedback')?.classList.add('hidden');
-            if (gateAdmLoginMode === 'password') syncGateAdmConfigState();
-        }
-
-        async function sendAdmGateOtp() {
-            const email = normalizeTrialEmail(document.getElementById('gateAdmEmailInput')?.value);
-            const feedback = document.getElementById('gateFeedback');
-            const btn = document.getElementById('gateAdmSendOtpBtn');
-            const showMsg = (txt, ok = false) => {
-                if (!feedback) return;
-                feedback.className = 'text-xs font-mono text-center ' + (ok ? 'text-emerald-300' : 'text-rose-400');
-                feedback.textContent = txt;
-                feedback.classList.remove('hidden');
-            };
-            if (!isValidTrialEmail(email)) {
-                showMsg('Digite um e-mail ADM válido.');
-                return;
-            }
-            if (Date.now() < admOtpCooldownUntil) {
-                showMsg('Aguarde alguns segundos antes de pedir outro código.');
-                return;
-            }
-            if (btn) btn.disabled = true;
-            try {
-                const allowed = await supabaseRpc('is_authorized_adm_email', { p_email: email });
-                if (allowed !== true) {
-                    showMsg('Este e-mail não está autorizado como ADM no Supabase.');
-                    return;
-                }
-                const redirectTo = (window.location && window.location.origin && /^https?:/i.test(window.location.origin))
-                    ? (window.location.origin + window.location.pathname)
-                    : undefined;
-                const res = await fetch(SUPABASE_URL + '/auth/v1/otp', {
-                    method: 'POST',
-                    headers: {
-                        'apikey': SUPABASE_PUBLISHABLE_KEY,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        email,
-                        create_user: true,
-                        ...(redirectTo ? { email_redirect_to: redirectTo } : {})
-                    })
-                });
-                if (!res.ok) {
-                    const err = await res.json().catch(() => ({}));
-                    showMsg(err.msg || err.error_description || 'Não foi possível enviar o código para o e-mail.');
-                    return;
-                }
-                admOtpCooldownUntil = Date.now() + 45000;
-                showMsg('✅ Enviado para ' + email + '! Confira sua caixa de entrada ou spam: digite o código OU clique no link "Sign in" do e-mail.', true);
-            } catch (e) {
-                showMsg('Falha de rede ao enviar código ADM.');
-            } finally {
-                if (btn) btn.disabled = false;
+                submitBtn.textContent = gateAdmNeedsSetup ? 'Salvar Senha ADM e Entrar' : 'Conectar ADM';
             }
         }
 
@@ -7726,40 +7672,6 @@
             };
             if (submitBtn) submitBtn.disabled = true;
             try {
-                if (gateAdmLoginMode === 'otp') {
-                    const email = normalizeTrialEmail(document.getElementById('gateAdmEmailInput')?.value);
-                    const token = String(document.getElementById('gateAdmOtpInput')?.value || '').trim();
-                    if (!isValidTrialEmail(email) || token.length < 4) {
-                        showErr('Informe o e-mail ADM autorizado e o código recebido.');
-                        return;
-                    }
-                    const res = await fetch(SUPABASE_URL + '/auth/v1/verify', {
-                        method: 'POST',
-                        headers: {
-                            'apikey': SUPABASE_PUBLISHABLE_KEY,
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({ email, token, type: 'email' })
-                    });
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok || !data.access_token) {
-                        showErr(data.msg || data.error_description || 'Código OTP inválido ou expirado.');
-                        return;
-                    }
-                    const isAdmJwt = await supabaseRpc('verify_adm_jwt', {}, data.access_token);
-                    if (isAdmJwt !== true) {
-                        showErr('Conta autenticada, mas este e-mail não pertence à lista ADM.');
-                        return;
-                    }
-                    adminJwtToken = data.access_token;
-                    leaderUnlocked = true;
-                    currentMemberName = (nameInput?.value || '').trim().slice(0, 40) || 'ADM DUO TRADER';
-                    const otpInp = document.getElementById('gateAdmOtpInput');
-                    if (otpInp) otpInp.value = '';
-                    finishSiteEntry();
-                    return;
-                }
-
                 if (gateAdmNeedsSetup) {
                     const setupCodeInput = document.getElementById('gateAdmSetupCodeInput');
                     const newPassInput = document.getElementById('gateAdmSetupPassInput');
@@ -7772,8 +7684,8 @@
                         setupCodeInput?.focus();
                         return;
                     }
-                    if (newPass.length < 8) {
-                        showErr('A senha ADM precisa ter pelo menos 8 caracteres.');
+                    if (newPass.length < 6) {
+                        showErr('A senha ADM precisa ter pelo menos 6 caracteres.');
                         newPassInput?.focus();
                         return;
                     }
