@@ -2533,6 +2533,24 @@
                     <div id="adminSubscribersList" class="space-y-2"></div>
                 </section>
 
+                <section class="rounded-3xl border border-emerald-400/25 bg-emerald-500/[0.03] p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-black uppercase tracking-wide text-white"><i class="fa-solid fa-clock text-emerald-300 mr-1.5"></i>Usuários no Teste 7 Dias</h3>
+                            <p class="mt-0.5 text-xs text-slate-400">Quem criou conta gratuita, e-mail cadastrado, validade e quem está online agora.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] font-mono text-slate-200">Total: <b id="adminStatTrialTotal">0</b></span>
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[11px] font-mono text-emerald-300">Online agora: <b id="adminStatTrialOnline">0</b></span>
+                            <button type="button" onclick="loadAdminPanelData()" class="min-h-[34px] px-3 rounded-xl bg-gold/15 border border-gold/45 text-gold text-[11px] font-black uppercase cursor-pointer hover:bg-gold/25">
+                                <i class="fa-solid fa-rotate mr-1"></i>Atualizar
+                            </button>
+                        </div>
+                    </div>
+                    <input id="adminTrialSearch" class="duo-admin-input" type="search" placeholder="Buscar no Teste 7 Dias por nome ou e-mail" oninput="renderAdminTrialAccounts()">
+                    <div id="adminTrialAccountsList" class="space-y-2"></div>
+                </section>
+
                 <section class="rounded-3xl border border-white/10 bg-white/[0.025] p-4 sm:p-5 space-y-3">
                     <div>
                         <h3 class="text-sm font-black uppercase tracking-wide text-white"><i class="fa-solid fa-calendar-days text-gold mr-1.5"></i>Agenda de aulas</h3>
@@ -5444,6 +5462,7 @@
         // Senha do painel e senha do assinante nunca vão para localStorage.
         // =====================================================================
         let adminSubscribersCache = [];
+        let adminTrialAccountsCache = [];
         let adminSubscriberFilter = 'all';
         let adminClassesCache = [];
         let adminOnlineLessonsCache = [];
@@ -6300,19 +6319,22 @@
         async function loadAdminPanelData() {
             if (!leaderUnlocked && !hasAdminSessionAuth()) return;
             try {
-                const [subRes, clsRes, lesRes] = await Promise.allSettled([
+                const [subRes, trialRes, clsRes, lesRes] = await Promise.allSettled([
                     supabaseRpc('admin_list_subscribers', { p_password: adminPanelPassword || '' }),
+                    supabaseRpc('admin_list_trial_accounts', { p_password: adminPanelPassword || '' }),
                     supabaseRpc('admin_list_classes', { p_password: adminPanelPassword || '' }),
                     supabaseRpc('list_online_lessons', { p_access_token: '', p_admin_password: adminPanelPassword || '' })
                 ]);
                 adminSubscribersCache = subRes.status === 'fulfilled' && Array.isArray(subRes.value) ? subRes.value : [];
+                adminTrialAccountsCache = trialRes.status === 'fulfilled' && Array.isArray(trialRes.value) ? trialRes.value : [];
                 adminClassesCache = clsRes.status === 'fulfilled' && Array.isArray(clsRes.value) ? clsRes.value : [];
                 adminOnlineLessonsCache = lesRes.status === 'fulfilled' && Array.isArray(lesRes.value) ? lesRes.value : [];
                 renderAdminSubscribers();
+                renderAdminTrialAccounts();
                 renderAdminClasses();
                 renderAdminOnlineLessons();
-                if (subRes.status === 'rejected' && clsRes.status === 'rejected' && lesRes.status === 'rejected') {
-                    const firstErr = subRes.reason || clsRes.reason || lesRes.reason;
+                if (subRes.status === 'rejected' && trialRes.status === 'rejected' && clsRes.status === 'rejected' && lesRes.status === 'rejected') {
+                    const firstErr = subRes.reason || trialRes.reason || clsRes.reason || lesRes.reason;
                     const msg = String((firstErr && firstErr.message) || '');
                     if (/invalid admin password|access denied/i.test(msg)) {
                         setAdminPanelFeedback('Painel ADM aberto sem exigir senha local. Caso o Supabase esteja configurado com senha no banco, libere as RPCs para o ADM no SQL.', true);
@@ -6322,9 +6344,78 @@
                 }
             } catch (e) {
                 renderAdminSubscribers();
+                renderAdminTrialAccounts();
                 renderAdminClasses();
                 renderAdminOnlineLessons();
                 setAdminPanelFeedback(duoRpcFriendlyError(e, 'Painel ADM aberto.'));
+            }
+        }
+        function renderAdminTrialAccounts() {
+            const list = document.getElementById('adminTrialAccountsList');
+            if (!list) return;
+            const totalEl = document.getElementById('adminStatTrialTotal');
+            const onlineEl = document.getElementById('adminStatTrialOnline');
+            const onlineCount = adminTrialAccountsCache.filter(row => row && row.is_online === true).length;
+            if (totalEl) totalEl.textContent = String(adminTrialAccountsCache.length);
+            if (onlineEl) onlineEl.textContent = String(onlineCount);
+
+            const query = (document.getElementById('adminTrialSearch')?.value || '').trim().toLowerCase();
+            const rows = adminTrialAccountsCache.filter(row => {
+                if (!row) return false;
+                if (!query) return true;
+                return [row.name, row.email].join(' ').toLowerCase().includes(query);
+            });
+            if (!rows.length) {
+                list.innerHTML = '<div class="rounded-2xl border border-white/10 bg-white/[0.025] p-4 text-center text-xs text-slate-400">Nenhum usuário no Teste 7 Dias encontrado.</div>';
+                return;
+            }
+            list.innerHTML = rows.map(row => {
+                const email = String(row.email || '');
+                const expiresMs = new Date(row.expires_at).getTime();
+                const isExpired = !Number.isFinite(expiresMs) || expiresMs <= Date.now();
+                const isOnline = row.is_online === true && !isExpired;
+                const daysLeft = Number.isFinite(expiresMs) ? Math.max(0, Math.ceil((expiresMs - Date.now()) / 86400000)) : 0;
+                const statusLabel = isOnline ? 'ONLINE AGORA' : (isExpired ? 'EXPIRADO' : 'ATIVO (' + daysLeft + 'd)');
+                const statusClass = isOnline
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
+                    : (isExpired
+                        ? 'bg-rose-500/15 text-rose-300 border-rose-400/35'
+                        : 'bg-cyan-500/15 text-cyan-200 border-cyan-400/35');
+                const encEmail = encodeURIComponent(email);
+                return '<article class="rounded-2xl border ' + (isOnline ? 'border-emerald-400/45 bg-emerald-500/[0.05]' : 'border-white/10 bg-[#101018]') + ' p-3.5 space-y-2.5">' +
+                    '<div class="flex flex-wrap items-start justify-between gap-2">' +
+                        '<div class="min-w-0">' +
+                            '<div class="text-sm font-black text-white break-words">' + escapeHtml(row.name || 'Trader 7 Dias') + '</div>' +
+                            '<div class="mt-0.5 text-[11px] font-mono text-slate-400 break-all">' + escapeHtml(email) + '</div>' +
+                        '</div>' +
+                        '<span class="px-2.5 py-1 rounded-full border text-[10px] font-black uppercase ' + statusClass + '">' + escapeHtml(statusLabel) + '</span>' +
+                    '</div>' +
+                    '<div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-[11px]">' +
+                        '<div><span class="text-slate-500">Criado em</span><br><b class="text-slate-100">' + escapeHtml(formatDateSP(row.started_at || row.created_at)) + '</b></div>' +
+                        '<div><span class="text-slate-500">Expira em</span><br><b class="text-slate-100">' + escapeHtml(formatDateSP(row.expires_at)) + '</b></div>' +
+                        '<div><span class="text-slate-500">Último sinal</span><br><b class="text-gold-light">' + escapeHtml(row.last_heartbeat_at ? formatDateSP(row.last_heartbeat_at) : '—') + '</b></div>' +
+                    '</div>' +
+                    '<div class="flex flex-wrap gap-1.5">' +
+                        '<button type="button" onclick="adminManageTrialAction(decodeURIComponent(\'' + encEmail + '\'),\'extend7\')" class="min-h-[38px] px-3 rounded-xl border border-emerald-400/45 bg-emerald-500/10 text-emerald-300 text-[11px] font-black uppercase cursor-pointer">+7 dias</button>' +
+                        (isOnline ? '<button type="button" onclick="adminManageTrialAction(decodeURIComponent(\'' + encEmail + '\'),\'kick_session\')" class="min-h-[38px] px-3 rounded-xl border border-amber-400/45 bg-amber-500/10 text-amber-200 text-[11px] font-black uppercase cursor-pointer">Derrubar sessão</button>' : '') +
+                        (!isExpired ? '<button type="button" onclick="adminManageTrialAction(decodeURIComponent(\'' + encEmail + '\'),\'expire_now\')" class="min-h-[38px] px-3 rounded-xl border border-rose-400/45 bg-rose-500/10 text-rose-300 text-[11px] font-black uppercase cursor-pointer">Encerrar teste</button>' : '') +
+                    '</div>' +
+                '</article>';
+            }).join('');
+        }
+        async function adminManageTrialAction(email, action) {
+            if (!hasAdminSessionAuth() || !email) return;
+            if (action === 'expire_now' && !window.confirm('Encerrar o teste de 7 dias para ' + email + '?')) return;
+            try {
+                await supabaseRpc('admin_manage_trial_account', {
+                    p_password: adminPanelPassword || '',
+                    p_email: email,
+                    p_action: action
+                });
+                setAdminPanelFeedback('Conta Teste 7 Dias atualizada ✅', true);
+                await loadAdminPanelData();
+            } catch (e) {
+                setAdminPanelFeedback(duoRpcFriendlyError(e, 'Não consegui atualizar esta conta Teste 7 Dias agora.'));
             }
         }
         function setAdminSubscriberFilter(filter) {
