@@ -11734,25 +11734,4 @@
         })();
     </script>
 </body>
-</html>getBoundingClientRect();
-                    if (!rect.width || !rect.height) return;
-                    var dx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width - 0.5) * 2));
-                    var dy = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height - 0.5) * 2));
-                    stage.classList.add('is-tilting');
-                    card.style.transform = 'rotateY(' + (dx * 16).toFixed(2) + 'deg) rotateX(' + (-dy * 14).toFixed(2) + 'deg) translateZ(16px)';
-                }
-                function resetTilt() {
-                    stage.classList.remove('is-tilting');
-                    card.style.transform = '';
-                }
-                stage.addEventListener('mousemove', function (e) { updateTilt(e.clientX, e.clientY); });
-                stage.addEventListener('mouseleave', resetTilt);
-                stage.addEventListener('touchmove', function (e) {
-                    if (e.touches && e.touches[0]) updateTilt(e.touches[0].clientX, e.touches[0].clientY);
-                }, { passive: true });
-                stage.addEventListener('touchend', resetTilt, { passive: true });
-            });
-        })();
-    </script>
-</body>
 </html>
