@@ -1261,11 +1261,105 @@
                 </div>
             </header>
 
-            <!-- Faixa Superior Executiva: Hero Deck + Central DUO TRADER + Mentores & Carrossel -->
-            <section class="px-2.5 sm:px-4 pt-2.5 space-y-2.5 max-w-[1560px] mx-auto w-full">
+            <!-- Faixa Superior Executiva: Sinais da Lud (Laterais) + Hero Deck Central -->
+            <section class="px-2 sm:px-3.5 pt-2.5 max-w-[1900px] mx-auto w-full">
+                <div data-mobile-section="sinais" class="grid grid-cols-1 md:grid-cols-2 min-[1440px]:grid-cols-[248px_minmax(0,1fr)_248px] min-[1680px]:grid-cols-[280px_minmax(0,1fr)_280px] items-stretch gap-2.5 sm:gap-3">
+                    <!-- PAINEL LATERAL ESQUERDO DA LUD -->
+                    <aside id="ludLeftSignalPanel" class="order-2 min-[1440px]:order-1 duo-signal-deck-card rounded-2xl p-3 flex flex-col justify-between gap-2.5 min-w-0 border border-gold/30">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-1.5 border-b border-white/10 pb-2">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span id="ludDot-left" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+                                    <span class="text-[11px] font-black uppercase tracking-wider text-gold truncate">Sinal da Lud • Esq</span>
+                                </div>
+                                <span id="ludStatusBadge-left" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-[9px] font-mono font-bold text-slate-300 shrink-0">AGUARDANDO</span>
+                            </div>
 
-                <!-- 1) HERO COMMAND DECK: Painel 01 | Logo 3D Central | Painel 02 -->
-                <div data-mobile-section="sinais" class="hero-banner-bg duo-hero-tech rounded-2xl p-2.5 sm:p-4 shadow-2xl">
+                            <div id="ludDisplay-left" class="p-3 rounded-xl bg-[#08080d]/95 border border-gold/25 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <div class="text-[9px] font-mono uppercase text-slate-400">Ativo</div>
+                                        <div id="ludViewAsset-left" class="text-sm font-black text-white">—</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-[9px] font-mono uppercase text-slate-400">Entrada</div>
+                                        <div id="ludViewEntry-left" class="text-sm font-mono font-extrabold text-gold-light">--:--</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
+                                    <span class="text-[10px] font-mono text-slate-400">Direção:</span>
+                                    <span id="ludViewDir-left" class="px-2.5 py-1 rounded-lg text-[11px] font-black tracking-wide bg-amber-500/15 text-amber-200 border border-amber-400/35">AGUARDAR</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 pt-1 text-[10px] font-mono">
+                                    <span class="text-slate-400">Expiração:</span>
+                                    <span id="ludViewExp-left" class="text-slate-200 font-bold">-- min</span>
+                                </div>
+                                <div id="ludViewCountdown-left" class="rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-[10px] font-mono text-slate-300 text-center">
+                                    Nenhum sinal postado ainda.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- EDITOR ADM DA LUD (DEBAIXO DO PAINEL ESQUERDO — VISÍVEL SÓ PARA ADM) -->
+                        <div id="ludEditor-left" class="hidden pt-2 border-t border-gold/20 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-black uppercase tracking-wider text-gold-light"><i class="fa-solid fa-pen-to-square mr-1"></i>Postar Sinal (Lud)</span>
+                                <button type="button" onclick="clearLudSignalSlot('left')" class="text-[10px] font-mono text-rose-300 hover:text-rose-200 cursor-pointer">Limpar</button>
+                            </div>
+                            <div>
+                                <label class="block text-[9px] font-mono uppercase text-slate-400 mb-1" for="ludAssetSelect-left">Ativo</label>
+                                <select id="ludAssetSelect-left" onchange="onLudAssetSelectChange('left')" class="w-full min-h-[36px] rounded-xl bg-[#07080e] border border-white/15 focus:border-gold px-2.5 text-xs font-bold text-white focus:outline-none">
+                                    <option value="XAU/USD">XAU/USD (Ouro)</option>
+                                    <option value="BTC/USD">BTC/USD</option>
+                                    <option value="ETH/USD">ETH/USD</option>
+                                    <option value="SOL/USD">SOL/USD</option>
+                                    <option value="EUR/USD">EUR/USD</option>
+                                    <option value="GBP/USD">GBP/USD</option>
+                                    <option value="USD/JPY">USD/JPY</option>
+                                    <option value="AUD/USD">AUD/USD</option>
+                                    <option value="USD/CAD">USD/CAD</option>
+                                    <option value="EUR/JPY">EUR/JPY</option>
+                                    <option value="XRP/USD">XRP/USD</option>
+                                    <option value="NAS100">NAS100</option>
+                                    <option value="US30">US30</option>
+                                    <option value="__CUSTOM__">Outro ativo...</option>
+                                </select>
+                            </div>
+                            <div id="ludCustomAssetWrap-left" class="hidden">
+                                <input id="ludCustomAsset-left" type="text" maxlength="20" placeholder="Ex.: EUR/GBP" class="w-full min-h-[34px] rounded-xl bg-[#07080e] border border-gold/40 px-2.5 text-xs font-bold text-white uppercase focus:outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" id="ludDirBuy-left" onclick="setLudEditorDirection('left','COMPRA')" class="min-h-[34px] rounded-xl border border-emerald-400/60 bg-emerald-500/20 text-emerald-200 text-[11px] font-black uppercase cursor-pointer">▲ COMPRA</button>
+                                <button type="button" id="ludDirSell-left" onclick="setLudEditorDirection('left','VENDA')" class="min-h-[34px] rounded-xl border border-white/15 bg-[#0a0b12] text-slate-400 text-[11px] font-black uppercase cursor-pointer">▼ VENDA</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <div>
+                                    <label class="block text-[9px] font-mono uppercase text-slate-400 mb-1" for="ludEntryTime-left">Hora entrada</label>
+                                    <div class="flex gap-1">
+                                        <input id="ludEntryTime-left" type="text" maxlength="5" placeholder="21:15" class="w-full min-w-0 min-h-[34px] rounded-xl bg-[#07080e] border border-white/15 focus:border-gold px-2 text-xs font-mono font-bold text-white focus:outline-none">
+                                        <button type="button" onclick="fillLudEntryTimeNow('left')" title="Hora atual" class="px-2 rounded-xl bg-white/5 border border-white/15 text-[9px] font-mono text-gold-light cursor-pointer shrink-0">Hj</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-mono uppercase text-slate-400 mb-1" for="ludExpiryMin-left">Expiração (min)</label>
+                                    <input id="ludExpiryMin-left" type="number" min="1" max="1440" value="5" class="w-full min-h-[34px] rounded-xl bg-[#07080e] border border-white/15 focus:border-gold px-2 text-xs font-mono font-bold text-white focus:outline-none">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1">
+                                <button type="button" onclick="setLudExpiryPreset('left',1)" class="py-1 rounded-lg bg-white/5 hover:bg-gold/20 border border-white/10 text-[10px] font-mono text-slate-300 cursor-pointer">1m</button>
+                                <button type="button" onclick="setLudExpiryPreset('left',5)" class="py-1 rounded-lg bg-white/5 hover:bg-gold/20 border border-white/10 text-[10px] font-mono text-slate-300 cursor-pointer">5m</button>
+                                <button type="button" onclick="setLudExpiryPreset('left',15)" class="py-1 rounded-lg bg-white/5 hover:bg-gold/20 border border-white/10 text-[10px] font-mono text-slate-300 cursor-pointer">15m</button>
+                                <button type="button" onclick="setLudExpiryPreset('left',30)" class="py-1 rounded-lg bg-white/5 hover:bg-gold/20 border border-white/10 text-[10px] font-mono text-slate-300 cursor-pointer">30m</button>
+                            </div>
+                            <div id="ludFeedback-left" class="hidden text-[10px] font-mono text-center"></div>
+                            <button type="button" id="ludPostBtn-left" onclick="postLudManualSignal('left')" class="w-full min-h-[38px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition shadow">
+                                <i class="fa-solid fa-paper-plane mr-1"></i>Postar Sinal
+                            </button>
+                        </div>
+                    </aside>
+
+                    <!-- 1) HERO COMMAND DECK: Painel 01 | Logo 3D Central | Painel 02 -->
+                    <div class="order-1 md:col-span-2 min-[1440px]:col-auto min-[1440px]:order-2 hero-banner-bg duo-hero-tech rounded-2xl p-2.5 sm:p-4 shadow-2xl min-w-0">
                     <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-3">
                         <!-- PAINEL 01 (Esquerda) -->
                         <div id="leftSmartSignalPanel" class="order-2 lg:order-1 lg:col-span-4 duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
@@ -1367,6 +1461,104 @@
                         </div>
                     </div>
                 </div>
+
+                    <!-- PAINEL LATERAL DIREITO DA LUD -->
+                    <aside id="ludRightSignalPanel" class="order-3 duo-signal-deck-card rounded-2xl p-3 flex flex-col justify-between gap-2.5 min-w-0 border border-gold/30">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-1.5 border-b border-white/10 pb-2">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span id="ludDot-right" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+                                    <span class="text-[11px] font-black uppercase tracking-wider text-gold truncate">Sinal da Lud • Dir</span>
+                                </div>
+                                <span id="ludStatusBadge-right" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-[9px] font-mono font-bold text-slate-300 shrink-0">AGUARDANDO</span>
+                            </div>
+
+                            <div id="ludDisplay-right" class="p-3 rounded-xl bg-[#08080d]/95 border border-gold/25 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <div class="text-[9px] font-mono uppercase text-slate-400">Ativo</div>
+                                        <div id="ludViewAsset-right" class="text-sm font-black text-white">—</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-[9px] font-mono uppercase text-slate-400">Entrada</div>
+                                        <div id="ludViewEntry-right" class="text-sm font-mono font-extrabold text-gold-light">--:--</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
+                                    <span class="text-[10px] font-mono text-slate-400">Direção:</span>
+                                    <span id="ludViewDir-right" class="px-2.5 py-1 rounded-lg text-[11px] font-black tracking-wide bg-amber-500/15 text-amber-200 border border-amber-400/35">AGUARDAR</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 pt-1 text-[10px] font-mono">
+                                    <span class="text-slate-400">Expiração:</span>
+                                    <span id="ludViewExp-right" class="text-slate-200 font-bold">-- min</span>
+                                </div>
+                                <div id="ludViewCountdown-right" class="rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-[10px] font-mono text-slate-300 text-center">
+                                    Nenhum sinal postado ainda.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- EDITOR ADM DA LUD (DEBAIXO DO PAINEL DIREITO — VISÍVEL SÓ PARA ADM) -->
+                        <div id="ludEditor-right" class="hidden pt-2 border-t border-gold/20 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-black uppercase tracking-wider text-gold-light"><i class="fa-solid fa-pen-to-square mr-1"></i>Postar Sinal (Lud)</span>
+                                <button type="button" onclick="clearLudSignalSlot('right')" class="text-[10px] font-mono text-rose-300 hover:text-rose-200 cursor-pointer">Limpar</button>
+                            </div>
+                            <div>
+                                <label class="block text-[9px] font-mono uppercase text-slate-400 mb-1" for="ludAssetSelect-right">Ativo</label>
+                                <select id="ludAssetSelect-right" onchange="onLudAssetSelectChange('right')" class="w-full min-h-[36px] rounded-xl bg-[#07080e] border border-white/15 focus:border-gold px-2.5 text-xs font-bold text-white focus:outline-none">
+                                    <option value="XAU/USD">XAU/USD (Ouro)</option>
+                                    <option value="BTC/USD" selected>BTC/USD</option>
+                                    <option value="ETH/USD">ETH/USD</option>
+                                    <option value="SOL/USD">SOL/USD</option>
+                                    <option value="EUR/USD">EUR/USD</option>
+                                    <option value="GBP/USD">GBP/USD</option>
+                                    <option value="USD/JPY">USD/JPY</option>
+                                    <option value="AUD/USD">AUD/USD</option>
+                                    <option value="USD/CAD">USD/CAD</option>
+                                    <option value="EUR/JPY">EUR/JPY</option>
+                                    <option value="XRP/USD">XRP/USD</option>
+                                    <option value="NAS100">NAS100</option>
+                                    <option value="US30">US30</option>
+                                    <option value="__CUSTOM__">Outro ativo...</option>
+                                </select>
+                            </div>
+                            <div id="ludCustomAssetWrap-right" class="hidden">
+                                <input id="ludCustomAsset-right" type="text" maxlength="20" placeholder="Ex.: EUR/GBP" class="w-full min-h-[34px] rounded-xl bg-[#07080e] border border-gold/40 px-2.5 text-xs font-bold text-white uppercase focus:outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" id="ludDirBuy-right" onclick="setLudEditorDirection('right','COMPRA')" class="min-h-[34px] rounded-xl border border-emerald-400/60 bg-emerald-500/20 text-emerald-200 text-[11px] font-black uppercase cursor-pointer">▲ COMPRA</button>
+                                <button type="button" id="ludDirSell-right" onclick="setLudEditorDirection('right','VENDA')" class="min-h-[34px] rounded-xl border border-white/15 bg-[#0a0b12] text-slate-400 text-[11px] font-black uppercase cursor-pointer">▼ VENDA</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <div>
+                                    <label class="block text-[9px] font-mono uppercase text-slate-400 mb-1" for="ludEntryTime-right">Hora entrada</label>
+                                    <div class="flex gap-1">
+                                        <input id="ludEntryTime-right" type="text" maxlength="5" placeholder="21:15" class="w-full min-w-0 min-h-[34px] rounded-xl bg-[#07080e] border border-white/15 focus:border-gold px-2 text-xs font-mono font-bold text-white focus:outline-none">
+                                        <button type="button" onclick="fillLudEntryTimeNow('right')" title="Hora atual" class="px-2 rounded-xl bg-white/5 border border-white/15 text-[9px] font-mono text-gold-light cursor-pointer shrink-0">Hj</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-mono uppercase text-slate-400 mb-1" for="ludExpiryMin-right">Expiração (min)</label>
+                                    <input id="ludExpiryMin-right" type="number" min="1" max="1440" value="5" class="w-full min-h-[34px] rounded-xl bg-[#07080e] border border-white/15 focus:border-gold px-2 text-xs font-mono font-bold text-white focus:outline-none">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1">
+                                <button type="button" onclick="setLudExpiryPreset('right',1)" class="py-1 rounded-lg bg-white/5 hover:bg-gold/20 border border-white/10 text-[10px] font-mono text-slate-300 cursor-pointer">1m</button>
+                                <button type="button" onclick="setLudExpiryPreset('right',5)" class="py-1 rounded-lg bg-white/5 hover:bg-gold/20 border border-white/10 text-[10px] font-mono text-slate-300 cursor-pointer">5m</button>
+                                <button type="button" onclick="setLudExpiryPreset('right',15)" class="py-1 rounded-lg bg-white/5 hover:bg-gold/20 border border-white/10 text-[10px] font-mono text-slate-300 cursor-pointer">15m</button>
+                                <button type="button" onclick="setLudExpiryPreset('right',30)" class="py-1 rounded-lg bg-white/5 hover:bg-gold/20 border border-white/10 text-[10px] font-mono text-slate-300 cursor-pointer">30m</button>
+                            </div>
+                            <div id="ludFeedback-right" class="hidden text-[10px] font-mono text-center"></div>
+                            <button type="button" id="ludPostBtn-right" onclick="postLudManualSignal('right')" class="w-full min-h-[38px] rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase tracking-wide cursor-pointer hover:brightness-110 transition shadow">
+                                <i class="fa-solid fa-paper-plane mr-1"></i>Postar Sinal
+                            </button>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <section class="px-2.5 sm:px-4 pt-2.5 space-y-2.5 max-w-[1560px] mx-auto w-full">
 
                 <!-- ANÚNCIO TRANSPARENTE RGB: COMUNIDADE OFICIAL WHATSAPP (VISÍVEL APÓS LOGIN) -->
                 <div id="duoWhatsappCommunityBanner" data-mobile-section="sinais" class="hidden">
@@ -5526,11 +5718,272 @@
                 btn.classList.toggle('hidden', !leaderUnlocked);
                 btn.classList.toggle('flex', leaderUnlocked);
             }
+            const showLudAdm = Boolean(leaderUnlocked && hasAdminSessionAuth());
+            ['left', 'right'].forEach(slot => {
+                const ed = document.getElementById('ludEditor-' + slot);
+                if (ed) ed.classList.toggle('hidden', !showLudAdm);
+                if (showLudAdm) {
+                    const entryEl = document.getElementById('ludEntryTime-' + slot);
+                    if (entryEl && !entryEl.value.trim()) entryEl.value = getNowTimeSP();
+                }
+            });
             const wrap = document.getElementById('duoCentralWrap');
             if (wrap) wrap.classList.toggle('hidden', !hasEnteredSite);
             const waBanner = document.getElementById('duoWhatsappCommunityBanner');
             if (waBanner) waBanner.classList.toggle('hidden', !hasEnteredSite);
             refreshSubscriptionExpiryBanner();
+        }
+
+        const ludEditorDirectionState = { left: 'COMPRA', right: 'COMPRA' };
+        const ludManualSignalsCache = { left: null, right: null };
+        const ludLastNotifiedPostedAt = { left: '', right: '' };
+        let ludSignalsHydratedOnce = false;
+        let ludSignalsPollTimer = null;
+        let ludSignalsTickTimer = null;
+
+        function getNowTimeSP() {
+            try {
+                return new Date().toLocaleTimeString('pt-BR', {
+                    timeZone: 'America/Sao_Paulo',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                });
+            } catch (e) {
+                const d = new Date();
+                return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            }
+        }
+        function fillLudEntryTimeNow(slot) {
+            const el = document.getElementById('ludEntryTime-' + slot);
+            if (el) el.value = getNowTimeSP();
+        }
+        function setLudExpiryPreset(slot, mins) {
+            const el = document.getElementById('ludExpiryMin-' + slot);
+            if (el) el.value = String(mins);
+        }
+        function onLudAssetSelectChange(slot) {
+            const sel = document.getElementById('ludAssetSelect-' + slot);
+            const wrap = document.getElementById('ludCustomAssetWrap-' + slot);
+            if (wrap && sel) wrap.classList.toggle('hidden', sel.value !== '__CUSTOM__');
+        }
+        function setLudEditorDirection(slot, dir) {
+            const normalized = String(dir || 'COMPRA').toUpperCase() === 'VENDA' ? 'VENDA' : 'COMPRA';
+            ludEditorDirectionState[slot] = normalized;
+            const buyBtn = document.getElementById('ludDirBuy-' + slot);
+            const sellBtn = document.getElementById('ludDirSell-' + slot);
+            if (buyBtn) {
+                buyBtn.className = normalized === 'COMPRA'
+                    ? 'min-h-[34px] rounded-xl border border-emerald-400/70 bg-emerald-500/25 text-emerald-200 text-[11px] font-black uppercase cursor-pointer'
+                    : 'min-h-[34px] rounded-xl border border-white/15 bg-[#0a0b12] text-slate-400 text-[11px] font-black uppercase cursor-pointer';
+            }
+            if (sellBtn) {
+                sellBtn.className = normalized === 'VENDA'
+                    ? 'min-h-[34px] rounded-xl border border-rose-400/70 bg-rose-500/25 text-rose-200 text-[11px] font-black uppercase cursor-pointer'
+                    : 'min-h-[34px] rounded-xl border border-white/15 bg-[#0a0b12] text-slate-400 text-[11px] font-black uppercase cursor-pointer';
+            }
+        }
+        function setLudFeedback(slot, msg, ok = false) {
+            const el = document.getElementById('ludFeedback-' + slot);
+            if (!el) return;
+            if (!msg) {
+                el.classList.add('hidden');
+                el.textContent = '';
+                return;
+            }
+            el.className = 'text-[10px] font-mono text-center ' + (ok ? 'text-emerald-300' : 'text-rose-300');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+        function formatLudCountdown(ms) {
+            const totalSec = Math.max(0, Math.floor(ms / 1000));
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            if (h > 0) return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+            return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+        function formatHourSP(iso) {
+            const d = new Date(iso);
+            if (!Number.isFinite(d.getTime())) return '--:--';
+            return d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false });
+        }
+        function renderLudSignalSlot(slot) {
+            const row = ludManualSignalsCache[slot];
+            const dot = document.getElementById('ludDot-' + slot);
+            const badge = document.getElementById('ludStatusBadge-' + slot);
+            const assetEl = document.getElementById('ludViewAsset-' + slot);
+            const entryEl = document.getElementById('ludViewEntry-' + slot);
+            const dirEl = document.getElementById('ludViewDir-' + slot);
+            const expEl = document.getElementById('ludViewExp-' + slot);
+            const cdEl = document.getElementById('ludViewCountdown-' + slot);
+            if (!assetEl || !entryEl || !dirEl || !expEl || !cdEl) return;
+
+            if (!row || !row.is_active) {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-500 shrink-0';
+                if (badge) {
+                    badge.className = 'px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-[9px] font-mono font-bold text-slate-300 shrink-0';
+                    badge.textContent = 'AGUARDANDO';
+                }
+                assetEl.textContent = '—';
+                entryEl.textContent = '--:--';
+                dirEl.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black tracking-wide bg-amber-500/15 text-amber-200 border border-amber-400/35';
+                dirEl.textContent = 'AGUARDAR';
+                expEl.textContent = '-- min';
+                cdEl.className = 'rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-[10px] font-mono text-slate-400 text-center';
+                cdEl.textContent = 'Nenhum sinal postado ainda.';
+                return;
+            }
+
+            const expMs = Date.parse(row.expires_at || '');
+            const remainMs = Number.isFinite(expMs) ? (expMs - Date.now()) : 0;
+            const expired = !Number.isFinite(expMs) || remainMs <= 0;
+            const isBuy = String(row.direction || '').toUpperCase() === 'COMPRA';
+
+            assetEl.textContent = row.asset || '—';
+            entryEl.textContent = row.entry_time || '--:--';
+            expEl.textContent = String(row.expiration_minutes || 5) + ' min (até ' + formatHourSP(row.expires_at) + ')';
+
+            if (expired) {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
+                if (badge) {
+                    badge.className = 'px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/35 text-[9px] font-mono font-bold text-rose-300 shrink-0';
+                    badge.textContent = 'EXPIRADO';
+                }
+                dirEl.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black tracking-wide bg-slate-700/40 text-slate-300 border border-white/15';
+                dirEl.textContent = isBuy ? 'COMPRA (ENC.)' : 'VENDA (ENC.)';
+                cdEl.className = 'rounded-lg bg-rose-500/10 border border-rose-400/30 px-2.5 py-1.5 text-[10px] font-mono text-rose-200 text-center';
+                cdEl.textContent = 'Sinal expirado • Aguardando nova análise da Lud';
+            } else {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot shrink-0';
+                if (badge) {
+                    badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[9px] font-mono font-bold text-emerald-300 shrink-0';
+                    badge.textContent = 'AO VIVO';
+                }
+                dirEl.className = isBuy
+                    ? 'px-2.5 py-1 rounded-lg text-[11px] font-black tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/45'
+                    : 'px-2.5 py-1 rounded-lg text-[11px] font-black tracking-wide bg-rose-500/20 text-rose-300 border border-rose-400/45';
+                dirEl.textContent = isBuy ? '▲ COMPRA' : '▼ VENDA';
+                cdEl.className = 'rounded-lg bg-emerald-500/10 border border-emerald-400/35 px-2.5 py-1.5 text-[10px] font-mono font-bold text-emerald-200 text-center';
+                cdEl.textContent = 'Restam ' + formatLudCountdown(remainMs) + ' • Por ' + (row.posted_by || 'Ludimila');
+            }
+        }
+        async function loadLudManualSignals(notifyOnNew = true) {
+            try {
+                const rows = await supabaseRpc('list_lud_manual_signals', {});
+                if (!Array.isArray(rows)) return;
+                rows.forEach(row => {
+                    if (!row || (row.slot !== 'left' && row.slot !== 'right')) return;
+                    ludManualSignalsCache[row.slot] = row;
+                    const postedKey = String(row.posted_at || '');
+                    const expMs = Date.parse(row.expires_at || '');
+                    const isFreshActive = Boolean(row.is_active && postedKey && Number.isFinite(expMs) && expMs > Date.now());
+                    if (ludSignalsHydratedOnce && notifyOnNew && isFreshActive && ludLastNotifiedPostedAt[row.slot] !== postedKey) {
+                        ludLastNotifiedPostedAt[row.slot] = postedKey;
+                        if (typeof strongSignalAlertsEnabled === 'function' && strongSignalAlertsEnabled()) {
+                            try {
+                                if (typeof playStrongSignalSound === 'function') playStrongSignalSound();
+                                if (typeof showStrongSignalToast === 'function') {
+                                    showStrongSignalToast({
+                                        asset: row.asset,
+                                        side: row.direction,
+                                        score: 100,
+                                        time: row.entry_time || getNowTimeSP()
+                                    });
+                                }
+                                if (typeof dispatchPhoneSignalNotification === 'function') {
+                                    dispatchPhoneSignalNotification({
+                                        asset: row.asset,
+                                        side: row.direction,
+                                        horario: row.entry_time || getNowTimeSP(),
+                                        score: 100,
+                                        footer: 'Sinal analisado pela Lud • Expiração ' + row.expiration_minutes + ' min',
+                                        tag: 'duo-lud-' + row.slot
+                                    });
+                                }
+                            } catch (e) {}
+                        }
+                    } else if (!ludSignalsHydratedOnce && postedKey) {
+                        ludLastNotifiedPostedAt[row.slot] = postedKey;
+                    }
+                    renderLudSignalSlot(row.slot);
+                });
+                ludSignalsHydratedOnce = true;
+            } catch (e) {}
+        }
+        function startLudSignalsSync() {
+            loadLudManualSignals(false);
+            clearInterval(ludSignalsPollTimer);
+            clearInterval(ludSignalsTickTimer);
+            ludSignalsPollTimer = setInterval(() => loadLudManualSignals(true), 8000);
+            ludSignalsTickTimer = setInterval(() => {
+                renderLudSignalSlot('left');
+                renderLudSignalSlot('right');
+            }, 1000);
+        }
+        async function postLudManualSignal(slot) {
+            if (!leaderUnlocked || !hasAdminSessionAuth()) return;
+            const sel = document.getElementById('ludAssetSelect-' + slot);
+            const customEl = document.getElementById('ludCustomAsset-' + slot);
+            const entryEl = document.getElementById('ludEntryTime-' + slot);
+            const expEl = document.getElementById('ludExpiryMin-' + slot);
+            const btn = document.getElementById('ludPostBtn-' + slot);
+
+            let asset = sel ? sel.value : 'XAU/USD';
+            if (asset === '__CUSTOM__') asset = (customEl?.value || '').trim().toUpperCase();
+            if (!asset) {
+                setLudFeedback(slot, 'Escolha ou digite o ativo.');
+                return;
+            }
+            let entryTime = (entryEl?.value || '').trim();
+            if (/^\d{4}$/.test(entryTime)) entryTime = entryTime.slice(0, 2) + ':' + entryTime.slice(2);
+            if (!/^\d{1,2}:\d{2}$/.test(entryTime)) entryTime = getNowTimeSP();
+            if (entryEl) entryEl.value = entryTime;
+
+            const expMin = Math.max(1, Math.min(1440, parseInt(expEl?.value || '5', 10) || 5));
+            if (expEl) expEl.value = String(expMin);
+
+            const direction = ludEditorDirectionState[slot] || 'COMPRA';
+            setLudFeedback(slot, '');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await supabaseRpc('admin_post_lud_signal', {
+                    p_password: adminPanelPassword || '',
+                    p_slot: slot,
+                    p_asset: asset,
+                    p_direction: direction,
+                    p_entry_time: entryTime,
+                    p_expiration_minutes: expMin,
+                    p_posted_by: currentMemberName || 'Ludimila'
+                });
+                const row = Array.isArray(res) ? res[0] : res;
+                if (row) {
+                    ludManualSignalsCache[slot] = row;
+                    ludLastNotifiedPostedAt[slot] = String(row.posted_at || '');
+                    renderLudSignalSlot(slot);
+                }
+                setLudFeedback(slot, 'Sinal postado ao vivo ✅', true);
+                setTimeout(() => setLudFeedback(slot, ''), 3000);
+            } catch (e) {
+                setLudFeedback(slot, duoRpcFriendlyError(e, 'Erro ao postar sinal.'));
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+        async function clearLudSignalSlot(slot) {
+            if (!leaderUnlocked || !hasAdminSessionAuth()) return;
+            try {
+                await supabaseRpc('admin_clear_lud_signal', {
+                    p_password: adminPanelPassword || '',
+                    p_slot: slot
+                });
+                if (ludManualSignalsCache[slot]) ludManualSignalsCache[slot].is_active = false;
+                renderLudSignalSlot(slot);
+                setLudFeedback(slot, 'Painel limpo.', true);
+                setTimeout(() => setLudFeedback(slot, ''), 2500);
+            } catch (e) {
+                setLudFeedback(slot, duoRpcFriendlyError(e, 'Não consegui limpar o painel.'));
+            }
         }
         function refreshSubscriptionExpiryBanner() {
             const banner = document.getElementById('duoSubscriptionExpiryBanner');
@@ -7129,6 +7582,7 @@
             updateAdminOnlyUi();
             initStrongSignalAlertsUi();
             loadUpcomingClasses();
+            startLudSignalsSync();
             const action = pendingAdmAction;
             pendingAdmAction = null;
             clearInterval(subscriptionRemoteVerifyTimer);
