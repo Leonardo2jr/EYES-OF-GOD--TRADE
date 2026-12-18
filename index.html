@@ -1282,8 +1282,15 @@
                                     <span class="text-slate-400">Expiração:</span>
                                     <span id="ludViewExp-left" class="text-slate-200 font-bold">-- min</span>
                                 </div>
+                                <div class="flex items-center justify-between gap-2 pt-1 text-[10px] font-mono">
+                                    <span class="text-slate-400">Mercado:</span>
+                                    <span id="ludViewMarket-left" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 font-bold text-[9px]">Mercado Aberto (Qualquer corretora)</span>
+                                </div>
                                 <div id="ludViewCountdown-left" class="rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-[10px] font-mono text-slate-300 text-center">
                                     Nenhum sinal postado ainda.
+                                </div>
+                                <div class="rounded-lg bg-gold/[0.07] border border-gold/25 px-2.5 py-1.5 text-[10px] leading-snug text-gold-light/95 text-center">
+                                    <span class="font-black text-gold">Obs.:</span> Mercado Aberto (qualquer corretora) • OTC (Quotex)
                                 </div>
                             </div>
                         </div>
@@ -1319,6 +1326,10 @@
                             <div class="grid grid-cols-2 gap-1.5">
                                 <button type="button" id="ludDirBuy-left" onclick="setLudEditorDirection('left','COMPRA')" class="min-h-[34px] rounded-xl border border-emerald-400/60 bg-emerald-500/20 text-emerald-200 text-[11px] font-black uppercase cursor-pointer">▲ COMPRA</button>
                                 <button type="button" id="ludDirSell-left" onclick="setLudEditorDirection('left','VENDA')" class="min-h-[34px] rounded-xl border border-white/15 bg-[#0a0b12] text-slate-400 text-[11px] font-black uppercase cursor-pointer">▼ VENDA</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" id="ludMarketOpen-left" onclick="setLudEditorMarket('left','MERCADO ABERTO')" class="min-h-[32px] px-1.5 rounded-xl border border-emerald-400/60 bg-emerald-500/20 text-emerald-200 text-[9px] font-black uppercase leading-tight cursor-pointer">Mercado Aberto<br><span class="font-normal opacity-80">(Qualquer corretora)</span></button>
+                                <button type="button" id="ludMarketOtc-left" onclick="setLudEditorMarket('left','OTC QUOTEX')" class="min-h-[32px] px-1.5 rounded-xl border border-white/15 bg-[#0a0b12] text-slate-400 text-[9px] font-black uppercase leading-tight cursor-pointer">OTC<br><span class="font-normal opacity-80">(Quotex)</span></button>
                             </div>
                             <div class="grid grid-cols-2 gap-1.5">
                                 <div>
@@ -1480,8 +1491,15 @@
                                     <span class="text-slate-400">Expiração:</span>
                                     <span id="ludViewExp-right" class="text-slate-200 font-bold">-- min</span>
                                 </div>
+                                <div class="flex items-center justify-between gap-2 pt-1 text-[10px] font-mono">
+                                    <span class="text-slate-400">Mercado:</span>
+                                    <span id="ludViewMarket-right" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 font-bold text-[9px]">Mercado Aberto (Qualquer corretora)</span>
+                                </div>
                                 <div id="ludViewCountdown-right" class="rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-[10px] font-mono text-slate-300 text-center">
                                     Nenhum sinal postado ainda.
+                                </div>
+                                <div class="rounded-lg bg-gold/[0.07] border border-gold/25 px-2.5 py-1.5 text-[10px] leading-snug text-gold-light/95 text-center">
+                                    <span class="font-black text-gold">Obs.:</span> Mercado Aberto (qualquer corretora) • OTC (Quotex)
                                 </div>
                             </div>
                         </div>
@@ -1517,6 +1535,10 @@
                             <div class="grid grid-cols-2 gap-1.5">
                                 <button type="button" id="ludDirBuy-right" onclick="setLudEditorDirection('right','COMPRA')" class="min-h-[34px] rounded-xl border border-emerald-400/60 bg-emerald-500/20 text-emerald-200 text-[11px] font-black uppercase cursor-pointer">▲ COMPRA</button>
                                 <button type="button" id="ludDirSell-right" onclick="setLudEditorDirection('right','VENDA')" class="min-h-[34px] rounded-xl border border-white/15 bg-[#0a0b12] text-slate-400 text-[11px] font-black uppercase cursor-pointer">▼ VENDA</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" id="ludMarketOpen-right" onclick="setLudEditorMarket('right','MERCADO ABERTO')" class="min-h-[32px] px-1.5 rounded-xl border border-emerald-400/60 bg-emerald-500/20 text-emerald-200 text-[9px] font-black uppercase leading-tight cursor-pointer">Mercado Aberto<br><span class="font-normal opacity-80">(Qualquer corretora)</span></button>
+                                <button type="button" id="ludMarketOtc-right" onclick="setLudEditorMarket('right','OTC QUOTEX')" class="min-h-[32px] px-1.5 rounded-xl border border-white/15 bg-[#0a0b12] text-slate-400 text-[9px] font-black uppercase leading-tight cursor-pointer">OTC<br><span class="font-normal opacity-80">(Quotex)</span></button>
                             </div>
                             <div class="grid grid-cols-2 gap-1.5">
                                 <div>
@@ -5564,7 +5586,7 @@
                 else title.innerHTML = 'Acesso <span class="gold-gradient-text">7 Dias Grátis</span>';
             }
             if (pending) {
-                if (activeView === 'adm') pending.textContent = 'Digite seu nome e o código de administrador para liberar o painel ADM.';
+                if (activeView === 'adm') pending.textContent = 'Digite seu nome e a Senha ADM configurada no servidor.';
                 else if (activeView === 'assinante') pending.textContent = 'Escolha o plano e pague pelo site. ADM entra sem assinatura.';
                 else pending.textContent = 'Faça login ou crie sua conta com e-mail e senha para usar por 7 dias.';
             }
@@ -5740,6 +5762,7 @@
         }
 
         const ludEditorDirectionState = { left: 'COMPRA', right: 'COMPRA' };
+        const ludEditorMarketState = { left: 'MERCADO ABERTO', right: 'MERCADO ABERTO' };
         const ludManualSignalsCache = { left: null, right: null };
         const ludLastNotifiedPostedAt = { left: '', right: '' };
         let ludSignalsHydratedOnce = false;
@@ -5788,6 +5811,27 @@
                     : 'min-h-[34px] rounded-xl border border-white/15 bg-[#0a0b12] text-slate-400 text-[11px] font-black uppercase cursor-pointer';
             }
         }
+        function setLudEditorMarket(slot, market) {
+            const normalized = String(market || '').toUpperCase() === 'OTC QUOTEX' ? 'OTC QUOTEX' : 'MERCADO ABERTO';
+            ludEditorMarketState[slot] = normalized;
+            const openBtn = document.getElementById('ludMarketOpen-' + slot);
+            const otcBtn = document.getElementById('ludMarketOtc-' + slot);
+            if (openBtn) {
+                openBtn.className = normalized === 'MERCADO ABERTO'
+                    ? 'min-h-[32px] px-1.5 rounded-xl border border-emerald-400/70 bg-emerald-500/20 text-emerald-200 text-[9px] font-black uppercase leading-tight cursor-pointer'
+                    : 'min-h-[32px] px-1.5 rounded-xl border border-white/15 bg-[#0a0b12] text-slate-400 text-[9px] font-black uppercase leading-tight cursor-pointer';
+            }
+            if (otcBtn) {
+                otcBtn.className = normalized === 'OTC QUOTEX'
+                    ? 'min-h-[32px] px-1.5 rounded-xl border border-gold/70 bg-gold/20 text-gold-light text-[9px] font-black uppercase leading-tight cursor-pointer'
+                    : 'min-h-[32px] px-1.5 rounded-xl border border-white/15 bg-[#0a0b12] text-slate-400 text-[9px] font-black uppercase leading-tight cursor-pointer';
+            }
+        }
+        function ludMarketLabel(market) {
+            return String(market || '').toUpperCase() === 'OTC QUOTEX'
+                ? 'OTC (Quotex)'
+                : 'Mercado Aberto (Qualquer corretora)';
+        }
         function setLudFeedback(slot, msg, ok = false) {
             const el = document.getElementById('ludFeedback-' + slot);
             if (!el) return;
@@ -5821,6 +5865,7 @@
             const entryEl = document.getElementById('ludViewEntry-' + slot);
             const dirEl = document.getElementById('ludViewDir-' + slot);
             const expEl = document.getElementById('ludViewExp-' + slot);
+            const marketEl = document.getElementById('ludViewMarket-' + slot);
             const cdEl = document.getElementById('ludViewCountdown-' + slot);
             if (!assetEl || !entryEl || !dirEl || !expEl || !cdEl) return;
 
@@ -5835,6 +5880,10 @@
                 dirEl.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black tracking-wide bg-amber-500/15 text-amber-200 border border-amber-400/35';
                 dirEl.textContent = 'AGUARDAR';
                 expEl.textContent = '-- min';
+                if (marketEl) {
+                    marketEl.className = 'px-2 py-0.5 rounded bg-white/5 text-slate-300 border border-white/15 font-bold text-[9px]';
+                    marketEl.textContent = 'Aberto / OTC Quotex';
+                }
                 cdEl.className = 'rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-[10px] font-mono text-slate-400 text-center';
                 cdEl.textContent = 'Nenhum sinal postado ainda.';
                 return;
@@ -5844,10 +5893,17 @@
             const remainMs = Number.isFinite(expMs) ? (expMs - Date.now()) : 0;
             const expired = !Number.isFinite(expMs) || remainMs <= 0;
             const isBuy = String(row.direction || '').toUpperCase() === 'COMPRA';
+            const isOtc = String(row.market_type || '').toUpperCase() === 'OTC QUOTEX';
 
             assetEl.textContent = row.asset || '—';
             entryEl.textContent = row.entry_time || '--:--';
             expEl.textContent = String(row.expiration_minutes || 5) + ' min (até ' + formatHourSP(row.expires_at) + ')';
+            if (marketEl) {
+                marketEl.className = isOtc
+                    ? 'px-2 py-0.5 rounded bg-gold/15 text-gold-light border border-gold/40 font-bold text-[9px]'
+                    : 'px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-200 border border-emerald-400/35 font-bold text-[9px]';
+                marketEl.textContent = ludMarketLabel(row.market_type);
+            }
 
             if (expired) {
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
@@ -5902,7 +5958,7 @@
                                         side: row.direction,
                                         horario: row.entry_time || getNowTimeSP(),
                                         score: 100,
-                                        footer: 'Sinal analisado pela Lud • Expiração ' + row.expiration_minutes + ' min',
+                                        footer: 'Sinal da Lud • ' + ludMarketLabel(row.market_type) + ' • Exp. ' + row.expiration_minutes + ' min',
                                         tag: 'duo-lud-' + row.slot
                                     });
                                 }
@@ -5949,6 +6005,7 @@
             if (expEl) expEl.value = String(expMin);
 
             const direction = ludEditorDirectionState[slot] || 'COMPRA';
+            const marketType = ludEditorMarketState[slot] || 'MERCADO ABERTO';
             setLudFeedback(slot, '');
             if (btn) btn.disabled = true;
             try {
@@ -5959,7 +6016,8 @@
                     p_direction: direction,
                     p_entry_time: entryTime,
                     p_expiration_minutes: expMin,
-                    p_posted_by: currentMemberName || 'Ludimila'
+                    p_posted_by: currentMemberName || 'Ludimila',
+                    p_market_type: marketType
                 });
                 const row = Array.isArray(res) ? res[0] : res;
                 if (row) {
@@ -7568,10 +7626,10 @@
             const feedback = document.getElementById('gateFeedback');
             if (pending) {
                 pending.textContent = action === 'members'
-                    ? 'Membros é para ADM e assinantes. Assine na aba Assinante ou digite o código ADM.'
+                    ? 'Membros é para ADM e assinantes. Assine na aba Assinante ou digite a Senha ADM.'
                     : action === 'meet'
-                        ? 'A Live é para ADM e assinantes. Assine na aba Assinante ou digite o código ADM.'
-                        : 'Digite o código de administrador para liberar o controle total do ADM.';
+                        ? 'A Live é para ADM e assinantes. Assine na aba Assinante ou digite a Senha ADM.'
+                        : 'Digite a Senha ADM configurada no servidor para liberar o controle total.';
             }
             if (feedback) feedback.classList.add('hidden');
             showGateView('adm');
