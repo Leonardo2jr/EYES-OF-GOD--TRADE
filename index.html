@@ -5679,14 +5679,18 @@
         function duoRpcFriendlyError(error, fallback) {
             const msg = String((error && error.message) || error || '');
             if (/PGRST202|Could not find the function|schema cache/i.test(msg)) {
-                return 'Este recurso ainda não foi ativado no banco. Rode o SQL 05 no Supabase e tente de novo.';
+                return 'Este recurso ainda não foi ativado no banco. Rode o SQL no Supabase e tente de novo.';
             }
-            if (/invalid admin password|access denied|invalid subscriber credentials|subscription inactive/i.test(msg)) {
+            if (/invalid admin password/i.test(msg)) {
+                return 'Senha ADM inválida ou sessão expirada. Entre novamente na aba ADM.';
+            }
+            if (/access denied|invalid subscriber credentials|subscription inactive/i.test(msg)) {
                 return 'Acesso negado. Confira os dados e se a assinatura está ativa.';
             }
-            if (/invalid setup code/i.test(msg)) return 'Código temporário incorreto.';
-            if (/already configured/i.test(msg)) return 'O painel já foi configurado. Entre com a senha do painel.';
-            if (/panel password/i.test(msg)) return 'A senha do painel precisa ter pelo menos 8 caracteres.';
+            if (/invalid setup code|código de ativação inválido/i.test(msg)) return 'Código de ativação incorreto.';
+            if (/already configured/i.test(msg)) return 'O painel já foi configurado. Entre com a senha ADM.';
+            if (/panel password|pelo menos 6 caracteres/i.test(msg)) return 'A senha ADM precisa ter pelo menos 6 caracteres.';
+            if (/senha adm atual incorreta/i.test(msg)) return 'Senha ADM atual incorreta.';
             if (/invalid url/i.test(msg)) return 'Link inválido. Use um endereço começando com http:// ou https://.';
             return fallback || 'Não consegui concluir agora. Tente de novo em instantes.';
         }
