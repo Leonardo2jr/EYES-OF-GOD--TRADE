@@ -1240,6 +1240,12 @@
                             <span>Assinantes</span>
                         </button>
 
+                        <button type="button" id="btnEbooksPortal" onclick="openEbooksModal()"
+                                class="duo-tech-btn px-3.5 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-emerald-300 border border-emerald-400/45 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
+                            <i class="fa-solid fa-book-open text-xs"></i>
+                            <span>E-books</span>
+                        </button>
+
                         <button type="button" onclick="openIaXauUsdPortal()"
                                 class="duo-tech-btn duo-tech-btn-gold px-4 py-1.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] hover:brightness-110 text-obsidian text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition shadow min-h-[40px]">
                             <i class="fa-solid fa-bolt text-xs"></i>
@@ -1931,6 +1937,12 @@
                                     class="px-3 py-2 sm:py-1 min-h-[44px] sm:min-h-0 rounded-lg bg-[#151520] hover:bg-[#1e1e2c] border border-gold/30 text-[11px] font-mono font-bold text-gold flex items-center justify-center gap-1 cursor-pointer transition shrink-0">
                                 <i class="fa-solid fa-rotate text-[10px]"></i>
                                 <span>Sincronizar</span>
+                            </button>
+
+                            <button type="button" id="llMirrorBtn" onclick="openMirrorAssetsModal()"
+                                    class="px-3 py-2 sm:py-1 min-h-[44px] sm:min-h-0 rounded-lg bg-gold/15 hover:bg-gold/25 border border-gold/45 text-[11px] font-mono font-bold text-gold-light flex items-center justify-center gap-1 cursor-pointer transition shrink-0">
+                                <i class="fa-solid fa-clone text-[10px]"></i>
+                                <span>Espelhar</span>
                             </button>
                         </div>
                     </div>
@@ -2926,6 +2938,227 @@
         </footer>
     </div>
 
+    <!-- ===================================================================== -->
+    <!-- PAINEL TRANSPARENTE: ESPELHAR ATIVO EM MÚLTIPLOS TEMPOS GRÁFICOS      -->
+    <!-- ===================================================================== -->
+    <div id="mirrorAssetsModal" onclick="if(event.target===this) closeMirrorAssetsModal()"
+         class="hidden fixed inset-0 z-[105] bg-black/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+        <div class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl border border-gold/45 bg-[#070a13]/75 backdrop-blur-2xl shadow-2xl overflow-hidden">
+            <div class="px-4 sm:px-6 py-3.5 border-b border-gold/25 bg-black/35 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-xl bg-gold/20 border border-gold/45 text-gold flex items-center justify-center text-xs"><i class="fa-solid fa-clone"></i></span>
+                        <h3 class="text-sm sm:text-base font-black uppercase tracking-wide text-white truncate">Espelhar Ativo <span class="gold-gradient-text">Macro &amp; Micro</span></h3>
+                    </div>
+                    <p class="mt-0.5 text-[11px] text-slate-300">Clique em qualquer ativo abaixo para abrir todas as janelas da Grade no mesmo ativo em tempos diferentes (<b>1m • 5m • 15m • 1h</b>).</p>
+                </div>
+                <button type="button" onclick="closeMirrorAssetsModal()" aria-label="Fechar painel Espelhar"
+                        class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-white flex items-center justify-center cursor-pointer shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="px-4 sm:px-6 py-3 border-b border-white/10 bg-black/25 flex flex-col sm:flex-row gap-2.5 sm:items-center sm:justify-between">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="mirrorAssetSearchInput" oninput="renderMirrorAssetsGrid()"
+                           placeholder="Buscar ativo para espelhar (Ex.: Ouro, XAU, BTC, EUR, NAS100)..."
+                           class="w-full min-h-[42px] rounded-xl bg-black/45 border border-white/15 focus:border-gold pl-9 pr-3 text-sm text-white placeholder-slate-400 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 text-[11px] font-mono">
+                    <button type="button" data-mirror-cat="todos" onclick="setMirrorCategory('todos')" class="mirror-cat-btn px-2.5 py-2 rounded-xl bg-gold text-obsidian font-black cursor-pointer">Todos</button>
+                    <button type="button" data-mirror-cat="forex" onclick="setMirrorCategory('forex')" class="mirror-cat-btn px-2.5 py-2 rounded-xl bg-white/5 text-slate-200 border border-white/10 cursor-pointer">Forex</button>
+                    <button type="button" data-mirror-cat="cripto" onclick="setMirrorCategory('cripto')" class="mirror-cat-btn px-2.5 py-2 rounded-xl bg-white/5 text-slate-200 border border-white/10 cursor-pointer">Cripto</button>
+                    <button type="button" data-mirror-cat="acoes" onclick="setMirrorCategory('acoes')" class="mirror-cat-btn px-2.5 py-2 rounded-xl bg-white/5 text-slate-200 border border-white/10 cursor-pointer">Ações</button>
+                </div>
+            </div>
+
+            <div id="mirrorAssetsGrid" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                <!-- Preenchido via JS -->
+            </div>
+
+            <div class="px-4 sm:px-6 py-2.5 border-t border-white/10 bg-black/35 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-300">
+                <span><i class="fa-solid fa-clock text-gold mr-1"></i>Tempos aplicados: <b class="text-gold-light">1m • 5m • 15m • 1h</b> (e mais no 3x3 / 4x4)</span>
+                <button type="button" onclick="resetMirrorTimeframes()" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/15 text-slate-200 cursor-pointer">Voltar todos para 15m</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PÁGINA / ACADEMIA E-BOOKS: INICIANTES • MEDIANOS • PROFISSIONAL       -->
+    <!-- ===================================================================== -->
+    <div id="ebooksAcademyModal" class="hidden fixed inset-0 z-[108] bg-[#04060b]/95 backdrop-blur-xl flex flex-col overflow-hidden">
+        <header class="shrink-0 px-3 sm:px-6 py-3 bg-[#090d17]/95 border-b border-gold/30 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="duo-emblem.png" alt="DUO TRADER" class="w-9 h-10 object-contain shrink-0">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 class="text-sm sm:text-lg font-black uppercase tracking-wide text-white">Academia &amp; E-books <span class="gold-gradient-text">DUO TRADER</span></h2>
+                        <span id="ebooksProgressBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-mono font-black text-emerald-300">0/12 concluídas</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 truncate">Circuito completo com vídeo-aulas animadas, diagramas visuais e simulador prático do que fazer.</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeEbooksModal()" class="min-h-[42px] px-4 rounded-xl bg-[#161a27] hover:bg-[#1f2639] border border-gold/40 text-gold text-xs font-black uppercase tracking-wide cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Voltar ao Portal</span>
+            </button>
+        </header>
+
+        <!-- Barra dos 3 Módulos -->
+        <div class="shrink-0 px-3 sm:px-6 py-2.5 bg-[#070a12] border-b border-white/10">
+            <div class="max-w-[1440px] mx-auto grid grid-cols-3 gap-2">
+                <button type="button" id="ebookModBtn-iniciantes" onclick="selectEbookModule('iniciantes')"
+                        class="rounded-2xl p-2.5 sm:p-3 border text-left cursor-pointer transition">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-mono font-black uppercase text-emerald-300">Módulo 1</span>
+                        <span id="ebookModCount-iniciantes" class="text-[10px] font-mono text-slate-300">0/4</span>
+                    </div>
+                    <div class="mt-0.5 text-xs sm:text-sm font-black text-white">Iniciantes</div>
+                    <div class="hidden sm:block text-[10px] text-slate-400">Velas, Tendência, Suporte &amp; Banca</div>
+                </button>
+                <button type="button" id="ebookModBtn-medianos" onclick="selectEbookModule('medianos')"
+                        class="rounded-2xl p-2.5 sm:p-3 border text-left cursor-pointer transition">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-mono font-black uppercase text-gold">Módulo 2</span>
+                        <span id="ebookModCount-medianos" class="text-[10px] font-mono text-slate-300">0/4</span>
+                    </div>
+                    <div class="mt-0.5 text-xs sm:text-sm font-black text-white">Medianos</div>
+                    <div class="hidden sm:block text-[10px] text-slate-400">Pullback EMA, Armadilhas &amp; H1/M15/M5</div>
+                </button>
+                <button type="button" id="ebookModBtn-profissional" onclick="selectEbookModule('profissional')"
+                        class="rounded-2xl p-2.5 sm:p-3 border text-left cursor-pointer transition">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-mono font-black uppercase text-cyan-300">Módulo 3</span>
+                        <span id="ebookModCount-profissional" class="text-[10px] font-mono text-slate-300">0/4</span>
+                    </div>
+                    <div class="mt-0.5 text-xs sm:text-sm font-black text-white">Profissional</div>
+                    <div class="hidden sm:block text-[10px] text-slate-400">Liquidez, Order Block, FVG &amp; DXY</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Corpo Principal da Academia -->
+        <div class="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-4">
+            <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <!-- Circuito de Aulas do Módulo -->
+                <aside class="lg:col-span-4 rounded-2xl border border-gold/25 bg-[#0b0f1b]/90 p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <div>
+                            <div id="ebookModuleBadge" class="text-[10px] font-mono font-black uppercase tracking-wider text-emerald-300">MÓDULO 1 • INICIANTES</div>
+                            <h3 id="ebookModuleTitle" class="text-sm font-black text-white">Circuito de Aprendizagem</h3>
+                        </div>
+                        <span id="ebookLevelTag" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-[10px] font-mono text-gold-light">Base</span>
+                    </div>
+                    <p id="ebookModuleDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+                    <div id="ebookLessonsList" class="space-y-2 pt-1">
+                        <!-- Aulas do módulo -->
+                    </div>
+                </aside>
+
+                <!-- Conteúdo Interativo da Aula Selecionada -->
+                <main class="lg:col-span-8 space-y-4">
+                    <div class="rounded-2xl border border-gold/30 bg-[#0b0f1b]/95 p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-white/10 pb-3">
+                            <div>
+                                <span id="ebookLessonStepLabel" class="inline-block px-2.5 py-0.5 rounded-full bg-gold/15 border border-gold/35 text-[10px] font-mono font-black text-gold-light uppercase">Aula 1 de 4</span>
+                                <h3 id="ebookLessonTitle" class="mt-1.5 text-base sm:text-xl font-black text-white"></h3>
+                                <p id="ebookLessonSubtitle" class="mt-0.5 text-xs text-slate-300"></p>
+                            </div>
+                            <span id="ebookLessonDoneBadge" class="hidden px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-xs font-black text-emerald-300">✅ Concluída</span>
+                        </div>
+
+                        <!-- 1) Player de Vídeo-Aula Animada + Diagrama Visual -->
+                        <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
+                            <div class="rounded-2xl border border-cyan-400/30 bg-[#060912] overflow-hidden flex flex-col">
+                                <div class="px-3 py-2 bg-[#0b1120] border-b border-white/10 flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-black uppercase tracking-wider text-cyan-300"><i class="fa-solid fa-circle-play mr-1.5"></i>Vídeo-Aula Animada</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" id="ebookVideoToggleBtn" onclick="toggleEbookVideoPlay()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/45 text-[10px] font-black text-cyan-200 cursor-pointer">⏸ Pausar</button>
+                                        <button type="button" onclick="restartEbookVideo()" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/15 text-[10px] font-mono text-slate-200 cursor-pointer">↺</button>
+                                    </div>
+                                </div>
+                                <div class="relative bg-[#05070d]">
+                                    <canvas id="ebookVideoCanvas" width="640" height="340" class="w-full h-auto block"></canvas>
+                                </div>
+                                <div class="px-3 py-2 bg-[#0a0f1c] border-t border-white/10 space-y-1.5">
+                                    <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                        <div id="ebookVideoProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-gold w-0 transition-all duration-150"></div>
+                                    </div>
+                                    <div id="ebookVideoCaption" class="text-[11px] font-mono text-gold-light leading-snug"></div>
+                                </div>
+                            </div>
+
+                            <div class="rounded-2xl border border-gold/30 bg-[#060912] overflow-hidden flex flex-col">
+                                <div class="px-3 py-2 bg-[#0b1120] border-b border-white/10 flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-black uppercase tracking-wider text-gold"><i class="fa-solid fa-image mr-1.5"></i>Imagem / Diagrama Explicativo</span>
+                                    <span class="text-[10px] font-mono text-slate-400">Guia Visual</span>
+                                </div>
+                                <div class="bg-[#05070d]">
+                                    <canvas id="ebookDiagramCanvas" width="640" height="340" class="w-full h-auto block"></canvas>
+                                </div>
+                                <div id="ebookDiagramLegend" class="px-3 py-2 bg-[#0a0f1c] border-t border-white/10 text-[11px] text-slate-300 leading-snug"></div>
+                            </div>
+                        </div>
+
+                        <!-- 2) Explicação Completa + Checklist -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                            <div class="md:col-span-7 rounded-2xl border border-white/10 bg-[#070a13] p-3.5 space-y-2">
+                                <div class="text-xs font-black uppercase tracking-wider text-gold"><i class="fa-solid fa-book-open mr-1.5"></i>Explicação da Aula</div>
+                                <div id="ebookLessonBody" class="text-xs sm:text-sm text-slate-200 leading-relaxed space-y-2"></div>
+                            </div>
+                            <div class="md:col-span-5 rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.04] p-3.5 space-y-2">
+                                <div class="text-xs font-black uppercase tracking-wider text-emerald-300"><i class="fa-solid fa-list-check mr-1.5"></i>O que observar no gráfico</div>
+                                <ul id="ebookLessonChecklist" class="space-y-1.5 text-xs text-slate-200"></ul>
+                            </div>
+                        </div>
+
+                        <!-- 3) Simulador Prático: O que fazer? -->
+                        <div class="rounded-2xl border border-gold/40 bg-gradient-to-b from-[#111524] to-[#070a12] p-3.5 sm:p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-xs font-black uppercase tracking-wider text-gold"><i class="fa-solid fa-gamepad mr-1.5"></i>Simulador Prático • O que fazer agora?</div>
+                                    <p id="ebookSimPrompt" class="mt-0.5 text-xs text-slate-200"></p>
+                                </div>
+                                <button type="button" onclick="resetEbookSimulator()" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-[11px] font-mono text-slate-200 cursor-pointer">↺ Repetir Cenário</button>
+                            </div>
+
+                            <div class="rounded-xl overflow-hidden border border-white/10 bg-[#05070d]">
+                                <canvas id="ebookSimCanvas" width="880" height="300" class="w-full h-auto block"></canvas>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <button type="button" id="ebookSimBtn-COMPRA" onclick="answerEbookSimulator('COMPRA')"
+                                        class="min-h-[46px] rounded-xl border border-emerald-400/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 text-xs font-black uppercase cursor-pointer transition">
+                                    ▲ COMPRAR
+                                </button>
+                                <button type="button" id="ebookSimBtn-VENDA" onclick="answerEbookSimulator('VENDA')"
+                                        class="min-h-[46px] rounded-xl border border-rose-400/50 bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 text-xs font-black uppercase cursor-pointer transition">
+                                    ▼ VENDER
+                                </button>
+                                <button type="button" id="ebookSimBtn-AGUARDAR" onclick="answerEbookSimulator('AGUARDAR')"
+                                        class="min-h-[46px] rounded-xl border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 text-xs font-black uppercase cursor-pointer transition">
+                                    ⏸ AGUARDAR
+                                </button>
+                            </div>
+
+                            <div id="ebookSimFeedback" class="hidden rounded-xl px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+                            <div class="flex items-center justify-between pt-1">
+                                <button type="button" onclick="prevEbookLesson()" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-slate-200 cursor-pointer">
+                                    <i class="fa-solid fa-chevron-left mr-1"></i>Aula Anterior
+                                </button>
+                                <button type="button" onclick="nextEbookLesson()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-xs font-black uppercase cursor-pointer hover:brightness-110">
+                                    Próxima Aula<i class="fa-solid fa-chevron-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
     <script>
         // =====================================================================
         // CONSTANTES E ESTADO GLOBAL
@@ -3084,6 +3317,8 @@
         let currentSearch = '';
         let currentGrid = isMobileViewport() ? '1x1' : '2x2';
         let selectedSlotIndex = 0;
+        let gridIntervals = Array(16).fill('15');
+        let mirrorModalCategory = 'todos';
         let gridSymbols = [
             'OANDA:XAUUSD',
             'FX:EURUSD',
@@ -3115,6 +3350,34 @@
             { name: 'NVIDIA Corp.', symbol: 'NASDAQ:NVDA', category: 'acoes', badge: 'US' },
             { name: 'Tesla Inc.', symbol: 'NASDAQ:TSLA', category: 'acoes', badge: 'US' }
         ];
+
+        const MIRROR_ASSETS = [
+            { name: 'Ouro Spot (XAU/USD)', symbol: 'OANDA:XAUUSD', category: 'forex', badge: 'VIP' },
+            { name: 'Prata Spot (XAG/USD)', symbol: 'OANDA:XAGUSD', category: 'forex', badge: 'METAL' },
+            { name: 'Euro / Dólar', symbol: 'FX:EURUSD', category: 'forex', badge: 'FX' },
+            { name: 'Libra / Dólar', symbol: 'FX:GBPUSD', category: 'forex', badge: 'FX' },
+            { name: 'Dólar / Iene', symbol: 'FX:USDJPY', category: 'forex', badge: 'FX' },
+            { name: 'Aud / Dólar', symbol: 'FX:AUDUSD', category: 'forex', badge: 'FX' },
+            { name: 'Dólar / Cad', symbol: 'FX:USDCAD', category: 'forex', badge: 'FX' },
+            { name: 'Euro / Iene', symbol: 'FX:EURJPY', category: 'forex', badge: 'FX' },
+            { name: 'Libra / Iene', symbol: 'FX:GBPJPY', category: 'forex', badge: 'FX' },
+            { name: 'Aud / Iene', symbol: 'FX:AUDJPY', category: 'forex', badge: 'FX' },
+            { name: 'Bitcoin (BTC)', symbol: 'BINANCE:BTCUSDT', category: 'cripto', badge: 'BTC' },
+            { name: 'Ethereum (ETH)', symbol: 'BINANCE:ETHUSDT', category: 'cripto', badge: 'ETH' },
+            { name: 'Solana (SOL)', symbol: 'BINANCE:SOLUSDT', category: 'cripto', badge: 'SOL' },
+            { name: 'Ripple (XRP)', symbol: 'BINANCE:XRPUSDT', category: 'cripto', badge: 'XRP' },
+            { name: 'BNB / USDT', symbol: 'BINANCE:BNBUSDT', category: 'cripto', badge: 'BNB' },
+            { name: 'Cardano (ADA)', symbol: 'BINANCE:ADAUSDT', category: 'cripto', badge: 'ADA' },
+            { name: 'Nasdaq 100', symbol: 'OANDA:NAS100USD', category: 'acoes', badge: 'ÍND' },
+            { name: 'Dow Jones (US30)', symbol: 'OANDA:US30USD', category: 'acoes', badge: 'ÍND' },
+            { name: 'S&P 500', symbol: 'OANDA:SPX500USD', category: 'acoes', badge: 'ÍND' },
+            { name: 'Apple Inc.', symbol: 'NASDAQ:AAPL', category: 'acoes', badge: 'US' },
+            { name: 'NVIDIA Corp.', symbol: 'NASDAQ:NVDA', category: 'acoes', badge: 'US' },
+            { name: 'Tesla Inc.', symbol: 'NASDAQ:TSLA', category: 'acoes', badge: 'US' },
+            { name: 'Microsoft', symbol: 'NASDAQ:MSFT', category: 'acoes', badge: 'US' },
+            { name: 'Meta Platforms', symbol: 'NASDAQ:META', category: 'acoes', badge: 'US' }
+        ];
+        const MIRROR_TIMEFRAMES = ['1', '5', '15', '60', '3', '30', '240', 'D', '1', '5', '15', '30', '60', '240', 'D', 'W'];
 
         let leaderUnlocked = false;
         const STORAGE_MGMT_CFG_KEY = 'duo_trader_mgmt_cfg_v2';
@@ -8625,6 +8888,99 @@
             renderGridSlots();
         }
 
+        function formatGridIntervalLabel(iv) {
+            const v = String(iv || '15').toUpperCase();
+            if (v === '60') return '1h';
+            if (v === '240') return '4h';
+            if (v === 'D') return '1D';
+            if (v === 'W') return '1S';
+            return v + 'm';
+        }
+
+        function openMirrorAssetsModal() {
+            const modal = document.getElementById('mirrorAssetsModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderMirrorAssetsGrid();
+            setTimeout(() => document.getElementById('mirrorAssetSearchInput')?.focus(), 50);
+        }
+
+        function closeMirrorAssetsModal() {
+            const modal = document.getElementById('mirrorAssetsModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setMirrorCategory(cat) {
+            mirrorModalCategory = cat || 'todos';
+            document.querySelectorAll('.mirror-cat-btn').forEach(btn => {
+                const active = btn.getAttribute('data-mirror-cat') === mirrorModalCategory;
+                btn.className = 'mirror-cat-btn px-2.5 py-2 rounded-xl cursor-pointer ' + (
+                    active ? 'bg-gold text-obsidian font-black' : 'bg-white/5 text-slate-200 border border-white/10'
+                );
+            });
+            renderMirrorAssetsGrid();
+        }
+
+        function renderMirrorAssetsGrid() {
+            const grid = document.getElementById('mirrorAssetsGrid');
+            if (!grid) return;
+            const q = String(document.getElementById('mirrorAssetSearchInput')?.value || '').trim().toLowerCase();
+            const list = MIRROR_ASSETS.filter(item => {
+                const catOk = mirrorModalCategory === 'todos' || item.category === mirrorModalCategory;
+                const qOk = !q || item.name.toLowerCase().includes(q) || item.symbol.toLowerCase().includes(q);
+                return catOk && qOk;
+            });
+            if (!list.length) {
+                grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-slate-400 font-mono">Nenhum ativo encontrado com esse filtro.</div>';
+                return;
+            }
+            grid.innerHTML = list.map(item => `
+                <button type="button" onclick="applyMirrorAsset('${escapeHtml(item.symbol)}')"
+                        class="text-left rounded-2xl p-3 bg-white/[0.04] hover:bg-gold/15 border border-white/15 hover:border-gold/60 transition cursor-pointer flex items-center justify-between gap-2 group">
+                    <div class="min-w-0">
+                        <div class="text-xs font-black text-white group-hover:text-gold-light truncate">${escapeHtml(item.name)}</div>
+                        <div class="text-[10px] font-mono text-slate-400 truncate">${escapeHtml(item.symbol)}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-lg bg-gold/15 border border-gold/30 text-[9px] font-mono font-black text-gold shrink-0">${escapeHtml(item.badge)}</span>
+                </button>
+            `).join('');
+        }
+
+        function applyMirrorAsset(symbol) {
+            const norm = normalizeTradingViewSymbol(symbol);
+            if (currentGrid === '1x1') {
+                currentGrid = '2x2';
+                document.querySelectorAll('.ll-grid-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-grid') === '2x2';
+                    btn.className = 'll-grid-btn px-2 py-2 sm:py-0.5 min-h-[40px] sm:min-h-0 rounded cursor-pointer ' + (
+                        active ? 'bg-gold text-obsidian font-bold' : 'text-slate-300 hover:text-white'
+                    );
+                });
+            }
+            for (let i = 0; i < 16; i++) {
+                gridSymbols[i] = norm;
+                gridIntervals[i] = MIRROR_TIMEFRAMES[i] || '15';
+                const st = getSlotRobotState(i);
+                st.lockedOrder = null;
+                st.analysis = null;
+                st.lastCandleTime = 0;
+                st.cooldownUntil = 0;
+                st.errorMsg = '';
+            }
+            selectedSlotIndex = 0;
+            closeMirrorAssetsModal();
+            renderGridSlots();
+        }
+
+        function resetMirrorTimeframes() {
+            gridIntervals = Array(16).fill('15');
+            closeMirrorAssetsModal();
+            renderGridSlots();
+        }
+
         function renderGridSlots() {
             const gridEl = document.getElementById('llChartsGrid');
             if (!gridEl) return;
@@ -8656,6 +9012,8 @@
 
             for (let i = 0; i < count; i++) {
                 const sym = gridSymbols[i] || 'OANDA:XAUUSD';
+                const iv = gridIntervals[i] || '15';
+                const ivLabel = formatGridIntervalLabel(iv);
                 const isSelected = i === selectedSlotIndex;
                 const widgetContainerId = `tv_slot_widget_${i}_${Date.now()}`;
 
@@ -8671,7 +9029,7 @@
                                 isSelected ? 'bg-gold text-obsidian' : 'bg-white/10 text-slate-300'
                             }">#${i + 1}</span>
                             <span class="text-xs font-mono font-bold text-white truncate">${escapeHtml(sym)}</span>
-                            <span class="text-[10px] font-mono text-slate-400 shrink-0">15m</span>
+                            <span class="px-1.5 py-0.5 rounded bg-gold/15 border border-gold/30 text-[10px] font-mono font-bold text-gold-light shrink-0">${escapeHtml(ivLabel)}</span>
                         </div>
                         <button type="button" id="slotRobotToggleBtn_${i}" onclick="event.stopPropagation(); toggleSlotRobot(${i})"
                                 class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border bg-[#1a1a26] border-white/15 text-slate-300 cursor-pointer shrink-0">
@@ -8684,7 +9042,7 @@
 
                 gridEl.appendChild(card);
                 renderSlotRobotUI(i);
-                createTradingViewWidget(widgetContainerId, sym, '15');
+                createTradingViewWidget(widgetContainerId, sym, iv);
             }
             syncSlotRobotMasterTimer();
         }
@@ -12164,6 +12522,1073 @@
                 }, { passive: true });
                 stage.addEventListener('touchend', resetTilt, { passive: true });
             });
+        })();
+
+        // =====================================================================
+        // ACADEMIA E-BOOKS DUO TRADER (INICIANTES • MEDIANOS • PROFISSIONAL)
+        // =====================================================================
+        (function initDuoEbooksAcademy() {
+            const STORAGE_KEY = 'duo_ebooks_progress_v1';
+            const MODULES = {
+                iniciantes: {
+                    badge: 'MÓDULO 1 • INICIANTES',
+                    title: 'Base Sólida & Leitura de Velas',
+                    levelTag: 'Fundamentos',
+                    desc: 'Aprenda do zero como ler velas, identificar a direção do mercado, marcar regiões fortes e proteger sua banca antes de dar o primeiro clique.',
+                    lessons: [
+                        {
+                            id: 'ini_1',
+                            title: 'Anatomia da Vela (Candle)',
+                            subtitle: 'Entenda corpo, pavio e quem venceu a briga entre compradores e vendedores.',
+                            videoType: 'candle_anatomy',
+                            diagramType: 'candle_anatomy',
+                            diagramLegend: 'Corpo mostra onde o preço abriu e fechou; pavio mostra rejeição (onde o preço tentou ir e voltou).',
+                            body: [
+                                'Cada vela (candle) conta uma história de disputa entre compradores (touros, vela verde) e vendedores (ursos, vela vermelha) dentro de um tempo gráfico (ex: 5 minutos).',
+                                'Quando uma vela deixa um pavio grande embaixo e fecha verde no topo, significa que os vendedores tentaram derrubar o preço, mas os compradores reagiram com força e empurraram para cima.'
+                            ],
+                            checklist: [
+                                'Observe o tamanho do corpo: corpo cheio = força naquela direção.',
+                                'Pavio longo abaixo indica rejeição de queda (força compradora).',
+                                'Pavio longo acima indica rejeição de alta (força vendedora).',
+                                'Nunca entre no meio de uma vela sem esperar o fechamento.'
+                            ],
+                            simPrompt: 'O preço caiu até o suporte e formou uma vela verde com pavio longo abaixo (rejeição compradora). O que fazer?',
+                            simType: 'ini_candle',
+                            simCorrect: 'COMPRA',
+                            simExplainOk: 'Excelente! O pavio longo abaixo em região de suporte mostra forte rejeição dos vendedores e defesa compradora — gatilho clássico de compra com stop abaixo do pavio.',
+                            simExplainWait: 'Atenção: já houve confirmação de fechamento com pavio longo de rejeição no suporte! Aqui o cenário é favorável para COMPRA.',
+                            simExplainSell: 'Cuidado: vender contra um pavio enorme de rejeição compradora no suporte é operar contra a força dominante do momento.'
+                        },
+                        {
+                            id: 'ini_2',
+                            title: 'Tendência de Alta, Baixa e Lateralidade',
+                            subtitle: 'Aprenda a seguir a maré do mercado em vez de nadar contra ela.',
+                            videoType: 'trends',
+                            diagramType: 'trends',
+                            diagramLegend: 'Alta = topos e fundos cada vez maiores. Baixa = topos e fundos cada vez menores. Lateral = preso em caixa.',
+                            body: [
+                                'A regra mais lucrativa para quem está começando é simples: opere a favor da tendência. Em tendência de alta, cada fundo é mais alto que o anterior.',
+                                'Quando o gráfico fica andando de lado (lateralidade/caixote) com velas pequenas se cruzando, o melhor movimento do trader iniciante é NÃO operar e esperar definição.'
+                            ],
+                            checklist: [
+                                'Tendência de Alta: fundos ascendentes → busque apenas COMPRAS.',
+                                'Tendência de Baixa: topos descendentes → busque apenas VENDAS.',
+                                'Mercado lateral sem direção → AGUARDAR fora da operação.',
+                                'Use o botão Espelhar (15m e 1h) para confirmar a tendência antes.'
+                            ],
+                            simPrompt: 'O gráfico está preso em um caixote estreito, com velas curtas subindo e descendo sem romper nenhum topo ou fundo. O que fazer?',
+                            simType: 'ini_chop',
+                            simCorrect: 'AGUARDAR',
+                            simExplainOk: 'Perfeito! Mercado lateral/consolidado destrói a banca de iniciantes. Aguardar o rompimento claro protege seu capital.',
+                            simExplainBuy: 'Armadilha! Comprar no meio de consolidação lateral costuma gerar stop rápido antes de o preço escolher direção.',
+                            simExplainSell: 'Cuidado! Sem tendência definida, vender no meio do caixote tem baixa probabilidade. O ideal aqui é AGUARDAR.'
+                        },
+                        {
+                            id: 'ini_3',
+                            title: 'Suporte e Resistência na Prática',
+                            subtitle: 'Onde o preço costuma segurar, reagir e oferecer as melhores entradas.',
+                            videoType: 'support_resistance',
+                            diagramType: 'support_resistance',
+                            diagramLegend: 'Suporte funciona como um piso (compradores defendem). Resistência funciona como um teto (vendedores defendem).',
+                            body: [
+                                'Suporte é uma zona de preço onde o mercado parou de cair e voltou a subir anteriormente. Resistência é uma zona onde ele parou de subir e voltou a cair.',
+                                'Evite marcar apenas uma linha fina: pense em Suporte e Resistência como zonas/regiões onde o preço reage com pavios ou velas fortes.'
+                            ],
+                            checklist: [
+                                'Marque os últimos 2 ou 3 toques claros no gráfico M15 ou H1.',
+                                'Nunca compre colado embaixo de uma Resistência forte.',
+                                'Nunca venda colado em cima de um Suporte forte.',
+                                'Espere a vela tocar a zona e mostrar sinal de reação.'
+                            ],
+                            simPrompt: 'O preço subiu forte até uma Resistência testada 2 vezes antes e acabou de fechar uma vela vermelha com pavio longo acima. O que fazer?',
+                            simType: 'ini_sr',
+                            simCorrect: 'VENDA',
+                            simExplainOk: 'Muito bem! Resistência testada com vela de rejeição (pavio acima + fechamento vendedor) é uma leitura clássica de VENDA.',
+                            simExplainBuy: 'Erro clássico: comprar exatamente em cima de uma resistência forte é comprar caro onde os vendedores estão defendendo.',
+                            simExplainWait: 'Quase! Já houve toque na resistência com vela vermelha de rejeição confirmada — aqui vale a VENDA com stop acima da máxima.'
+                        },
+                        {
+                            id: 'ini_4',
+                            title: 'Regra de Ouro da Banca (1% a 2%)',
+                            subtitle: 'Por que sobreviver aos dias ruins é o segredo para lucrar no longo prazo.',
+                            videoType: 'bankroll',
+                            diagramType: 'bankroll',
+                            diagramLegend: 'Arriscar 2% por entrada permite aguentar sequências ruins sem quebrar; arriscar 30% quebra com 3 erros.',
+                            body: [
+                                'Até os melhores traders do mundo tomam Stop Loss. A diferença entre quem quebra e quem fica consistente é o tamanho da perda quando erra.',
+                                'Use a Calculadora da Central DUO TRADER para calcular o lote exato: arrisque no máximo 1% a 2% da banca por operação e defina seu Stop diário (ex: 2 losses = fecha o gráfico).'
+                            ],
+                            checklist: [
+                                'Nunca entre sem Stop Loss definido antes do clique.',
+                                'Arrisque no máximo 1% a 2% por entrada.',
+                                'Não faça "recuperação dobrada" (martingale) após um loss.',
+                                'Bateu a meta ou o limite diário? Encerre o dia.'
+                            ],
+                            simPrompt: 'Você acabou de tomar 2 Stop Loss seguidos hoje, atingindo seu limite diário, e vê um candle esticado andando rápido. O que fazer?',
+                            simType: 'ini_risk',
+                            simCorrect: 'AGUARDAR',
+                            simExplainOk: 'Mentalidade de trader consistente! Respeitar o limite diário e não correr atrás de vela esticada salva sua conta.',
+                            simExplainBuy: 'Perigo! Entrar após atingir o limite diário em candle esticado é trading emocional (revenge trade).',
+                            simExplainSell: 'Cuidado! Depois do limite diário de perda, operar por impulso quase sempre multiplica o prejuízo.'
+                        }
+                    ]
+                },
+                medianos: {
+                    badge: 'MÓDULO 2 • MEDIANOS',
+                    title: 'Fluxo Técnico, Médias & Confluência',
+                    levelTag: 'Intermediário',
+                    desc: 'Evolua para leitura profissional: combine Médias Móveis (EMA 20/50), identifique falsos rompimentos e alinhe H1, M15 e M5 antes de entrar.',
+                    lessons: [
+                        {
+                            id: 'med_1',
+                            title: 'Pullback na Estrutura + EMA 20/50',
+                            subtitle: 'Pare de comprar topo esticado: entre no recuo inteligente a favor do fluxo.',
+                            videoType: 'ema_pullback',
+                            diagramType: 'ema_pullback',
+                            diagramLegend: 'EMA 20 acima da EMA 50 confirma fluxo comprador. Entrada acontece quando o preço recua até a zona das médias e rejeita.',
+                            body: [
+                                'Quando o preço rompe uma resistência com força e se afasta da EMA 20, entrar atrasado deixa seu stop caro. O trader mediano espera o Pullback: o retorno controlado até a região rompida + EMA 20.',
+                                'Se o recuo vem com velas menores e, ao tocar a EMA 20 / suporte anterior, aparece uma vela forte na direção da tendência principal, a relação risco-retorno fica excelente.'
+                            ],
+                            checklist: [
+                                'EMA 20 inclinada e alinhada acima da EMA 50 (alta) ou abaixo (baixa).',
+                                'Pullback com velas fracas até a zona de suporte/resistência rompida.',
+                                'Gatilho de confirmação na volta do fluxo (engolfo ou pin bar).',
+                                'Stop técnico posicionado logo atrás do fundo do pullback.'
+                            ],
+                            simPrompt: 'EMA 20 está acima da EMA 50 em clara alta. O preço recuou devagar até tocar a EMA 20 + topo anterior e fechou engolfo comprador. O que fazer?',
+                            simType: 'med_pullback',
+                            simCorrect: 'COMPRA',
+                            simExplainOk: 'Leitura cirúrgica! Alinhamento de EMA 20/50 + pullback em resistência que virou suporte + engolfo de alta é entrada de altíssima qualidade.',
+                            simExplainSell: 'Vender contra EMA 20/50 inclinadas para cima após engolfo comprador no pullback vai contra toda a estrutura técnica.',
+                            simExplainWait: 'Esse é justamente o ponto que estávamos esperando! Após o recuo e o gatilho na EMA 20, a entrada de COMPRA já está validada.'
+                        },
+                        {
+                            id: 'med_2',
+                            title: 'Rompimento Real vs Falso Rompimento',
+                            subtitle: 'Identifique armadilhas de pavio que prendem compradores e vendedores apressados.',
+                            videoType: 'fakeout',
+                            diagramType: 'fakeout',
+                            diagramLegend: 'Rompimento real fecha corpo cheio fora da zona + reteste. Falso rompimento deixa pavio longo e fecha de volta dentro da zona.',
+                            body: [
+                                'Grande parte dos traders perde dinheiro comprando exatamente no momento em que o preço fura uma resistência por alguns segundos e depois despenca.',
+                                'No falso rompimento (armadilha), o preço ultrapassa a linha, mas fecha abaixo dela deixando um pavio superior longo — mostrando que grandes players usaram aquela alta para vender.'
+                            ],
+                            checklist: [
+                                'Nunca clique antes da vela fechar além da resistência/suporte.',
+                                'Pavio longo para fora + fechamento de volta dentro = armadilha (falso rompimento).',
+                                'Rompimento saudável tem corpo sólido e volume crescente.',
+                                'Em caso de falso rompimento no topo com rejeição forte, avalie a reversão.'
+                            ],
+                            simPrompt: 'O preço furou a resistência, mas a vela fechou DE VOLTA abaixo da linha deixando um pavio gigante para cima. O que fazer?',
+                            simType: 'med_fakeout',
+                            simCorrect: 'VENDA',
+                            simExplainOk: 'Leitura avançada de armadilha! O falso rompimento capturou compradores no topo e devolveu para baixo da resistência — VENDA com stop acima do pavio.',
+                            simExplainBuy: 'Você caiu na armadilha do falso rompimento! O fechamento abaixo da linha mostra que a força compradora falhou.',
+                            simExplainWait: 'Observe o pavio enorme devolvendo o rompimento: o sinal de falso rompimento (bull trap) já se confirmou para VENDA.'
+                        },
+                        {
+                            id: 'med_3',
+                            title: 'Confluência Multi-Timeframe (H1 → M15 → M5)',
+                            subtitle: 'Use a técnica exata do botão Espelhar do portal para alinhar macro e micro.',
+                            videoType: 'mtf_confluence',
+                            diagramType: 'mtf_confluence',
+                            diagramLegend: 'H1 define a direção macro • M15 marca a zona chave • M5 entrega o gatilho preciso com stop curto.',
+                            body: [
+                                'Olhar apenas um tempo gráfico (ex: M1 ou M5) faz você enxergar oportunidades onde o tempo maior (H1) está batendo em uma parede.',
+                                'A regra da confluência: 1) H1 mostra a tendência macro; 2) M15 identifica a região de pullback/suporte; 3) M5 confirma o candle de entrada com stop bem menor.'
+                            ],
+                            checklist: [
+                                'H1 e M15 estão apontando para a mesma direção?',
+                                'Se o H1 é de alta e o M5 mostra pequena queda, procure compra no suporte do M15.',
+                                'Evite entradas onde H1 está em queda forte e só o M1 subiu.',
+                                'Use o botão Espelhar na Grade Multigráfico para ver tudo junto.'
+                            ],
+                            simPrompt: 'No gráfico H1 a tendência é de QUEDA forte e há uma resistência logo acima no M15, mas no M5 apareceu uma velinha verde isolada. O que fazer?',
+                            simType: 'med_mtf',
+                            simCorrect: 'AGUARDAR',
+                            simExplainOk: 'Excelente visão Multi-Timeframe! Comprar contra H1 de queda e colado na resistência do M15 tem baixa chance. Melhor AGUARDAR a rejeição na resistência do M15 para vender a favor do H1.',
+                            simExplainBuy: 'Perigo: essa velinha verde no M5 é apenas um recuo contra a tendência dominante de queda do H1.',
+                            simExplainSell: 'Calma: o preço ainda está subindo no micro (M5) rumo à resistência do M15. Aguardar o toque e a rejeição melhora muito o seu ponto.'
+                        },
+                        {
+                            id: 'med_4',
+                            title: 'Stop Técnico, Parcial e Alvo 1:2',
+                            subtitle: 'Como ganhar mais quando acerta do que perde quando erra.',
+                            videoType: 'rr_management',
+                            diagramType: 'rr_management',
+                            diagramLegend: 'Se o Stop vale 100 pontos e o Alvo vale 200+ pontos (1:2), mesmo acertando só 50% das vezes você termina positivo.',
+                            body: [
+                                'Não coloque stop por "achismo" ou número fixo aleatório: o stop técnico vai atrás da última estrutura protegida (fundo no compra / topo no venda).',
+                                'Ao atingir 1:1 (mesma distância do seu risco), realizar uma parcial de 50% ou mover o stop para o ponto de entrada (breakeven) tira o peso emocional e deixa o alvo 1:2 trabalhar.'
+                            ],
+                            checklist: [
+                                'Sempre confira se o alvo (TP1/TP2) é pelo menos 2x maior que o Stop (1:2).',
+                                'Se houver uma barreira forte antes de 1:1, ignore a operação.',
+                                'Nunca afaste o Stop Loss quando o preço estiver indo contra você.',
+                                'Proteja no zero a zero após o preço romper o primeiro topo/fundo a favor.'
+                            ],
+                            simPrompt: 'Você encontrou um sinal de compra em XAU/USD, mas o Stop técnico precisa de 10 dólares e a resistência forte está a apenas 4 dólares de distância (risco-retorno 0.4:1). O que fazer?',
+                            simType: 'med_rr',
+                            simCorrect: 'AGUARDAR',
+                            simExplainOk: 'Gestão profissional! Risco de 10 para tentar ganhar 4 destrói qualquer estatística no longo prazo. Aguardar espaço limpo (mínimo 1:2) é obrigatório.',
+                            simExplainBuy: 'Entrar arriscando 2.5x mais do que o possível ganho exige quase 80% de acerto só para empatar!',
+                            simExplainSell: 'Não é venda sem gatilho — e também não compensa comprar com alvo curto. A melhor decisão aqui é AGUARDAR.'
+                        }
+                    ]
+                },
+                profissional: {
+                    badge: 'MÓDULO 3 • PROFISSIONAL',
+                    title: 'Smart Money, Liquidez & Mesa Institucional',
+                    levelTag: 'Institucional SMC',
+                    desc: 'Domine a lógica dos grandes players: onde os stops ficam acumulados, mitigação de Order Blocks + FVG, quebra de estrutura (CHoCH/BOS) e correlação DXY no XAU/USD.',
+                    lessons: [
+                        {
+                            id: 'pro_1',
+                            title: 'Liquidez Institucional (BSL / SSL) & Stop Hunt',
+                            subtitle: 'Entenda por que o mercado varre topos e fundos óbvios antes de andar de verdade.',
+                            videoType: 'liquidity_sweep',
+                            diagramType: 'liquidity_sweep',
+                            diagramLegend: 'Fundos iguais acumulam Sell-Side Liquidity (stops de comprados). Instituições varrem esses stops (Sweep) para encher ordens de compra e subir.',
+                            body: [
+                                'Grandes bancos precisam de liquidez (contraparte) para montar posições gigantes sem deslocar o preço contra si mesmos. Onde está essa liquidez? Exatamente nos stops do varejo, logo abaixo de fundos duplos (SSL) e acima de topos duplos (BSL).',
+                                'Quando você vê uma agulhada rápida abaixo de um fundo óbvio (Sweep) seguida por fechamento forte voltando para cima com deslocamento, não foi "manipulação aleatória" — foi captura de liquidez para iniciar a pernada real.'
+                            ],
+                            checklist: [
+                                'Mapeie topos iguais (BSL) e fundos iguais (SSL) no H1/M15.',
+                                'Não antecipe entrada antes do Sweep quando a liquidez está óbvia logo abaixo.',
+                                'Confirme o Sweep com retorno rápido para dentro da estrutura (rejeição).',
+                                'Use o ponto varrido como proteção institucional do seu Stop.'
+                            ],
+                            simPrompt: 'Havia dois fundos iguais óbvios (SSL). Uma vela deu uma agulhada rápida abaixo deles capturando os stops e fechou forte de volta acima com deslocamento comprador. O que fazer?',
+                            simType: 'pro_sweep',
+                            simCorrect: 'COMPRA',
+                            simExplainOk: 'Leitura institucional perfeita! O Liquidity Sweep (SSL) abasteceu as ordens dos grandes players e a vela de deslocamento confirmou a entrada de COMPRA (1:3+).',
+                            simExplainSell: 'Armadilha institucional! Vender após um Sweep de fundo com recuperação forte significa vender bem na hora em que os bancos acabaram de comprar liquidez.',
+                            simExplainWait: 'O Sweep + deslocamento de retorno já aconteceu! Esperar demais após a captura de liquidez faz perder o melhor preço de entrada.'
+                        },
+                        {
+                            id: 'pro_2',
+                            title: 'Order Block (OB) + Fair Value Gap (FVG)',
+                            subtitle: 'Os dois ímãs institucionais mais precisos para entradas sniper de baixo risco.',
+                            videoType: 'ob_fvg',
+                            diagramType: 'ob_fvg',
+                            diagramLegend: 'Order Block = última vela contrária antes do deslocamento forte. FVG = vácuo de 3 velas deixado pela aceleração institucional.',
+                            body: [
+                                'Quando uma instituição injeta volume pesado, ela cria um deslocamento rápido que deixa um Fair Value Gap (FVG / desequilíbrio entre a máxima da vela 1 e mínima da vela 3) e valida a origem do movimento como Order Block (OB).',
+                                'O preço frequentemente retorna para fechar o desequilíbrio (FVG) e mitigar as ordens pendentes no Order Block antes de continuar com força extrema — permitindo stops curtos e alvos longos (1:3 a 1:5).'
+                            ],
+                            checklist: [
+                                'O movimento de saída do Order Block gerou quebra de estrutura (BOS)?',
+                                'Existe Fair Value Gap (desequilíbrio claro) logo acima/abaixo do OB?',
+                                'Aguarde o retorno paciente até o FVG/50% do Order Block.',
+                                'Evite Order Blocks já mitigados várias vezes anteriormente.'
+                            ],
+                            simPrompt: 'Após um forte deslocamento de queda que rompeu fundo (BOS) deixando um FVG nítido, o preço retornou exatamente no Order Block de oferta + FVG e mostrou rejeição vendedora. O que fazer?',
+                            simType: 'pro_ob',
+                            simCorrect: 'VENDA',
+                            simExplainOk: 'Execução Sniper Institucional! Mitigação de Order Block + fechamento de FVG alinhado ao BOS de baixa oferece risco mínimo e alvo em liquidez inferior.',
+                            simExplainBuy: 'Cuidado: comprar contra a mitigação de um Order Block vendedor com FVG acima é ir direto contra ordens institucionais defendidas.',
+                            simExplainWait: 'O preço já mitigou o FVG/Order Block e entregou a rejeição! Esse é o ponto exato de execução da VENDA.'
+                        },
+                        {
+                            id: 'pro_3',
+                            title: 'CHoCH (Mudança de Caráter) & BOS',
+                            subtitle: 'Saiba o segundo exato em que o mercado virou de comprador para vendedor (e vice-versa).',
+                            videoType: 'choch_bos',
+                            diagramType: 'choch_bos',
+                            diagramLegend: 'BOS confirma continuação da tendência atual. CHoCH rompe o último topo/fundo protegido contra a tendência e sinaliza reversão de fluxo.',
+                            body: [
+                                'Break of Structure (BOS) ocorre quando o preço continua rompendo topos em alta (ou fundos em baixa). Já o Change of Character (CHoCH) é o primeiro sinal de que a estrutura virou: em tendência de baixa, o preço rompe o último topo que gerou o fundo mais baixo.',
+                                'Combinar Sweep de liquidez no H1 + CHoCH no M5 + retorno ao Order Block cria a trindade mais consistente da análise Smart Money.'
+                            ],
+                            checklist: [
+                                'Identifique qual é o topo/fundo protegido que realmente gerou a última extremidade.',
+                                'O CHoCH só é válido com fechamento real de corpo (ou forte deslocamento), não apenas pavio fraco.',
+                                'Após o CHoCH, não persiga o preço: espere o retorno ao OB de origem.',
+                                'Alvo primário = liquidez contrária oposta.'
+                            ],
+                            simPrompt: 'O preço vinha em queda (fundos descendentes), varreu liquidez no H1 e rompeu com corpo cheio o último topo protegido (CHoCH de alta), mas já está esticado lá em cima. O que fazer agora?',
+                            simType: 'pro_choch',
+                            simCorrect: 'AGUARDAR',
+                            simExplainOk: 'Disciplina de mesa proprietária! O CHoCH confirmou a mudança de fluxo para alta, mas entrar no topo esticado reduz seu Risco:Retorno. Aguarde o pullback ao Order Block/FVG criado no CHoCH!',
+                            simExplainBuy: 'Calma! A direção mudou para compra, sim, mas comprar esticado após a quebra deixa seu stop enorme. O profissional espera a mitigação.',
+                            simExplainSell: 'Jamais venda após um CHoCH comprador com deslocamento após sweep no H1 — o fluxo institucional acabou de virar para cima!'
+                        },
+                        {
+                            id: 'pro_4',
+                            title: 'Execução Sniper XAU/USD (Sessões + DXY + 1:3)',
+                            subtitle: 'Junte correlação macro do Dólar (DXY), janelas de Londres/NY e assimetria 1:3+.',
+                            videoType: 'xau_dxy_macro',
+                            diagramType: 'xau_dxy_macro',
+                            diagramLegend: 'DXY e Yields dos EUA caindo = combustível para XAU/USD (Ouro) subir nas sessões de Londres (04h–07h) e Nova York (09h30–12h BRT).',
+                            body: [
+                                'No XAU/USD (Ouro), operar fora de horário de liquidez ou ignorando o Índice do Dólar (DXY) reduz drasticamente sua taxa de acerto. Quando DXY rompe suporte para baixo ou recua em resistência enquanto o Ouro faz pullback em suporte institucional, a confluência macro e técnica multiplica.',
+                                'Evite abrir novas posições 5–10 minutos antes de notícias vermelhas (CPI, Payroll/NFP, FOMC). Espere a varredura pós-notícia e opere a direção limpa com alvo mínimo 1:3.'
+                            ],
+                            checklist: [
+                                'Sessões de maior fluxo no Ouro: Londres e abertura de Nova York (09:30–12:00 BRT).',
+                                'Confira no portal: DXY caindo favorece COMPRA em XAU/USD; DXY subindo pressiona VENDA.',
+                                'Cheque o Calendário da Central DUO TRADER antes de clicar (evite pré-notícia vermelha).',
+                                'Combine Painel IA XAU/USD + Espelhar (1h/15m/5m) + Gestão 1:3.'
+                            ],
+                            simPrompt: 'Abertura de Nova York, sem notícia vermelha nas próximas 2h. DXY acaba de rejeitar resistência e cair forte, enquanto XAU/USD mitigou OB comprador no M15 com CHoCH no M5. O que fazer?',
+                            simType: 'pro_sniper',
+                            simCorrect: 'COMPRA',
+                            simExplainOk: 'Setup A++ Institucional! Sessão de alta liquidez (NY) + DXY em queda (correlação macro favorável ao Ouro) + OB M15 + CHoCH M5. COMPRA sniper com alvo 1:3+!',
+                            simExplainSell: 'Vender Ouro enquanto DXY despenca e o XAU/USD confirma fluxo comprador em zona institucional contraria todas as camadas do setup.',
+                            simExplainWait: 'Todas as 4 camadas (Sessão + Macro DXY + Zona M15 + Gatilho M5) alinharam ao mesmo tempo! Este é o momento exato de executar a COMPRA.'
+                        }
+                    ]
+                }
+            };
+
+            let currentModKey = 'iniciantes';
+            let currentLessonIdx = 0;
+            let videoPlaying = true;
+            let videoPhase = 0;
+            let videoRafId = null;
+            let videoLastTick = 0;
+            let simAnswered = null;
+            let completedMap = {};
+            try {
+                completedMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+            } catch (e) { completedMap = {}; }
+
+            function saveCompleted() {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(completedMap)); } catch (e) {}
+            }
+
+            function updateProgressCounters() {
+                let totalDone = 0;
+                ['iniciantes', 'medianos', 'profissional'].forEach(mk => {
+                    const ls = MODULES[mk].lessons;
+                    const done = ls.filter(l => completedMap[l.id]).length;
+                    totalDone += done;
+                    const el = document.getElementById('ebookModCount-' + mk);
+                    if (el) el.textContent = done + '/' + ls.length;
+                });
+                const badge = document.getElementById('ebooksProgressBadge');
+                if (badge) badge.textContent = totalDone + '/12 concluídas';
+            }
+
+            function getCurrentLesson() {
+                return MODULES[currentModKey].lessons[currentLessonIdx] || MODULES.iniciantes.lessons[0];
+            }
+
+            function drawCandle(ctx, x, o, h, l, c, w, yFn, bullCol = '#10b981', bearCol = '#f43f5e') {
+                const isBull = c >= o;
+                const col = isBull ? bullCol : bearCol;
+                const yo = yFn(o), yh = yFn(h), yl = yFn(l), yc = yFn(c);
+                ctx.strokeStyle = col;
+                ctx.lineWidth = Math.max(1.5, w * 0.14);
+                ctx.beginPath();
+                ctx.moveTo(x, yh);
+                ctx.lineTo(x, yl);
+                ctx.stroke();
+                const top = Math.min(yo, yc);
+                const bh = Math.max(3, Math.abs(yo - yc));
+                ctx.fillStyle = col;
+                ctx.fillRect(x - w / 2, top, w, bh);
+            }
+
+            function drawGridBg(ctx, W, H, titleText) {
+                ctx.fillStyle = '#060912';
+                ctx.fillRect(0, 0, W, H);
+                ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+                ctx.lineWidth = 1;
+                for (let x = 40; x < W; x += 60) {
+                    ctx.beginPath(); ctx.moveTo(x, 28); ctx.lineTo(x, H - 18); ctx.stroke();
+                }
+                for (let y = 36; y < H - 18; y += 44) {
+                    ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(W - 12, y); ctx.stroke();
+                }
+                if (titleText) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = 'bold 11px monospace';
+                    ctx.fillText(titleText, 14, 18);
+                }
+            }
+
+            function renderVideoFrame(lesson, p) {
+                const canvas = document.getElementById('ebookVideoCanvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const W = canvas.width, H = canvas.height;
+                const yFn = (val) => H - 32 - (val / 100) * (H - 64);
+                drawGridBg(ctx, W, H, 'DUO ACADEMY • ' + lesson.title.toUpperCase());
+                const captionEl = document.getElementById('ebookVideoCaption');
+                const progEl = document.getElementById('ebookVideoProgressBar');
+                if (progEl) progEl.style.width = Math.round(p * 100) + '%';
+
+                const t = lesson.videoType;
+                let cap = '';
+                if (t === 'candle_anatomy') {
+                    // Anima a formação de uma vela compradora com pavio abaixo e de uma vendedora
+                    const step = Math.min(1, p * 1.15);
+                    // Vela verde animada (esquerda)
+                    const o1 = 38;
+                    const l1 = step < 0.35 ? 38 - (step / 0.35) * 20 : 18;
+                    const c1 = step < 0.35 ? l1 + 2 : (step < 0.75 ? 18 + ((step - 0.35) / 0.4) * 58 : 76 - ((step - 0.75) / 0.25) * 6);
+                    const h1 = step < 0.75 ? Math.max(o1, c1) : 76;
+                    drawCandle(ctx, 190, o1, h1, l1, c1, 44, yFn);
+                    // Vela vermelha (direita)
+                    const o2 = 66;
+                    const h2 = step < 0.3 ? 66 + (step / 0.3) * 18 : 84;
+                    const c2 = step < 0.3 ? h2 - 2 : (step < 0.75 ? 84 - ((step - 0.3) / 0.45) * 62 : 22 + ((step - 0.75) / 0.25) * 6);
+                    const l2 = step < 0.75 ? Math.min(o2, c2) : 22;
+                    drawCandle(ctx, 440, o2, h2, l2, c2, 44, yFn);
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.fillText('VELA COMPRADORA', 128, H - 10);
+                    ctx.fillText('VELA VENDEDORA', 382, H - 10);
+                    if (step > 0.35) {
+                        ctx.fillStyle = '#F3E5AB';
+                        ctx.font = '11px monospace';
+                        ctx.fillText('Pavio = Rejeição de queda', 20, yFn(20));
+                    }
+                    if (step > 0.75) {
+                        ctx.fillStyle = '#34d399';
+                        ctx.fillText('Fechou forte perto do topo!', 20, yFn(75));
+                    }
+                    cap = step < 0.35 ? '1/3 Preço cai testando vendedores e deixa pavio...' : (step < 0.75 ? '2/3 Compradores assumem o controle e formam o corpo...' : '3/3 Fechamento confirma a força vencedora da vela!');
+                } else if (t === 'trends') {
+                    const ptsUp = [20, 34, 27, 48, 39, 64, 54, 82];
+                    const n = Math.max(2, Math.floor(p * ptsUp.length) + 1);
+                    ctx.strokeStyle = '#10b981';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    for (let i = 0; i < Math.min(n, ptsUp.length); i++) {
+                        const px = 40 + i * 38, py = yFn(ptsUp[i]);
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = 'bold 12px monospace';
+                    ctx.fillText('ALTA: Topos & Fundos Maiores', 35, 44);
+                    // Lateral direita
+                    const boxY1 = yFn(62), boxY2 = yFn(36);
+                    ctx.fillStyle = 'rgba(245,158,11,0.10)';
+                    ctx.fillRect(360, boxY1, 250, boxY2 - boxY1);
+                    ctx.strokeStyle = 'rgba(245,158,11,0.55)';
+                    ctx.strokeRect(360, boxY1, 250, boxY2 - boxY1);
+                    const ptsSide = [42, 58, 40, 56, 43, 57, 41];
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    const ns = Math.max(2, Math.floor(p * ptsSide.length) + 1);
+                    for (let i = 0; i < Math.min(ns, ptsSide.length); i++) {
+                        const px = 375 + i * 36, py = yFn(ptsSide[i]);
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    ctx.fillStyle = '#fcd34d';
+                    ctx.fillText('LATERAL: Aguardar fora!', 380, 44);
+                    cap = p < 0.5 ? 'Identifique a sequência de topos e fundos antes de clicar...' : 'Tendência definida = operar a favor. Lateral = proteger a banca!';
+                } else if (t === 'support_resistance') {
+                    // Zona Resistência & Suporte
+                    ctx.fillStyle = 'rgba(244,63,94,0.16)';
+                    ctx.fillRect(20, yFn(82), W - 40, 18);
+                    ctx.fillStyle = 'rgba(16,185,129,0.16)';
+                    ctx.fillRect(20, yFn(24), W - 40, 18);
+                    ctx.fillStyle = '#fda4af'; ctx.font = 'bold 11px monospace'; ctx.fillText('RESISTÊNCIA (TETO)', 28, yFn(85));
+                    ctx.fillStyle = '#6ee7b7'; ctx.fillText('SUPORTE (PISO)', 28, yFn(16));
+                    const seq = [
+                        [30,38,24,35],[35,48,33,46],[46,66,44,63],[63,79,61,76],[76,81,68,70],[70,71,52,55],
+                        [55,56,34,37],[37,40,21,26],[26,42,20,40],[40,62,38,59],[59,78,56,74]
+                    ];
+                    const show = Math.max(1, Math.ceil(p * seq.length));
+                    for (let i = 0; i < show; i++) {
+                        drawCandle(ctx, 75 + i * 48, seq[i][0], seq[i][1], seq[i][2], seq[i][3], 22, yFn);
+                    }
+                    cap = show < 6 ? 'Preço sobe até o Teto (Resistência) e sofre rejeição vendedora...' : 'Ao retornar ao Piso (Suporte), compradores defendem com pavio e sobem!';
+                } else if (t === 'bankroll') {
+                    const step = p;
+                    const eqSafe = [50, 54, 52, 50, 56, 62, 60, 68, 74, 82];
+                    const eqRisk = [50, 72, 40, 64, 24, 5, 2, 2, 2, 2];
+                    const k = Math.max(2, Math.ceil(step * eqSafe.length));
+                    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    for (let i = 0; i < k; i++) {
+                        const px = 45 + i * 60, py = yFn(eqSafe[i]);
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    for (let i = 0; i < k; i++) {
+                        const px = 45 + i * 60, py = yFn(eqRisk[i]);
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    ctx.fillStyle = '#34d399'; ctx.font = 'bold 12px monospace';
+                    ctx.fillText('VERDE: Risco 1%-2% por entrada (crescimento)', 30, 44);
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillText('VERMELHO: Sem gestão (quebra em 3 erros)', 30, 62);
+                    cap = 'Mesmo enfrentando 2 losses seguidos, quem arrisca 1% a 2% recupera e evolui!';
+                } else if (t === 'ema_pullback') {
+                    const candles = [
+                        [22,28,20,27],[27,36,26,35],[35,46,34,44],[44,58,42,56],[56,64,51,53],
+                        [53,55,44,46],[46,49,40,42],[42,55,40,54],[54,68,53,66],[66,80,64,78]
+                    ];
+                    const n = Math.max(2, Math.ceil(p * candles.length));
+                    // EMA 20 e EMA 50
+                    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    for (let i = 0; i < n; i++) {
+                        const px = 55 + i * 54, py = yFn(18 + i * 5.2);
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    for (let i = 0; i < n; i++) {
+                        const px = 55 + i * 54, py = yFn(12 + i * 4.2);
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    for (let i = 0; i < n; i++) {
+                        drawCandle(ctx, 55 + i * 54, candles[i][0], candles[i][1], candles[i][2], candles[i][3], 22, yFn);
+                    }
+                    if (n >= 8) {
+                        ctx.fillStyle = '#F3E5AB'; ctx.font = 'bold 11px monospace';
+                        ctx.fillText('GATILHO NA EMA 20!', 360, yFn(35));
+                    }
+                    cap = n < 7 ? 'Preço rompe forte e inicia recuo controlado rumo à EMA 20...' : 'Pullback toca a EMA 20 e vela compradora confirma retomada da alta!';
+                } else if (t === 'fakeout') {
+                    ctx.fillStyle = 'rgba(244,63,94,0.14)'; ctx.fillRect(20, yFn(68), W - 40, 14);
+                    ctx.fillStyle = '#fda4af'; ctx.font = 'bold 11px monospace'; ctx.fillText('ZONA DE RESISTÊNCIA', 26, yFn(71));
+                    const seq = [
+                        [34,42,32,40],[40,52,38,50],[50,64,48,62],[62,67,56,60],
+                        [60,86,52,55],[55,58,38,40],[40,42,24,26]
+                    ];
+                    const n = Math.max(1, Math.ceil(p * seq.length));
+                    for (let i = 0; i < n; i++) {
+                        drawCandle(ctx, 85 + i * 74, seq[i][0], seq[i][1], seq[i][2], seq[i][3], 26, yFn);
+                    }
+                    if (n >= 5) {
+                        ctx.fillStyle = '#fb7185'; ctx.font = 'bold 12px monospace';
+                        ctx.fillText('ARMADILHA! Pavio acima + fechou abaixo', 250, yFn(88));
+                    }
+                    cap = n < 5 ? 'Compradores tentam romper a resistência...' : 'Vela devolve tudo e fecha abaixo: Falso Rompimento confirmado para VENDA!';
+                } else if (t === 'mtf_confluence') {
+                    // 3 paineis: H1, M15, M5
+                    const w3 = (W - 48) / 3;
+                    ['H1 (DIREÇÃO)', 'M15 (ZONA)', 'M5 (GATILHO)'].forEach((lbl, idx) => {
+                        const x0 = 14 + idx * (w3 + 10);
+                        ctx.fillStyle = 'rgba(255,255,255,0.03)';
+                        ctx.strokeStyle = idx === 2 ? 'rgba(16,185,129,0.55)' : 'rgba(212,175,55,0.4)';
+                        ctx.fillRect(x0, 34, w3, H - 56);
+                        ctx.strokeRect(x0, 34, w3, H - 56);
+                        ctx.fillStyle = '#F3E5AB'; ctx.font = 'bold 11px monospace';
+                        ctx.fillText(lbl, x0 + 10, 52);
+                    });
+                    if (p > 0.15) {
+                        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+                        ctx.beginPath(); ctx.moveTo(35, yFn(24)); ctx.lineTo(105, yFn(56)); ctx.lineTo(135, yFn(46)); ctx.lineTo(190, yFn(78)); ctx.stroke();
+                    }
+                    if (p > 0.45) {
+                        ctx.fillStyle = 'rgba(212,175,55,0.22)'; ctx.fillRect(232, yFn(44), w3 - 20, 22);
+                        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+                        ctx.beginPath(); ctx.moveTo(240, yFn(68)); ctx.lineTo(310, yFn(42)); ctx.lineTo(380, yFn(64)); ctx.stroke();
+                    }
+                    if (p > 0.7) {
+                        drawCandle(ctx, 470, 36, 38, 28, 30, 18, yFn);
+                        drawCandle(ctx, 510, 30, 48, 29, 47, 18, yFn);
+                        drawCandle(ctx, 550, 47, 66, 45, 64, 18, yFn);
+                    }
+                    cap = p < 0.4 ? '1) H1 mostra tendência macro de alta...' : (p < 0.7 ? '2) M15 aponta a zona de pullback...' : '3) M5 dá o gatilho exato com stop curto!');
+                } else if (t === 'rr_management') {
+                    // Risco vs Alvo
+                    ctx.fillStyle = 'rgba(244,63,94,0.18)'; ctx.fillRect(60, yFn(35), 520, yFn(20) - yFn(35));
+                    ctx.fillStyle = 'rgba(16,185,129,0.16)'; ctx.fillRect(60, yFn(75), 520, yFn(35) - yFn(75));
+                    ctx.fillStyle = '#fb7185'; ctx.font = 'bold 11px monospace'; ctx.fillText('STOP LOSS (1x Risco)', 70, yFn(25));
+                    ctx.fillStyle = '#F3E5AB'; ctx.fillText('ENTRADA / BREAKEVEN', 70, yFn(37));
+                    ctx.fillStyle = '#34d399'; ctx.fillText('ALVO TP2 (2x a 3x Lucro)', 70, yFn(78));
+                    const pts = [26, 35, 48, 43, 58, 54, 72, 78];
+                    const k = Math.max(2, Math.ceil(p * pts.length));
+                    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    for (let i = 0; i < k; i++) {
+                        const px = 90 + i * 65, py = yFn(pts[i]);
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    cap = k >= 5 ? 'Ao passar de 1:1, suba o Stop para a Entrada: risco zero até o TP2!' : 'Defina Stop Técnico (1x) e só entre quando o Alvo tiver pelo menos 2x espaço livre!';
+                } else if (t === 'liquidity_sweep') {
+                    // Linha SSL com fundos iguais
+                    ctx.setLineDash([6, 5]);
+                    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.moveTo(30, yFn(34)); ctx.lineTo(W - 30, yFn(34)); ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 11px monospace';
+                    ctx.fillText('SELL-SIDE LIQUIDITY (Stops do Varejo)', 34, yFn(30));
+                    const seq = [
+                        [62,65,48,50],[50,53,34,36],[36,48,35,46],[46,48,34,37],[37,46,35,44],
+                        [44,45,16,42],[42,64,40,62],[62,78,60,76]
+                    ];
+                    const n = Math.max(1, Math.ceil(p * seq.length));
+                    for (let i = 0; i < n; i++) {
+                        drawCandle(ctx, 65 + i * 68, seq[i][0], seq[i][1], seq[i][2], seq[i][3], 24, yFn);
+                    }
+                    if (n >= 6) {
+                        ctx.fillStyle = '#34d399'; ctx.font = 'bold 11px monospace';
+                        ctx.fillText('SWEEP DE LIQUIDEZ!', 360, yFn(12));
+                    }
+                    cap = n < 6 ? 'Varejo acumula stops abaixo dos fundos iguais...' : 'Instituição varre os stops (Sweep) e acelera forte para cima!';
+                } else if (t === 'ob_fvg') {
+                    ctx.fillStyle = 'rgba(212,175,55,0.18)'; ctx.fillRect(40, yFn(76), 540, yFn(62) - yFn(76));
+                    ctx.fillStyle = 'rgba(56,189,248,0.15)'; ctx.fillRect(140, yFn(62), 440, yFn(46) - yFn(62));
+                    ctx.fillStyle = '#F3E5AB'; ctx.font = 'bold 11px monospace'; ctx.fillText('ORDER BLOCK (OB)', 48, yFn(78));
+                    ctx.fillStyle = '#7dd3fc'; ctx.fillText('FAIR VALUE GAP (FVG)', 150, yFn(53));
+                    const seq = [
+                        [64,75,62,74],[74,73,44,46],[46,48,26,28],[28,42,27,40],[40,56,39,55],
+                        [55,70,54,66],[66,68,42,44],[44,45,20,22]
+                    ];
+                    const n = Math.max(1, Math.ceil(p * seq.length));
+                    for (let i = 0; i < n; i++) {
+                        drawCandle(ctx, 75 + i * 68, seq[i][0], seq[i][1], seq[i][2], seq[i][3], 24, yFn);
+                    }
+                    cap = n < 6 ? 'Deslocamento deixa OB + FVG e preço inicia retorno...' : 'Preço mitiga o OB + FVG e despeja com precisão sniper!';
+                } else if (t === 'choch_bos') {
+                    ctx.setLineDash([5, 4]); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(220, yFn(58)); ctx.lineTo(540, yFn(58)); ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#34d399'; ctx.font = 'bold 11px monospace'; ctx.fillText('CHoCH (Mudança de Caráter)', 320, yFn(62));
+                    const seq = [
+                        [78,80,62,64],[64,66,46,48],[48,59,46,57],[57,58,34,36],[36,38,20,34],
+                        [34,52,33,50],[50,69,49,67],[67,68,52,55],[55,82,54,80]
+                    ];
+                    const n = Math.max(1, Math.ceil(p * seq.length));
+                    for (let i = 0; i < n; i++) {
+                        drawCandle(ctx, 60 + i * 62, seq[i][0], seq[i][1], seq[i][2], seq[i][3], 22, yFn);
+                    }
+                    cap = n < 7 ? 'Tendência vinha em baixa até o Sweep no fundo...' : 'Rompimento do último topo (CHoCH) + retorno = reversão confirmada!';
+                } else {
+                    // XAU + DXY inverso
+                    const k = Math.max(2, Math.ceil(p * 10));
+                    ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    for (let i = 0; i < k; i++) {
+                        const px = 45 + i * 58, py = yFn(82 - i * 6.5);
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    ctx.strokeStyle = '#F3E5AB'; ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    for (let i = 0; i < k; i++) {
+                        const px = 45 + i * 58, py = yFn(20 + i * 6.8 + (i % 2 ? -3 : 4));
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    ctx.fillStyle = '#fb7185'; ctx.font = 'bold 12px monospace'; ctx.fillText('DXY (DÓLAR) CAINDO', 32, 42);
+                    ctx.fillStyle = '#F3E5AB'; ctx.fillText('XAU/USD (OURO) SUBINDO 1:3+', 32, 60);
+                    cap = 'Correlação inversa institucional: DXY perdendo força em NY impulsiona o Ouro!';
+                }
+                if (captionEl) captionEl.textContent = cap;
+            }
+
+            function renderDiagram(lesson) {
+                const canvas = document.getElementById('ebookDiagramCanvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const W = canvas.width, H = canvas.height;
+                const yFn = (val) => H - 28 - (val / 100) * (H - 56);
+                drawGridBg(ctx, W, H, 'MAPA VISUAL • ' + lesson.title.toUpperCase());
+
+                const t = lesson.diagramType;
+                if (t === 'candle_anatomy') {
+                    drawCandle(ctx, 180, 35, 86, 15, 72, 48, yFn);
+                    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px monospace';
+                    ctx.fillText('← Máxima (Pavio Superior)', 220, yFn(84));
+                    ctx.fillText('← Fechamento (Comprador)', 220, yFn(71));
+                    ctx.fillText('← Corpo = Força da Vela', 220, yFn(52));
+                    ctx.fillText('← Abertura', 220, yFn(35));
+                    ctx.fillText('← Mínima (Rejeição / Pavio)', 220, yFn(16));
+                } else if (t === 'trends') {
+                    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(40, yFn(18)); ctx.lineTo(130, yFn(48)); ctx.lineTo(180, yFn(34)); ctx.lineTo(290, yFn(78)); ctx.stroke();
+                    ctx.fillStyle = '#34d399'; ctx.font = 'bold 11px monospace';
+                    ctx.fillText('Fundo Maior', 145, yFn(27)); ctx.fillText('Topo Maior', 250, yFn(84));
+                    ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(350, yFn(82)); ctx.lineTo(430, yFn(50)); ctx.lineTo(480, yFn(64)); ctx.lineTo(585, yFn(20)); ctx.stroke();
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillText('Topo Menor', 450, yFn(70)); ctx.fillText('Fundo Menor', 520, yFn(14));
+                } else if (t === 'support_resistance') {
+                    ctx.fillStyle = 'rgba(244,63,94,0.18)'; ctx.fillRect(30, yFn(84), W - 60, 22);
+                    ctx.fillStyle = 'rgba(16,185,129,0.18)'; ctx.fillRect(30, yFn(24), W - 60, 22);
+                    ctx.strokeStyle = '#f43f5e'; ctx.beginPath(); ctx.moveTo(30, yFn(78)); ctx.lineTo(W - 30, yFn(78)); ctx.stroke();
+                    ctx.strokeStyle = '#10b981'; ctx.beginPath(); ctx.moveTo(30, yFn(18)); ctx.lineTo(W - 30, yFn(18)); ctx.stroke();
+                    ctx.fillStyle = '#fda4af'; ctx.font = 'bold 12px monospace'; ctx.fillText('ZONA DE RESISTÊNCIA → Busque Rejeição para Venda', 40, yFn(88));
+                    ctx.fillStyle = '#6ee7b7'; ctx.fillText('ZONA DE SUPORTE → Busque Rejeição para Compra', 40, yFn(8));
+                    drawCandle(ctx, 220, 74, 83, 62, 65, 24, yFn);
+                    drawCandle(ctx, 430, 24, 38, 13, 35, 24, yFn);
+                } else if (t === 'bankroll') {
+                    const cards = [
+                        { x: 35, t: 'Banca R$ 1.000', s: 'Risco 1% = R$ 10', c: '#10b981' },
+                        { x: 230, t: 'Alvo 1:2 = +R$ 20', s: '2x seu risco', c: '#F3E5AB' },
+                        { x: 425, t: 'Limite Dia: 2 Losses', s: 'Protege 96% da conta', c: '#38bdf8' }
+                    ];
+                    cards.forEach(cd => {
+                        ctx.fillStyle = 'rgba(255,255,255,0.04)';
+                        ctx.strokeStyle = cd.c; ctx.lineWidth = 1.5;
+                        ctx.fillRect(cd.x, 85, 175, 150); ctx.strokeRect(cd.x, 85, 175, 150);
+                        ctx.fillStyle = cd.c; ctx.font = 'bold 13px sans-serif';
+                        ctx.fillText(cd.t, cd.x + 14, 135);
+                        ctx.fillStyle = '#e2e8f0'; ctx.font = '12px monospace';
+                        ctx.fillText(cd.s, cd.x + 14, 175);
+                    });
+                } else if (t === 'ema_pullback') {
+                    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.moveTo(35, yFn(22)); ctx.quadraticCurveTo(300, yFn(44), 590, yFn(76)); ctx.stroke();
+                    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(35, yFn(12)); ctx.quadraticCurveTo(300, yFn(32), 590, yFn(60)); ctx.stroke();
+                    drawCandle(ctx, 320, 48, 50, 38, 49, 24, yFn);
+                    ctx.fillStyle = '#F3E5AB'; ctx.font = 'bold 11px monospace';
+                    ctx.fillText('1) Preço volta na EMA 20', 220, yFn(30));
+                    ctx.fillText('2) Stop abaixo do recuo', 220, yFn(18));
+                    ctx.fillStyle = '#34d399'; ctx.fillText('EMA 20 > EMA 50', 460, yFn(82));
+                } else if (t === 'fakeout') {
+                    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(30, yFn(64)); ctx.lineTo(W - 30, yFn(64)); ctx.stroke();
+                    drawCandle(ctx, 180, 52, 76, 50, 74, 30, yFn);
+                    ctx.fillStyle = '#34d399'; ctx.font = 'bold 12px monospace'; ctx.fillText('ROMPIMENTO REAL', 110, yFn(86));
+                    ctx.fillStyle = '#cbd5e1'; ctx.font = '11px monospace'; ctx.fillText('Corpo cheio fecha fora', 100, yFn(40));
+                    drawCandle(ctx, 450, 58, 86, 50, 54, 30, yFn);
+                    ctx.fillStyle = '#fb7185'; ctx.font = 'bold 12px monospace'; ctx.fillText('FALSO ROMPIMENTO', 380, yFn(89));
+                    ctx.fillStyle = '#cbd5e1'; ctx.font = '11px monospace'; ctx.fillText('Pavio longo + fecha dentro', 360, yFn(40));
+                } else if (t === 'mtf_confluence') {
+                    ctx.fillStyle = '#34d399'; ctx.font = 'bold 13px monospace';
+                    ctx.fillText('H1 → TENDÊNCIA MACRO (Só Compras ou Só Vendas)', 45, 95);
+                    ctx.fillStyle = '#F3E5AB';
+                    ctx.fillText('M15 → REGIÃO DE PULLBACK / SUPORTE / RESISTÊNCIA', 45, 165);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillText('M5 → GATILHO DE VELA COM STOP CURTO E PRECISO', 45, 235);
+                } else if (t === 'rr_management') {
+                    ctx.fillStyle = 'rgba(16,185,129,0.18)'; ctx.fillRect(140, yFn(82), 360, yFn(40) - yFn(82));
+                    ctx.fillStyle = 'rgba(244,63,94,0.18)'; ctx.fillRect(140, yFn(40), 360, yFn(22) - yFn(40));
+                    ctx.fillStyle = '#34d399'; ctx.font = 'bold 13px monospace'; ctx.fillText('ALVO 1:2 ou 1:3 (+200% a +300%)', 165, yFn(62));
+                    ctx.fillStyle = '#F3E5AB'; ctx.fillText('ENTRADA + PROTEÇÃO NO 1:1', 165, yFn(42));
+                    ctx.fillStyle = '#fb7185'; ctx.fillText('STOP TÉCNICO (1x Risco)', 165, yFn(28));
+                } else if (t === 'liquidity_sweep') {
+                    ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([5,4]);
+                    ctx.beginPath(); ctx.moveTo(40, yFn(35)); ctx.lineTo(W - 40, yFn(35)); ctx.stroke(); ctx.setLineDash([]);
+                    drawCandle(ctx, 160, 46, 48, 35, 44, 24, yFn);
+                    drawCandle(ctx, 250, 44, 46, 35, 42, 24, yFn);
+                    drawCandle(ctx, 360, 42, 62, 16, 58, 28, yFn);
+                    ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 11px monospace';
+                    ctx.fillText('Fundos Iguais (Stops)', 120, yFn(27));
+                    ctx.fillStyle = '#34d399'; ctx.fillText('Sweep + Reversão!', 330, yFn(70));
+                } else if (t === 'ob_fvg') {
+                    ctx.fillStyle = 'rgba(212,175,55,0.22)'; ctx.fillRect(80, yFn(78), 460, yFn(64) - yFn(78));
+                    ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.fillRect(150, yFn(64), 390, yFn(44) - yFn(64));
+                    drawCandle(ctx, 110, 64, 77, 62, 75, 24, yFn);
+                    drawCandle(ctx, 175, 75, 76, 40, 42, 24, yFn);
+                    drawCandle(ctx, 240, 42, 44, 22, 24, 24, yFn);
+                    ctx.fillStyle = '#F3E5AB'; ctx.font = 'bold 12px monospace'; ctx.fillText('ORDER BLOCK DE ORIGEM', 290, yFn(70));
+                    ctx.fillStyle = '#7dd3fc'; ctx.fillText('FVG (Desequilíbrio / Ímã)', 290, yFn(53));
+                } else if (t === 'choch_bos') {
+                    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(40, yFn(80)); ctx.lineTo(130, yFn(45)); ctx.lineTo(200, yFn(60)); ctx.lineTo(290, yFn(22)); ctx.lineTo(410, yFn(74)); ctx.lineTo(480, yFn(46)); ctx.lineTo(590, yFn(88)); ctx.stroke();
+                    ctx.strokeStyle = '#34d399'; ctx.setLineDash([5,4]);
+                    ctx.beginPath(); ctx.moveTo(190, yFn(60)); ctx.lineTo(500, yFn(60)); ctx.stroke(); ctx.setLineDash([]);
+                    ctx.fillStyle = '#34d399'; ctx.font = 'bold 12px monospace'; ctx.fillText('CHoCH (Rompeu topo protegido)', 210, yFn(65));
+                    ctx.fillStyle = '#F3E5AB'; ctx.fillText('Entrada no Retorno (OB)', 415, yFn(38));
+                } else {
+                    ctx.fillStyle = '#F3E5AB'; ctx.font = 'bold 13px monospace';
+                    ctx.fillText('1. Sessão Londres/NY (Alta Liquidez)', 50, 95);
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillText('2. DXY caindo em resistência = Ouro sobe', 50, 155);
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText('3. OB M15 + CHoCH M5 = Gatilho Sniper (1:3+)', 50, 215);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillText('4. Sem notícia vermelha nos próximos 10 min', 50, 275);
+                }
+
+                const legEl = document.getElementById('ebookDiagramLegend');
+                if (legEl) legEl.textContent = lesson.diagramLegend;
+            }
+
+            function renderSimCanvas(lesson, showOutcome) {
+                const canvas = document.getElementById('ebookSimCanvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const W = canvas.width, H = canvas.height;
+                const yFn = (val) => H - 24 - (val / 100) * (H - 48);
+                drawGridBg(ctx, W, H, 'CENÁRIO PRÁTICO • ' + lesson.title.toUpperCase());
+
+                const presets = {
+                    ini_candle: {
+                        pre: [[58,60,46,48],[48,50,36,38],[38,40,26,28],[28,32,16,30]],
+                        post: [[30,48,28,46],[46,64,44,62],[62,78,60,76]],
+                        zone: [14, 24, 'rgba(16,185,129,0.16)', 'SUPORTE FORTE']
+                    },
+                    ini_chop: {
+                        pre: [[44,54,42,52],[52,55,41,43],[43,53,41,51],[51,54,42,44],[44,52,40,49]],
+                        post: [[49,53,41,43],[43,54,40,45],[45,51,42,46]],
+                        zone: [39, 57, 'rgba(245,158,11,0.14)', 'CAIXOTE LATERAL (SEM TENDÊNCIA)']
+                    },
+                    ini_sr: {
+                        pre: [[42,52,40,50],[50,65,48,63],[63,76,61,74],[74,84,65,68]],
+                        post: [[68,70,54,56],[56,58,42,44],[44,46,30,32]],
+                        zone: [74, 86, 'rgba(244,63,94,0.16)', 'RESISTÊNCIA TESTADA']
+                    },
+                    ini_risk: {
+                        pre: [[46,48,36,38],[38,40,26,28],[28,68,26,66],[66,84,64,82]],
+                        post: [[82,84,56,58],[58,60,44,46],[46,52,40,48]],
+                        zone: [76, 88, 'rgba(245,158,11,0.16)', 'LIMITE DIÁRIO ATINGIDO + VELA ESTICADA']
+                    },
+                    med_pullback: {
+                        pre: [[24,36,22,34],[34,50,32,48],[48,62,46,60],[60,61,50,52],[52,54,44,46],[46,60,44,59]],
+                        post: [[59,74,58,72],[72,84,70,82]],
+                        zone: [42, 50, 'rgba(212,175,55,0.18)', 'EMA 20 + TOPO ROMPIDO']
+                    },
+                    med_fakeout: {
+                        pre: [[42,50,40,48],[48,60,46,58],[58,68,55,66],[66,86,60,61]],
+                        post: [[61,63,46,48],[48,50,34,36],[36,38,22,24]],
+                        zone: [64, 72, 'rgba(244,63,94,0.16)', 'RESISTÊNCIA + PAVIO DE ARMADILHA']
+                    },
+                    med_mtf: {
+                        pre: [[78,80,64,66],[66,68,52,54],[54,56,38,40],[40,48,38,46]],
+                        post: [[46,58,45,56],[56,57,36,38],[38,40,22,24]],
+                        zone: [54, 64, 'rgba(244,63,94,0.16)', 'H1 EM QUEDA • RESISTÊNCIA M15 ACIMA']
+                    },
+                    med_rr: {
+                        pre: [[28,36,26,34],[34,46,32,44],[44,56,42,54],[54,58,46,56]],
+                        post: [[56,64,54,62],[62,63,44,46],[46,48,34,36]],
+                        zone: [62, 70, 'rgba(245,158,11,0.18)', 'BARREIRA FORTE LOGO ACIMA (ALVO CURTO 0.4:1)']
+                    },
+                    pro_sweep: {
+                        pre: [[58,60,40,42],[42,52,41,50],[50,52,40,42],[42,48,40,46],[46,56,20,54]],
+                        post: [[54,70,52,68],[68,84,66,82]],
+                        zone: [36, 43, 'rgba(212,175,55,0.18)', 'LIQUIDEZ SSL VARRIDA (SWEEP)']
+                    },
+                    pro_ob: {
+                        pre: [[64,76,62,75],[75,74,44,46],[46,48,26,28],[28,44,27,42],[42,60,40,58],[58,72,56,64]],
+                        post: [[64,65,42,44],[44,45,24,26]],
+                        zone: [62, 76, 'rgba(56,189,248,0.16)', 'ORDER BLOCK + FVG MITIGADOS']
+                    },
+                    pro_choch: {
+                        pre: [[76,78,58,60],[60,62,44,46],[46,54,44,52],[52,53,30,32],[32,68,30,66],[66,82,64,80]],
+                        post: [[80,81,56,58],[58,60,46,57],[57,86,55,84]],
+                        zone: [44, 55, 'rgba(16,185,129,0.16)', 'CHoCH FEITO — PREÇO ESTICADO ACIMA DO OB']
+                    },
+                    pro_sniper: {
+                        pre: [[34,42,32,40],[40,54,38,52],[52,53,42,44],[44,56,42,55]],
+                        post: [[55,70,54,68],[68,86,66,84]],
+                        zone: [40, 48, 'rgba(16,185,129,0.18)', 'OB M15 + CHoCH M5 + DXY CAINDO EM NY']
+                    }
+                };
+                const cfg = presets[lesson.simType] || presets.ini_candle;
+                if (cfg.zone) {
+                    const zy1 = yFn(cfg.zone[1]), zy2 = yFn(cfg.zone[0]);
+                    ctx.fillStyle = cfg.zone[2];
+                    ctx.fillRect(24, zy1, W - 48, Math.max(12, zy2 - zy1));
+                    ctx.fillStyle = '#F3E5AB';
+                    ctx.font = 'bold 11px monospace';
+                    ctx.fillText(cfg.zone[3], 32, zy1 - 5);
+                }
+
+                const all = showOutcome ? cfg.pre.concat(cfg.post) : cfg.pre;
+                const totalSlots = cfg.pre.length + cfg.post.length;
+                const stepX = (W - 120) / Math.max(6, totalSlots);
+                all.forEach((c, idx) => {
+                    const isPost = idx >= cfg.pre.length;
+                    drawCandle(ctx, 70 + idx * stepX, c[0], c[1], c[2], c[3], 28, yFn, isPost ? '#34d399' : '#10b981', isPost ? '#fb7185' : '#f43f5e');
+                });
+                if (!showOutcome) {
+                    const qx = 70 + cfg.pre.length * stepX;
+                    ctx.strokeStyle = 'rgba(212,175,55,0.6)';
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath(); ctx.moveTo(qx - 10, 32); ctx.lineTo(qx - 10, H - 24); ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#F3E5AB';
+                    ctx.font = 'bold 14px monospace';
+                    ctx.fillText('? O QUE FAZER AGORA ?', qx + 10, H / 2);
+                }
+            }
+
+            function renderLesson() {
+                const mod = MODULES[currentModKey];
+                const lesson = getCurrentLesson();
+                simAnswered = null;
+
+                document.getElementById('ebookModuleBadge').textContent = mod.badge;
+                document.getElementById('ebookModuleTitle').textContent = mod.title;
+                document.getElementById('ebookLevelTag').textContent = mod.levelTag;
+                document.getElementById('ebookModuleDesc').textContent = mod.desc;
+
+                const listEl = document.getElementById('ebookLessonsList');
+                listEl.innerHTML = mod.lessons.map((l, idx) => {
+                    const active = idx === currentLessonIdx;
+                    const done = Boolean(completedMap[l.id]);
+                    return `
+                        <button type="button" onclick="selectEbookLesson(${idx})"
+                                class="w-full text-left rounded-xl p-3 border cursor-pointer transition flex items-start justify-between gap-2 ${
+                                    active
+                                        ? 'bg-gold/15 border-gold text-white shadow'
+                                        : 'bg-[#070a13] hover:bg-white/5 border-white/10 text-slate-300'
+                                }">
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-mono font-bold ${active ? 'text-gold-light' : 'text-slate-400'}">Aula ${idx + 1}</div>
+                                <div class="text-xs font-black truncate">${escapeHtml(l.title)}</div>
+                            </div>
+                            <span class="text-xs shrink-0">${done ? '✅' : (active ? '▶' : '○')}</span>
+                        </button>`;
+                }).join('');
+
+                document.getElementById('ebookLessonStepLabel').textContent = `Aula ${currentLessonIdx + 1} de ${mod.lessons.length}`;
+                document.getElementById('ebookLessonTitle').textContent = lesson.title;
+                document.getElementById('ebookLessonSubtitle').textContent = lesson.subtitle;
+                document.getElementById('ebookLessonDoneBadge').classList.toggle('hidden', !completedMap[lesson.id]);
+
+                document.getElementById('ebookLessonBody').innerHTML = lesson.body.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+                document.getElementById('ebookLessonChecklist').innerHTML = lesson.checklist.map(c =>
+                    `<li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-400 mt-1 shrink-0"></i><span>${escapeHtml(c)}</span></li>`
+                ).join('');
+
+                document.getElementById('ebookSimPrompt').textContent = lesson.simPrompt;
+                const fb = document.getElementById('ebookSimFeedback');
+                if (fb) { fb.classList.add('hidden'); fb.textContent = ''; }
+
+                videoPhase = 0;
+                videoPlaying = true;
+                const vBtn = document.getElementById('ebookVideoToggleBtn');
+                if (vBtn) vBtn.textContent = '⏸ Pausar';
+                renderVideoFrame(lesson, 0.25);
+                renderDiagram(lesson);
+                renderSimCanvas(lesson, false);
+                updateProgressCounters();
+            }
+
+            function startVideoLoop() {
+                if (videoRafId) cancelAnimationFrame(videoRafId);
+                videoLastTick = performance.now();
+                function tick(now) {
+                    const modal = document.getElementById('ebooksAcademyModal');
+                    if (!modal || modal.classList.contains('hidden')) {
+                        videoRafId = null;
+                        return;
+                    }
+                    const dt = Math.min(0.1, (now - videoLastTick) / 1000);
+                    videoLastTick = now;
+                    if (videoPlaying) {
+                        videoPhase = (videoPhase + dt * 0.16) % 1;
+                        renderVideoFrame(getCurrentLesson(), videoPhase);
+                    }
+                    videoRafId = requestAnimationFrame(tick);
+                }
+                videoRafId = requestAnimationFrame(tick);
+            }
+
+            window.openEbooksModal = function () {
+                const modal = document.getElementById('ebooksAcademyModal');
+                if (!modal) return;
+                modal.classList.remove('hidden');
+                window.selectEbookModule(currentModKey);
+                startVideoLoop();
+            };
+            window.closeEbooksModal = function () {
+                const modal = document.getElementById('ebooksAcademyModal');
+                if (modal) modal.classList.add('hidden');
+                if (videoRafId) { cancelAnimationFrame(videoRafId); videoRafId = null; }
+            };
+            window.selectEbookModule = function (modKey) {
+                if (!MODULES[modKey]) modKey = 'iniciantes';
+                if (currentModKey !== modKey) currentLessonIdx = 0;
+                currentModKey = modKey;
+                ['iniciantes', 'medianos', 'profissional'].forEach(k => {
+                    const btn = document.getElementById('ebookModBtn-' + k);
+                    if (!btn) return;
+                    const active = k === modKey;
+                    btn.className = 'rounded-2xl p-2.5 sm:p-3 border text-left cursor-pointer transition ' + (
+                        active ? 'bg-gold/15 border-gold shadow-lg' : 'bg-[#0c101c] hover:bg-white/5 border-white/10'
+                    );
+                });
+                renderLesson();
+            };
+            window.selectEbookLesson = function (idx) {
+                currentLessonIdx = Math.max(0, Math.min(MODULES[currentModKey].lessons.length - 1, idx));
+                renderLesson();
+            };
+            window.toggleEbookVideoPlay = function () {
+                videoPlaying = !videoPlaying;
+                const btn = document.getElementById('ebookVideoToggleBtn');
+                if (btn) btn.textContent = videoPlaying ? '⏸ Pausar' : '▶ Reproduzir';
+            };
+            window.restartEbookVideo = function () {
+                videoPhase = 0;
+                videoPlaying = true;
+                const btn = document.getElementById('ebookVideoToggleBtn');
+                if (btn) btn.textContent = '⏸ Pausar';
+                renderVideoFrame(getCurrentLesson(), 0);
+            };
+            window.resetEbookSimulator = function () {
+                simAnswered = null;
+                const fb = document.getElementById('ebookSimFeedback');
+                if (fb) fb.classList.add('hidden');
+                renderSimCanvas(getCurrentLesson(), false);
+            };
+            window.answerEbookSimulator = function (choice) {
+                const lesson = getCurrentLesson();
+                simAnswered = choice;
+                const ok = choice === lesson.simCorrect;
+                const fb = document.getElementById('ebookSimFeedback');
+                if (fb) {
+                    fb.className = 'rounded-xl px-3.5 py-2.5 text-xs leading-relaxed border ' + (
+                        ok ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200' : 'bg-rose-500/15 border-rose-400/50 text-rose-200'
+                    );
+                    let exp = lesson.simExplainOk;
+                    if (!ok) {
+                        if (choice === 'COMPRA') exp = lesson.simExplainBuy || lesson.simExplainWait || 'Observe melhor a estrutura antes de comprar.';
+                        else if (choice === 'VENDA') exp = lesson.simExplainSell || lesson.simExplainWait || 'Observe melhor a estrutura antes de vender.';
+                        else exp = lesson.simExplainWait || 'Nesse cenário já havia confirmação clara.';
+                    }
+                    fb.innerHTML = `<b>${ok ? '✅ Resposta Certa!' : '❌ Quase lá!'}</b> ${escapeHtml(exp)}`;
+                    fb.classList.remove('hidden');
+                }
+                renderSimCanvas(lesson, true);
+                if (ok) {
+                    completedMap[lesson.id] = true;
+                    saveCompleted();
+                    document.getElementById('ebookLessonDoneBadge')?.classList.remove('hidden');
+                    updateProgressCounters();
+                    const listBtnIcons = document.querySelectorAll('#ebookLessonsList button');
+                    if (listBtnIcons[currentLessonIdx]) {
+                        const sp = listBtnIcons[currentLessonIdx].querySelector('span:last-child');
+                        if (sp) sp.textContent = '✅';
+                    }
+                }
+            };
+            window.prevEbookLesson = function () {
+                if (currentLessonIdx > 0) {
+                    currentLessonIdx--;
+                    renderLesson();
+                } else if (currentModKey === 'medianos') {
+                    currentModKey = 'iniciantes';
+                    currentLessonIdx = MODULES.iniciantes.lessons.length - 1;
+                    window.selectEbookModule('iniciantes');
+                } else if (currentModKey === 'profissional') {
+                    currentModKey = 'medianos';
+                    currentLessonIdx = MODULES.medianos.lessons.length - 1;
+                    window.selectEbookModule('medianos');
+                }
+            };
+            window.nextEbookLesson = function () {
+                const list = MODULES[currentModKey].lessons;
+                if (currentLessonIdx < list.length - 1) {
+                    currentLessonIdx++;
+                    renderLesson();
+                } else if (currentModKey === 'iniciantes') {
+                    currentLessonIdx = 0;
+                    window.selectEbookModule('medianos');
+                } else if (currentModKey === 'medianos') {
+                    currentLessonIdx = 0;
+                    window.selectEbookModule('profissional');
+                }
+            };
         })();
     </script>
 </body>
