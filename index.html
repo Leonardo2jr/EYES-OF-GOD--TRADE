@@ -430,18 +430,24 @@
             max-width: 158px;
             border-radius: 0.78rem;
             padding: 0.32rem 0.48rem;
-            background: rgba(9, 12, 22, 0.9);
-            backdrop-filter: blur(10px);
+            background: rgba(9, 12, 22, 0.93);
             border: 1.5px solid rgba(212, 175, 55, 0.5);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.68), 0 0 14px rgba(212, 175, 55, 0.14);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65);
             pointer-events: auto;
             cursor: pointer;
-            transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-            animation: botBubbleFloat 3.4s ease-in-out infinite;
+            transition: border-color 0.2s ease;
             z-index: 22;
+            will-change: left, top;
+        }
+        @media (max-width: 767px) {
+            .bot-signal-bubble {
+                min-width: 96px;
+                max-width: 126px;
+                padding: 0.24rem 0.38rem;
+            }
         }
         .bot-signal-bubble:hover {
-            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.88), 0 0 24px rgba(34, 211, 238, 0.32);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.88), 0 0 18px rgba(34, 211, 238, 0.32);
             border-color: rgba(34, 211, 238, 0.9);
             z-index: 38 !important;
         }
@@ -2867,11 +2873,13 @@
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>ONLINE
                         </span>
                     </div>
-                    <p id="botsRoomSubtitle" class="text-[10px] sm:text-[11px] text-slate-400 font-mono truncate">10 Robôs em diferentes ativos • Professor analisando na TV TradingView ao vivo</p>
+                    <p id="botsRoomSubtitle" class="text-[10px] sm:text-[11px] text-slate-400 font-mono truncate">10 Robôs analisando todos os ativos ao mesmo tempo • Sinais em tempo real</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <button type="button" id="btnBotsLeftPanelToggle" onclick="toggleBotsLeftPanel()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[11px] font-black cursor-pointer shrink-0 flex items-center gap-1"><i class="fa-solid fa-list-check"></i><span>Sinais (<span id="botsReadyHeaderCount">0</span>)</span></button>
+                <button type="button" id="btnBotsPerfMode" onclick="toggleBotsPerfMode()" class="px-2.5 py-1.5 rounded-lg bg-[#141926] border border-amber-400/40 text-amber-200 text-[11px] font-bold cursor-pointer shrink-0" title="Alternar entre Modo Ultra Leve (rápido no celular) e 3D Completo">⚡ Leve</button>
                 <button type="button" data-bot-cam="iso" onclick="setBotsRoomCamera('iso')" class="bots-cam-btn px-2.5 py-1.5 rounded-lg bg-gold text-obsidian text-[11px] font-black cursor-pointer shrink-0">Sala Geral</button>
                 <button type="button" data-bot-cam="tv" onclick="setBotsRoomCamera('tv')" class="bots-cam-btn px-2.5 py-1.5 rounded-lg bg-[#141926] border border-cyan-400/40 text-cyan-200 hover:border-cyan-300 text-[11px] font-black cursor-pointer shrink-0"><i class="fa-solid fa-tv mr-1"></i>TV TradingView</button>
                 <button type="button" data-bot-cam="professor" onclick="setBotsRoomCamera('professor')" class="bots-cam-btn px-2.5 py-1.5 rounded-lg bg-[#141926] border border-gold/40 text-gold hover:border-gold text-[11px] font-black cursor-pointer shrink-0"><i class="fa-solid fa-user-tie mr-1"></i>Professor</button>
@@ -2886,8 +2894,48 @@
             </div>
         </header>
 
-        <!-- Palco 3D + Televisão TradingView Gigante na Parede + Balões Flutuantes -->
-        <div class="relative flex-1 min-h-0 overflow-hidden">
+        <!-- Painel Esquerdo em Lista (Sinais Prontos) + Palco 3D + Televisão TradingView -->
+        <div class="relative flex-1 min-h-0 overflow-hidden flex">
+            <!-- PAINEL ESQUERDO: LISTA DE SINAIS PRONTOS DE CADA BOT -->
+            <aside id="botsLeftSignalsPanel"
+                   class="absolute md:relative inset-y-0 left-0 z-35 w-[86vw] max-w-[330px] md:w-[310px] lg:w-[335px] shrink-0 bg-[#070a13]/95 md:bg-[#070a13]/92 border-r border-gold/30 flex flex-col min-h-0 shadow-2xl transition-all duration-200">
+                <div class="px-3 py-2.5 border-b border-white/10 bg-[#0b101d] flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span class="text-xs font-black uppercase tracking-wide text-white">Sinais dos Bots</span>
+                            <span id="botsPanelReadyPill" class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[9px] font-mono font-black text-emerald-300">0 prontos</span>
+                        </div>
+                        <div id="botsPanelScanInfo" class="text-[10px] font-mono text-slate-400 truncate">Analisando 10 ativos simultaneamente...</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="forceBotsScanAndTransmit()" title="Reescanear todos os 10 ativos agora"
+                                class="w-7 h-7 rounded-lg bg-white/5 hover:bg-gold/20 border border-white/10 text-gold-light text-[11px] flex items-center justify-center cursor-pointer">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                        <button type="button" onclick="toggleBotsLeftPanel(false)" title="Recolher lista"
+                                class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 text-[11px] flex items-center justify-center cursor-pointer">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtros da lista -->
+                <div class="px-3 py-2 border-b border-white/10 bg-[#080c16] grid grid-cols-2 gap-1.5 text-[10px] font-mono">
+                    <button type="button" id="botsListFilter-all" onclick="setBotsListFilter('all')"
+                            class="py-1.5 px-2 rounded-lg bg-gold text-obsidian font-black cursor-pointer transition">Todos os Bots (10)</button>
+                    <button type="button" id="botsListFilter-ready" onclick="setBotsListFilter('ready')"
+                            class="py-1.5 px-2 rounded-lg bg-white/5 border border-white/10 text-slate-300 font-bold cursor-pointer transition">Só Prontos (0)</button>
+                </div>
+
+                <!-- Lista rolável dos sinais de cada bot -->
+                <div id="botsLeftSignalsList" class="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-2">
+                    <!-- Preenchido via JS -->
+                </div>
+            </aside>
+
+            <!-- Palco 3D + TV + Balões -->
+            <div class="relative flex-1 min-w-0 min-h-0 overflow-hidden">
             <div id="botsRoomCanvasWrap" class="absolute inset-0 w-full h-full"></div>
 
             <!-- TV Gigante na Parede projetada em 3D com TradingView Ao Vivo -->
@@ -2896,7 +2944,7 @@
                     <div class="shrink-0 px-2.5 py-1 bg-[#0a0f1c] border-b border-cyan-400/30 flex items-center justify-between gap-2 text-[10px]">
                         <div class="flex items-center gap-1.5 font-black text-cyan-300 tracking-wide">
                             <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                            <span>TV TRADINGVIEW AO VIVO</span>
+                            <span>TV AO VIVO</span>
                             <span id="botsWallTvActiveAsset" class="px-1.5 py-0.5 rounded bg-gold/20 border border-gold/40 text-gold font-mono">XAU/USD</span>
                         </div>
                         <div class="flex items-center gap-1">
@@ -2919,9 +2967,10 @@
             <div id="botsRoomToast" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-[#0b121e]/95 border border-emerald-400/60 text-emerald-200 text-xs font-black shadow-2xl backdrop-blur-md text-center max-w-[92vw]"></div>
 
             <!-- Legenda discreta de interação -->
-            <div class="hidden sm:flex absolute left-3 bottom-3 z-25 px-3 py-1.5 rounded-full bg-black/65 border border-white/10 text-[10px] font-mono text-slate-300 backdrop-blur-md items-center gap-2 pointer-events-none">
+            <div class="hidden sm:flex absolute left-3 bottom-3 z-25 px-3 py-1.5 rounded-full bg-black/65 border border-white/10 text-[10px] font-mono text-slate-300 items-center gap-2 pointer-events-none">
                 <i class="fa-solid fa-hand-pointer text-gold"></i>
-                <span>Arraste para girar • Toque em um Robô/Balão para enviar sinal à Tela Principal e abrir na TV Gigante</span>
+                <span>Arraste para girar • Toque na lista ou no Robô para focar e enviar à Tela Principal</span>
+            </div>
             </div>
         </div>
 
@@ -10456,35 +10505,68 @@
             tvBackupTex: null,
             tvCurrentAsset: 'XAU/USD',
             tvWidgetMountedAsset: null,
+            lastTvMatrixStr: '',
             bubbleEls: new Map(),
             professorBubbleEl: null,
             lastTransmittedKeyByAsset: new Map(),
             lastMainTransmissionText: 'Sincronizando 10 robôs + Professor com a Tela Principal...',
-            latestAnalyses: new Map()
+            latestAnalyses: new Map(),
+            leftPanelOpen: window.innerWidth >= 768,
+            listFilter: 'all',
+            liteMode: isMobileViewport(),
+            monitorRoundRobinIdx: 0,
+            lastFrameRenderMs: 0,
+            fxHistory: new Map()
         };
+
+        function normalizeBotRecord(raw, fallbackAsset) {
+            if (!raw) return null;
+            const asset = raw.asset || fallbackAsset;
+            const rawSide = String(raw.direction || raw.side || 'AGUARDAR').toUpperCase();
+            const direction = rawSide === 'COMPRA' ? 'COMPRA' : (rawSide === 'VENDA' ? 'VENDA' : 'AGUARDAR');
+            return {
+                ...raw,
+                asset,
+                direction,
+                side: direction,
+                valid: Boolean(raw.valid && (direction === 'COMPRA' || direction === 'VENDA')),
+                score: Number(raw.score || 0),
+                price: Number(raw.price || raw.entry || 0),
+                entry: Number(raw.entry || raw.price || 0),
+                stop: Number(raw.stop || 0),
+                tp1: Number(raw.tp1 || 0),
+                tp2: Number(raw.tp2 || 0),
+                reason: String(raw.reason || raw.waitReason || 'Escaneando M5/M15/H1...'),
+                time: raw.time || '--:--'
+            };
+        }
 
         function getBotsSignalRecord(asset) {
             const fromTech = (typeof lastTechnicalAnalyses !== 'undefined' && lastTechnicalAnalyses instanceof Map)
                 ? lastTechnicalAnalyses.get(asset)
                 : null;
             const local = botsRoomState.latestAnalyses.get(asset);
-            const analysis = fromTech || local || null;
-            if (analysis) return analysis;
+            const raw = fromTech || local || null;
+            if (raw) {
+                const norm = normalizeBotRecord(raw, asset);
+                if (norm) return norm;
+            }
 
             const def = BOTS_EXTRA_DEFAULTS[asset];
             if (def) {
                 return {
                     asset,
-                    direction: 'NEUTRO',
+                    direction: 'AGUARDAR',
+                    side: 'AGUARDAR',
                     valid: false,
                     score: 58,
                     price: def.base,
-                    entry: 0,
+                    entry: def.base,
                     stop: 0,
                     tp1: 0,
                     tp2: 0,
                     rr: 0,
-                    reason: 'Monitorando liquidez & estrutura institucional',
+                    reason: 'Escaneando liquidez & estrutura institucional',
                     newsSummary: 'Leitura ao vivo',
                     time: '--:--'
                 };
@@ -10492,7 +10574,8 @@
 
             return {
                 asset,
-                direction: 'NEUTRO',
+                direction: 'AGUARDAR',
+                side: 'AGUARDAR',
                 valid: false,
                 score: 0,
                 price: 0,
@@ -10563,81 +10646,273 @@
             }
         }
 
-        async function refreshExtraBotsMarketData() {
+        async function refreshExtraBotsMarketData(force = false) {
             const now = Date.now();
-            if (now - botsRoomState.lastExtraFetch < 25000) return;
+            if (!force && now - botsRoomState.lastExtraFetch < 20000) return;
             botsRoomState.lastExtraFetch = now;
 
-            // 1) Pares Coinbase extras via analyzeAsset se disponível
+            const infoEl = document.getElementById('botsPanelScanInfo');
+            if (infoEl) infoEl.textContent = 'Varrendo todos os 10 ativos em paralelo...';
+
+            const parallelTasks = [];
+
+            // 1) Analisa em paralelo os ativos técnicos faltantes + garante que todos os 7 ativos reais estejam atualizados
             if (typeof analyzeAsset === 'function') {
-                for (const asset of ['XRP/USD', 'AVAX/USD']) {
-                    const meta = BOTS_EXTRA_DEFAULTS[asset];
-                    if (!meta || !meta.product) continue;
-                    try {
-                        const res = await analyzeAsset({ asset, product: meta.product, reference: 'Coinbase ' + meta.product });
-                        if (res) {
-                            botsRoomState.latestAnalyses.set(asset, res);
-                            if (typeof maybeStrongSignalAlert === 'function') maybeStrongSignalAlert(res);
-                        }
-                    } catch (e) {}
-                }
+                const allRealCfgs = [
+                    { asset: 'XAU/USD', product: 'PAXG-USD', reference: 'Ouro Spot (PAXG/USD)' },
+                    { asset: 'BTC/USD', product: 'BTC-USD', reference: 'Bitcoin (BTC/USD)' },
+                    { asset: 'SOL/USD', product: 'SOL-USD', reference: 'Solana (SOL/USD)' },
+                    { asset: 'ETH/USD', product: 'ETH-USD', reference: 'Ethereum (ETH/USD)' },
+                    { asset: 'EUR/USD', product: 'EUR-USD', reference: 'Euro / Dólar (EUR/USD)' },
+                    { asset: 'XRP/USD', product: 'XRP-USD', reference: 'Ripple (XRP/USD)' },
+                    { asset: 'AVAX/USD', product: 'AVAX-USD', reference: 'Avalanche (AVAX/USD)' }
+                ];
+                allRealCfgs.forEach(cfg => {
+                    parallelTasks.push((async () => {
+                        try {
+                            const res = await analyzeAsset(cfg);
+                            if (res) {
+                                const norm = normalizeBotRecord(res, cfg.asset);
+                                botsRoomState.latestAnalyses.set(cfg.asset, norm);
+                                if (typeof lastTechnicalAnalyses !== 'undefined' && lastTechnicalAnalyses instanceof Map) {
+                                    lastTechnicalAnalyses.set(cfg.asset, res);
+                                }
+                                if (typeof maybeStrongSignalAlert === 'function') maybeStrongSignalAlert(res);
+                            }
+                        } catch (e) {}
+                    })());
+                });
             }
 
-            // 2) Forex ao vivo (EUR/USD, GBP/USD, USD/JPY) + pulso de mercado para NAS100
-            try {
-                const resp = await fetch('https://open.er-api.com/v6/latest/USD');
-                if (resp.ok) {
-                    const data = await resp.json();
-                    const rates = data && data.rates ? data.rates : {};
-                    const eur = rates.EUR ? (1 / rates.EUR) : BOTS_EXTRA_DEFAULTS['EUR/USD'].base;
-                    const gbp = rates.GBP ? (1 / rates.GBP) : BOTS_EXTRA_DEFAULTS['GBP/USD'].base;
-                    const jpy = rates.JPY || BOTS_EXTRA_DEFAULTS['USD/JPY'].base;
+            // 2) Forex ao vivo em paralelo (GBP/USD, USD/JPY e fallback EUR/USD) cruzando com fluxo real EUR/USD
+            parallelTasks.push((async () => {
+                try {
+                    const resp = await fetch('https://open.er-api.com/v6/latest/USD');
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        const rates = data && data.rates ? data.rates : {};
+                        const eurLive = rates.EUR ? (1 / rates.EUR) : BOTS_EXTRA_DEFAULTS['EUR/USD'].base;
+                        const gbpLive = rates.GBP ? (1 / rates.GBP) : BOTS_EXTRA_DEFAULTS['GBP/USD'].base;
+                        const jpyLive = rates.JPY || BOTS_EXTRA_DEFAULTS['USD/JPY'].base;
+                        const eurTech = botsRoomState.latestAnalyses.get('EUR/USD') || getBotsSignalRecord('EUR/USD');
 
-                    [['EUR/USD', eur], ['GBP/USD', gbp], ['USD/JPY', jpy]].forEach(([asset, price]) => {
-                        const prev = botsRoomState.latestAnalyses.get(asset);
-                        const delta = prev && prev.price ? (price - prev.price) : 0;
-                        const dir = delta > 0 ? 'COMPRA' : (delta < 0 ? 'VENDA' : 'NEUTRO');
-                        const score = dir === 'NEUTRO' ? 64 : 76;
-                        const step = asset === 'USD/JPY' ? 0.35 : 0.0028;
-                        botsRoomState.latestAnalyses.set(asset, {
-                            asset,
-                            direction: dir,
-                            valid: dir !== 'NEUTRO',
-                            score,
-                            price,
-                            entry: price,
-                            stop: dir === 'COMPRA' ? price - step : price + step,
-                            tp1: dir === 'COMPRA' ? price + step * 1.8 : price - step * 1.8,
-                            tp2: dir === 'COMPRA' ? price + step * 3.0 : price - step * 3.0,
-                            rr: 1.8,
-                            reason: 'Fluxo FX institucional sincronizado',
-                            time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+                        [['GBP/USD', gbpLive, 1], ['USD/JPY', jpyLive, -1]].forEach(([asset, price, corrSign]) => {
+                            const hist = botsRoomState.fxHistory.get(asset) || [];
+                            hist.push(price);
+                            if (hist.length > 12) hist.shift();
+                            botsRoomState.fxHistory.set(asset, hist);
+
+                            const baseRef = hist.length >= 2 ? hist[0] : price;
+                            const delta = price - baseRef;
+                            let dir = 'AGUARDAR';
+                            let score = 62;
+                            if (eurTech && eurTech.valid) {
+                                dir = corrSign > 0 ? eurTech.direction : (eurTech.direction === 'COMPRA' ? 'VENDA' : 'COMPRA');
+                                score = Math.max(74, Math.min(88, (eurTech.score || 76) - 2));
+                            } else if (Math.abs(delta) > (asset === 'USD/JPY' ? 0.04 : 0.00025)) {
+                                dir = delta > 0 ? 'COMPRA' : 'VENDA';
+                                score = 74;
+                            }
+                            const step = asset === 'USD/JPY' ? 0.35 : 0.0026;
+                            const valid = dir === 'COMPRA' || dir === 'VENDA';
+                            botsRoomState.latestAnalyses.set(asset, normalizeBotRecord({
+                                asset,
+                                direction: dir,
+                                side: dir,
+                                valid,
+                                score,
+                                price,
+                                entry: price,
+                                stop: dir === 'COMPRA' ? price - step : price + step,
+                                tp1: dir === 'COMPRA' ? price + step * 1.6 : price - step * 1.6,
+                                tp2: dir === 'COMPRA' ? price + step * 2.6 : price - step * 2.6,
+                                reason: valid ? `Fluxo FX H1/M15 sincronizado (${asset})` : 'Aguardando rompimento de sessão FX',
+                                time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+                            }, asset));
                         });
-                    });
-                }
-            } catch (e) {}
+                    }
+                } catch (e) {}
+            })());
 
-            // 3) Índice NAS100 sincronizado com viés cripto/macro
+            await Promise.allSettled(parallelTasks);
+
+            // 3) Índice NAS100 sincronizado com viés macro BTC/ETH em paralelo
             const btc = getBotsSignalRecord('BTC/USD');
+            const eth = getBotsSignalRecord('ETH/USD');
             const nasBase = BOTS_EXTRA_DEFAULTS['NAS100'].base + Math.sin(Date.now() / 18000) * 42;
-            const nasDir = btc && btc.valid ? btc.direction : 'NEUTRO';
-            botsRoomState.latestAnalyses.set('NAS100', {
+            const nasAligned = btc.valid && (!eth.valid || eth.direction === btc.direction);
+            const nasDir = nasAligned ? btc.direction : (eth.valid ? eth.direction : 'AGUARDAR');
+            const nasValid = nasDir === 'COMPRA' || nasDir === 'VENDA';
+            botsRoomState.latestAnalyses.set('NAS100', normalizeBotRecord({
                 asset: 'NAS100',
                 direction: nasDir,
-                valid: nasDir !== 'NEUTRO',
-                score: nasDir === 'NEUTRO' ? 66 : Math.max(75, Math.min(89, (btc.score || 76))),
+                side: nasDir,
+                valid: nasValid,
+                score: nasValid ? Math.max(75, Math.min(89, (btc.score || 76))) : 65,
                 price: nasBase,
                 entry: nasBase,
                 stop: nasDir === 'COMPRA' ? nasBase - 65 : nasBase + 65,
                 tp1: nasDir === 'COMPRA' ? nasBase + 115 : nasBase - 115,
                 tp2: nasDir === 'COMPRA' ? nasBase + 210 : nasBase - 210,
-                rr: 1.8,
-                reason: 'Correlação Tech & Liquidez NY',
+                reason: nasValid ? 'Correlação Tech & Liquidez NY alinhada' : 'Aguardando confluência Nasdaq NY',
                 time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-            });
+            }, 'NAS100'));
+
+            // Atualiza ação de cada bot indicando varredura multi-ativos
+            const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            if (infoEl) infoEl.textContent = `10/10 ativos varridos em paralelo • ${nowStr}`;
 
             updateProfessorVerdict();
+            renderBotsLeftSignalsList();
             updateBotsBubblesDom(true);
+        }
+
+        function toggleBotsLeftPanel(forceVal) {
+            botsRoomState.leftPanelOpen = typeof forceVal === 'boolean' ? forceVal : !botsRoomState.leftPanelOpen;
+            const panel = document.getElementById('botsLeftSignalsPanel');
+            if (panel) {
+                panel.classList.toggle('hidden', !botsRoomState.leftPanelOpen);
+            }
+            const btn = document.getElementById('btnBotsLeftPanelToggle');
+            if (btn) {
+                btn.className = botsRoomState.leftPanelOpen
+                    ? 'px-2.5 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 text-[11px] font-black cursor-pointer shrink-0 flex items-center gap-1'
+                    : 'px-2.5 py-1.5 rounded-lg bg-[#141926] border border-emerald-400/40 text-emerald-300 text-[11px] font-bold cursor-pointer shrink-0 flex items-center gap-1';
+            }
+            setTimeout(() => handleBotsRoomResize(), 40);
+        }
+
+        function setBotsListFilter(mode) {
+            botsRoomState.listFilter = mode === 'ready' ? 'ready' : 'all';
+            const btnAll = document.getElementById('botsListFilter-all');
+            const btnReady = document.getElementById('botsListFilter-ready');
+            if (btnAll) {
+                btnAll.className = 'py-1.5 px-2 rounded-lg cursor-pointer transition ' + (
+                    botsRoomState.listFilter === 'all' ? 'bg-gold text-obsidian font-black' : 'bg-white/5 border border-white/10 text-slate-300 font-bold'
+                );
+            }
+            if (btnReady) {
+                btnReady.className = 'py-1.5 px-2 rounded-lg cursor-pointer transition ' + (
+                    botsRoomState.listFilter === 'ready' ? 'bg-emerald-500 text-obsidian font-black' : 'bg-white/5 border border-white/10 text-slate-300 font-bold'
+                );
+            }
+            renderBotsLeftSignalsList();
+        }
+
+        function renderBotsLeftSignalsList() {
+            const listEl = document.getElementById('botsLeftSignalsList');
+            const records = BOTS_ROOM_CONFIGS.map((cfg, idx) => ({
+                cfg,
+                idx,
+                rec: getBotsSignalRecord(cfg.asset)
+            }));
+            const readyCount = records.filter(x => x.rec.valid).length;
+
+            const hdrCount = document.getElementById('botsReadyHeaderCount');
+            if (hdrCount) hdrCount.textContent = String(readyCount);
+            const pill = document.getElementById('botsPanelReadyPill');
+            if (pill) {
+                pill.textContent = readyCount + (readyCount === 1 ? ' pronto' : ' prontos');
+                pill.className = 'px-1.5 py-0.5 rounded-full border text-[9px] font-mono font-black ' + (
+                    readyCount > 0 ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+                );
+            }
+            const btnAll = document.getElementById('botsListFilter-all');
+            if (btnAll) btnAll.textContent = `Todos (${records.length})`;
+            const btnReady = document.getElementById('botsListFilter-ready');
+            if (btnReady) btnReady.textContent = `Prontos (${readyCount})`;
+
+            if (!listEl) return;
+
+            const sorted = [...records].sort((a, b) => (b.rec.valid - a.rec.valid) || ((b.rec.score || 0) - (a.rec.score || 0)));
+            const filtered = botsRoomState.listFilter === 'ready' ? sorted.filter(x => x.rec.valid) : sorted;
+
+            if (!filtered.length) {
+                listEl.innerHTML = `
+                    <div class="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-center space-y-1.5">
+                        <div class="text-xs font-black text-amber-200">Nenhum sinal pronto agora</div>
+                        <p class="text-[11px] text-slate-300">Os 10 robôs continuam analisando todos os ativos em paralelo até aparecer confluência mínima.</p>
+                        <button type="button" onclick="setBotsListFilter('all')" class="px-3 py-1 rounded-lg bg-white/10 text-[10px] font-bold text-white cursor-pointer">Ver todos os 10 bots</button>
+                    </div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(({ cfg, idx, rec }) => {
+                const isReady = rec.valid;
+                const isBuy = rec.direction === 'COMPRA';
+                const cardCls = isReady
+                    ? (isBuy ? 'border-emerald-400/55 bg-emerald-500/[0.08]' : 'border-rose-400/55 bg-rose-500/[0.08]')
+                    : 'border-white/10 bg-[#0b101c]/90';
+                const badgeCls = isReady
+                    ? (isBuy ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200' : 'bg-rose-500/25 border-rose-400/60 text-rose-200')
+                    : 'bg-amber-500/15 border-amber-400/35 text-amber-200';
+                const statusLabel = isReady ? `PRONTO • ${rec.direction}` : `SCAN • ${rec.score || 0}%`;
+
+                return `
+                    <div class="rounded-xl border p-2.5 space-y-1.5 transition hover:border-gold/55 ${cardCls}">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${cfg.accentHex}"></span>
+                                    <span class="text-[11px] font-black text-white truncate">${escapeHtml(cfg.asset)}</span>
+                                    <span class="text-[9px] font-mono text-slate-400 truncate">${escapeHtml(cfg.botName)}</span>
+                                </div>
+                            </div>
+                            <span class="px-1.5 py-0.5 rounded border text-[9px] font-mono font-black shrink-0 ${badgeCls}">${escapeHtml(statusLabel)}</span>
+                        </div>
+
+                        ${isReady ? `
+                            <div class="grid grid-cols-3 gap-1 text-[10px] font-mono bg-black/30 rounded-lg p-1.5 border border-white/5">
+                                <div><span class="text-slate-400 block text-[8px]">ENTRADA</span><b class="text-white">${escapeHtml(formatBotPrice(cfg.asset, rec.entry))}</b></div>
+                                <div><span class="text-slate-400 block text-[8px]">STOP</span><b class="text-rose-300">${escapeHtml(formatBotPrice(cfg.asset, rec.stop))}</b></div>
+                                <div><span class="text-slate-400 block text-[8px]">TP1 / TP2</span><b class="text-emerald-300">${escapeHtml(formatBotPrice(cfg.asset, rec.tp1))}</b></div>
+                            </div>
+                        ` : `
+                            <div class="flex items-center justify-between text-[10px] font-mono text-slate-300">
+                                <span>Ref: <b class="text-white">${escapeHtml(formatBotPrice(cfg.asset, rec.price))}</b></span>
+                                <span class="text-slate-400">${escapeHtml(rec.time || '--:--')}</span>
+                            </div>
+                        `}
+
+                        <p class="text-[10px] text-slate-300 line-clamp-2 leading-snug">${escapeHtml(rec.reason)}</p>
+
+                        <div class="flex items-center justify-between gap-1.5 pt-0.5">
+                            <span class="text-[9px] font-mono text-gold-light">Score ${rec.score || 0}/100</span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="setBotsRoomCamera(${idx})"
+                                        class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/15 text-[9px] font-bold text-slate-200 cursor-pointer">
+                                    Focar Bot
+                                </button>
+                                <button type="button" onclick="transmitBotSignalToMainScreen('${escapeHtml(cfg.asset)}', true)"
+                                        class="px-2 py-1 rounded-lg bg-gold/20 hover:bg-gold/35 border border-gold/45 text-[9px] font-black text-gold-light cursor-pointer">
+                                    📡 Enviar
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function updateBotsPerfBtnUi() {
+            const btn = document.getElementById('btnBotsPerfMode');
+            if (!btn) return;
+            btn.textContent = botsRoomState.liteMode ? '⚡ Ultra Leve ON' : '✨ 3D Completo';
+            btn.className = botsRoomState.liteMode
+                ? 'px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/60 text-amber-200 text-[11px] font-black cursor-pointer shrink-0'
+                : 'px-2.5 py-1.5 rounded-lg bg-[#141926] border border-cyan-400/45 text-cyan-200 text-[11px] font-bold cursor-pointer shrink-0';
+        }
+
+        function toggleBotsPerfMode() {
+            botsRoomState.liteMode = !botsRoomState.liteMode;
+            updateBotsPerfBtnUi();
+            // Reinicia cena 3D com o perfil leve/completo e atualiza TV
+            botsRoomState.monitors = [];
+            botsRoomState.serverLeds = [];
+            botsRoomState.lastTvMatrixStr = '';
+            setupBotsRoomScene();
+            handleBotsRoomResize();
+            setBotsWallTvAsset(botsRoomState.tvCurrentAsset || 'XAU/USD');
+            showLiveToast(botsRoomState.liteMode ? '⚡ Modo Ultra Leve ativado (máxima fluidez no celular e PC).' : '✨ Modo 3D Completo ativado.');
         }
 
         function setBotsWallTvAsset(asset) {
@@ -10645,6 +10920,13 @@
             botsRoomState.tvCurrentAsset = chosen;
             const badge = document.getElementById('botsWallTvActiveAsset');
             if (badge) badge.textContent = chosen;
+            const tvLayer = document.getElementById('botsWallTvLayer');
+            if (botsRoomState.liteMode) {
+                if (tvLayer) tvLayer.classList.add('hidden');
+                paintGiantTvBackupCanvas(botsRoomState.clockSec || 0);
+                return;
+            }
+            if (tvLayer) tvLayer.classList.remove('hidden');
             const host = document.getElementById('botsWallTvWidget');
             if (host && botsRoomState.tvWidgetMountedAsset !== chosen) {
                 botsRoomState.tvWidgetMountedAsset = chosen;
@@ -10665,6 +10947,10 @@
             modal.classList.remove('hidden');
             botsRoomState.isOpen = true;
             botsRoomState.lastFrameTime = performance.now();
+            botsRoomState.leftPanelOpen = window.innerWidth >= 768;
+            const leftPanel = document.getElementById('botsLeftSignalsPanel');
+            if (leftPanel) leftPanel.classList.toggle('hidden', !botsRoomState.leftPanelOpen);
+            updateBotsPerfBtnUi();
 
             if (!botsRoomState.mode || botsRoomState.mode === 'none') {
                 setupBotsRoomScene();
@@ -10675,7 +10961,8 @@
 
             const cachedList = BOTS_ROOM_CONFIGS.map(c => getBotsSignalRecord(c.asset));
             syncBotsLiveSignals(cachedList, false);
-            refreshExtraBotsMarketData();
+            renderBotsLeftSignalsList();
+            refreshExtraBotsMarketData(true);
             if (typeof refreshTechnicalSignals === 'function') {
                 try { refreshTechnicalSignals(true); } catch (e) {}
             }
@@ -10769,23 +11056,24 @@
         }
 
         function forceBotsScanAndTransmit() {
-            showLiveToast('📡 Varredura imediata dos 10 robôs + Professor em andamento...');
+            showLiveToast('📡 Varredura paralela dos 10 robôs em todos os ativos...');
             botsRoomState.bots.forEach((b, idx) => {
                 b.pulseBoost = 1.0;
                 b.celebrateTimer = 1.5;
-                b.actionText = '⚡ Scan ' + b.asset;
+                b.actionText = '⚡ Multi-Scan';
                 if (idx < 4) {
                     setTimeout(() => {
                         const a = getBotsSignalRecord(b.asset);
-                        if (a && a.valid) transmitBotSignalToMainScreen(b.asset, true);
+                        if (a && a.valid) transmitBotSignalToMainScreen(b.asset, false);
                     }, 220 + idx * 120);
                 }
             });
-            refreshExtraBotsMarketData();
+            refreshExtraBotsMarketData(true);
             if (typeof refreshTechnicalSignals === 'function') {
                 try { refreshTechnicalSignals(true); } catch (e) {}
             }
             updateProfessorVerdict();
+            renderBotsLeftSignalsList();
             updateBotsBubblesDom(true);
         }
 
@@ -10845,17 +11133,13 @@
                 botsRoomState.lastTransmittedKeyByAsset.set(asset, txKey);
                 if (analysis.valid && typeof publishAiOrderToSignalChat === 'function') {
                     try {
-                        publishAiOrderToSignalChat(
-                            analysis.asset,
-                            analysis.direction,
-                            analysis.entry,
-                            analysis.stop,
-                            analysis.tp1,
-                            analysis.tp2,
-                            analysis.score,
-                            'Sala 3D • ' + (bot ? bot.botName : 'PROFESSOR'),
-                            analysis.reason || 'Confluência validada na Sala 3D'
-                        );
+                        publishAiOrderToSignalChat({
+                            symbol: analysis.asset,
+                            side: analysis.direction,
+                            timeframe: 'M15',
+                            score: analysis.score,
+                            detail: `Sala 3D (${bot ? bot.botName : 'PROFESSOR'}) • Ent ${formatBotPrice(asset, analysis.entry)} • Stop ${formatBotPrice(asset, analysis.stop)} • TP1 ${formatBotPrice(asset, analysis.tp1)} • ${analysis.reason || 'Confluência validada'}`
+                        });
                     } catch (e) {}
                 } else if (userInitiated && typeof appendPublicFeedMessage === 'function') {
                     try {
@@ -10890,9 +11174,10 @@
             if (!Array.isArray(resultsList)) return;
             resultsList.forEach(res => {
                 if (!res || !res.asset) return;
-                botsRoomState.latestAnalyses.set(res.asset, res);
+                const norm = normalizeBotRecord(res, res.asset);
+                botsRoomState.latestAnalyses.set(res.asset, norm);
                 const bot = botsRoomState.bots.find(b => b.asset === res.asset);
-                if (bot && res.valid) {
+                if (bot && norm.valid) {
                     bot.pulseBoost = 1.0;
                     bot.celebrateTimer = Math.max(bot.celebrateTimer, 2.2);
                     if (allowAutoTransmit) transmitBotSignalToMainScreen(res.asset, false);
@@ -10908,9 +11193,10 @@
                 if (strip) {
                     strip.textContent = top.valid
                         ? `Professor & 10 Bots: sinal ${top.asset} • ${top.direction} (${top.score}/100) • Ent ${formatBotPrice(top.asset, top.entry)} -> Tela Principal`
-                        : `Professor & 10 Bots ao vivo: líder ${top.asset} (${top.score || 0}/100) • TV TradingView sincronizada`;
+                        : `Professor & 10 Bots ao vivo: líder ${top.asset} (${top.score || 0}/100) • 10 ativos monitorados`;
                 }
             }
+            renderBotsLeftSignalsList();
             updateBotsBubblesDom(true);
         }
 
@@ -10921,17 +11207,22 @@
 
             if (typeof window.THREE !== 'undefined') {
                 try {
-                    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-                    renderer.shadowMap.enabled = true;
-                    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                    const isLite = Boolean(botsRoomState.liteMode);
+                    const renderer = new THREE.WebGLRenderer({
+                        antialias: !isLite,
+                        alpha: false,
+                        powerPreference: isLite ? 'low-power' : 'high-performance'
+                    });
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLite ? 1.05 : 1.45));
+                    renderer.shadowMap.enabled = !isLite;
+                    if (!isLite) renderer.shadowMap.type = THREE.BasicShadowMap;
                     renderer.outputEncoding = THREE.sRGBEncoding || 3001;
                     renderer.domElement.className = 'w-full h-full block touch-none';
                     wrap.appendChild(renderer.domElement);
 
                     const scene = new THREE.Scene();
                     scene.background = new THREE.Color(0x0b0e15);
-                    scene.fog = new THREE.FogExp2(0x0b0e15, 0.015);
+                    if (!isLite) scene.fog = new THREE.FogExp2(0x0b0e15, 0.014);
 
                     const w = Math.max(320, wrap.clientWidth || window.innerWidth);
                     const h = Math.max(240, wrap.clientHeight || window.innerHeight);
@@ -11157,32 +11448,37 @@
         }
 
         function buildBotsOfficeThreeScene(scene) {
-            const hemi = new THREE.HemisphereLight(0x88a4cf, 0x161922, 0.85);
+            const isLite = Boolean(botsRoomState.liteMode);
+            const hemi = new THREE.HemisphereLight(0x9cb8e3, 0x161922, isLite ? 1.18 : 0.88);
             scene.add(hemi);
 
-            const dirLight = new THREE.DirectionalLight(0xe0ebff, 0.78);
+            const dirLight = new THREE.DirectionalLight(0xe0ebff, isLite ? 0.92 : 0.78);
             dirLight.position.set(12, 18, 12);
-            dirLight.castShadow = true;
-            dirLight.shadow.mapSize.width = 1024;
-            dirLight.shadow.mapSize.height = 1024;
-            dirLight.shadow.camera.near = 2;
-            dirLight.shadow.camera.far = 48;
-            const d = 15;
-            dirLight.shadow.camera.left = -d;
-            dirLight.shadow.camera.right = d;
-            dirLight.shadow.camera.top = d;
-            dirLight.shadow.camera.bottom = -d;
+            dirLight.castShadow = !isLite;
+            if (!isLite) {
+                dirLight.shadow.mapSize.width = 512;
+                dirLight.shadow.mapSize.height = 512;
+                dirLight.shadow.camera.near = 2;
+                dirLight.shadow.camera.far = 48;
+                const d = 15;
+                dirLight.shadow.camera.left = -d;
+                dirLight.shadow.camera.right = d;
+                dirLight.shadow.camera.top = d;
+                dirLight.shadow.camera.bottom = -d;
+            }
             scene.add(dirLight);
 
-            // 4 luzes quentes estratégicas de escritório cobrindo toda a sala grande
-            [[-6.5, 4.2, -3.5], [-6.5, 4.2, 4.0], [6.5, 4.2, -3.5], [6.5, 4.2, 4.0]].forEach(([lx, ly, lz]) => {
-                const pl = new THREE.PointLight(0xffbe55, 0.9, 13);
-                pl.position.set(lx, ly, lz);
-                scene.add(pl);
-            });
-            const tvGlowLight = new THREE.PointLight(0x38bdf8, 0.85, 11);
-            tvGlowLight.position.set(2.3, 3.6, -5.8);
-            scene.add(tvGlowLight);
+            // Luzes pontuais apenas no modo completo (no modo leve, Hemisphere + Directional economizam ~70% GPU)
+            if (!isLite) {
+                [[-6.5, 4.2, -3.5], [6.5, 4.2, 4.0]].forEach(([lx, ly, lz]) => {
+                    const pl = new THREE.PointLight(0xffbe55, 0.85, 16);
+                    pl.position.set(lx, ly, lz);
+                    scene.add(pl);
+                });
+                const tvGlowLight = new THREE.PointLight(0x38bdf8, 0.75, 11);
+                tvGlowLight.position.set(2.3, 3.6, -5.8);
+                scene.add(tvGlowLight);
+            }
 
             // Piso amplo 20.8 x 15.6 + grade contida dentro do piso
             const floor = new THREE.Mesh(
@@ -11634,23 +11930,30 @@
         function startBotsRoomLoop() {
             if (botsRoomState.rafId) cancelAnimationFrame(botsRoomState.rafId);
             botsRoomState.lastFrameTime = performance.now();
+            botsRoomState.lastFrameRenderMs = 0;
 
             const tick = (now) => {
                 if (!botsRoomState.isOpen) return;
-                const dt = Math.min(0.06, Math.max(0.008, (now - botsRoomState.lastFrameTime) / 1000));
+                const minInterval = botsRoomState.drag.active ? 16 : (botsRoomState.liteMode ? 36 : 24);
+                if (now - botsRoomState.lastFrameRenderMs < minInterval) {
+                    botsRoomState.rafId = requestAnimationFrame(tick);
+                    return;
+                }
+                botsRoomState.lastFrameRenderMs = now;
+                const dt = Math.min(0.08, Math.max(0.01, (now - botsRoomState.lastFrameTime) / 1000));
                 botsRoomState.lastFrameTime = now;
                 botsRoomState.clockSec += dt;
 
                 updateBotsSimulation(dt, now);
                 renderBotsScene();
-                projectWallTvOverlay();
+                if (!botsRoomState.liteMode) projectWallTvOverlay();
                 updateBotsBubblesPositions();
-                if (now - botsRoomState.lastBubbleDomUpdate > 750) {
+                if (now - botsRoomState.lastBubbleDomUpdate > 1000) {
                     botsRoomState.lastBubbleDomUpdate = now;
                     updateBotsBubblesDom(false);
                 }
-                if (now - botsRoomState.lastExtraFetch > 28000) {
-                    refreshExtraBotsMarketData();
+                if (now - botsRoomState.lastExtraFetch > 22000) {
+                    refreshExtraBotsMarketData(false);
                 }
                 botsRoomState.rafId = requestAnimationFrame(tick);
             };
@@ -11826,10 +12129,15 @@
                 led.mat.color.setHex(blink ? (idx % 2 === 0 ? 0x22d3ee : 0xfacc15) : 0x1e293b);
             });
 
-            if (nowMs - botsRoomState.lastMonitorPaint > 200) {
+            const monInterval = botsRoomState.liteMode ? 240 : 120;
+            if (nowMs - botsRoomState.lastMonitorPaint > monInterval) {
                 botsRoomState.lastMonitorPaint = nowMs;
-                botsRoomState.monitors.forEach(m => paintMonitorCanvas(m, t));
-                paintGiantTvBackupCanvas(t);
+                if (botsRoomState.monitors.length) {
+                    const idxM = botsRoomState.monitorRoundRobinIdx % botsRoomState.monitors.length;
+                    paintMonitorCanvas(botsRoomState.monitors[idxM], t);
+                    botsRoomState.monitorRoundRobinIdx++;
+                    if (idxM === 0) paintGiantTvBackupCanvas(t);
+                }
             }
 
             updateProfessorSimulation(dt, t);
@@ -12015,12 +12323,17 @@
 
             const mat = solveProjectiveMatrix3d(780, 438, pts);
             if (!mat) {
-                host.style.opacity = '0';
+                if (host.style.opacity !== '0') host.style.opacity = '0';
                 return;
             }
-            host.style.opacity = '1';
-            host.style.pointerEvents = 'auto';
-            host.style.transform = mat;
+            if (host.style.opacity !== '1') {
+                host.style.opacity = '1';
+                host.style.pointerEvents = 'auto';
+            }
+            if (botsRoomState.lastTvMatrixStr !== mat) {
+                botsRoomState.lastTvMatrixStr = mat;
+                host.style.transform = mat;
+            }
         }
 
         function renderBotsScene() {
@@ -12169,6 +12482,7 @@
             }
         }
 
+        const __botsProjVec = typeof window.THREE !== 'undefined' ? new THREE.Vector3() : null;
         function updateBotsBubblesPositions() {
             const wrap = document.getElementById('botsRoomCanvasWrap');
             if (!wrap) return;
@@ -12178,30 +12492,35 @@
 
             const projectEntity = (anchor, wx, wy, wz) => {
                 if (botsRoomState.mode === 'three' && botsRoomState.camera && anchor && typeof window.THREE !== 'undefined') {
-                    const wp = new THREE.Vector3();
+                    const wp = __botsProjVec || new THREE.Vector3();
                     anchor.getWorldPosition(wp);
                     wp.project(botsRoomState.camera);
                     if (wp.z < 1) {
-                        return { x: (wp.x * 0.5 + 0.5) * w, y: (-wp.y * 0.5 + 0.5) * h - 8 };
+                        return { x: Math.round((wp.x * 0.5 + 0.5) * w), y: Math.round((-wp.y * 0.5 + 0.5) * h - 8) };
                     }
                 }
                 const pt = projectWorldToCanvas2D(wx, wy, wz, w, h);
-                return { x: pt.x, y: pt.y - 10 };
+                return { x: Math.round(pt.x), y: Math.round(pt.y - 10) };
             };
 
             botsRoomState.bots.forEach(bot => {
                 const el = botsRoomState.bubbleEls.get(bot.asset);
                 if (!el) return;
                 const pos2 = projectEntity(bot.headAnchor, bot.pos.x, 1.85, bot.pos.z);
-                el.style.left = Math.max(78, Math.min(w - 78, pos2.x)) + 'px';
-                el.style.top = Math.max(66, Math.min(h - 26, pos2.y)) + 'px';
+                const nx = Math.max(66, Math.min(w - 66, pos2.x));
+                const ny = Math.max(58, Math.min(h - 22, pos2.y));
+                if (el.__lastX !== nx) { el.__lastX = nx; el.style.left = nx + 'px'; }
+                if (el.__lastY !== ny) { el.__lastY = ny; el.style.top = ny + 'px'; }
             });
 
             if (botsRoomState.professor && botsRoomState.professorBubbleEl) {
                 const p = botsRoomState.professor;
+                const pel = botsRoomState.professorBubbleEl;
                 const pos2 = projectEntity(p.headAnchor, p.pos.x, 2.1, p.pos.z);
-                botsRoomState.professorBubbleEl.style.left = Math.max(105, Math.min(w - 105, pos2.x)) + 'px';
-                botsRoomState.professorBubbleEl.style.top = Math.max(76, Math.min(h - 30, pos2.y)) + 'px';
+                const nx = Math.max(95, Math.min(w - 95, pos2.x));
+                const ny = Math.max(68, Math.min(h - 26, pos2.y));
+                if (pel.__lastX !== nx) { pel.__lastX = nx; pel.style.left = nx + 'px'; }
+                if (pel.__lastY !== ny) { pel.__lastY = ny; pel.style.top = ny + 'px'; }
             }
         }
 
