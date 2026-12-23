@@ -1,4 +1,4 @@
-const CACHE = 'duo-trader-v42';
+const CACHE = 'duo-trader-v44';
 const NOTIFY_ASSETS_CACHE = 'duo-trader-notify-assets';
 const NOTIFY_PREFS_CACHE = 'duo-trader-notify-prefs';
 const PREFS_KEY = './duo-alerts-prefs.json';
@@ -124,6 +124,69 @@ async function showFormattedSignalNotification(payload = {}) {
   return self.registration.showNotification(title, options);
 }
 
+async function showFormattedChatNotification(payload = {}) {
+  const sender = String(payload.sender || 'Membro DUO').trim();
+  const isAdm = Boolean(payload.isAdm);
+  const text = String(payload.text || 'Nova mensagem no chat').trim();
+  const unread = Math.max(1, Number(payload.unread || 1));
+  const title = isAdm
+    ? `💬 ${sender} (ADM) • Chat DUO`
+    : `💬 ${sender} • Chat DUO`;
+  const body = unread > 1
+    ? `${text.slice(0, 160)}\n(${unread} mensagens não lidas no chat)`
+    : text.slice(0, 190);
+
+  return self.registration.showNotification(title, {
+    body,
+    icon: './duo-icon-512.png',
+    badge: './duo-emblem.png',
+    tag: 'duo-chat-public',
+    renotify: true,
+    requireInteraction: false,
+    vibrate: [140, 60, 180],
+    timestamp: Date.now(),
+    actions: [{ action: 'open_chat', title: '💬 Abrir Chat' }],
+    data: {
+      url: './index.html?openChat=1',
+      openChat: true
+    }
+  });
+}
+
+async function showFormattedForexNotification(payload = {}) {
+  const pair = String(payload.pair || 'EUR/USD').trim();
+  const side = String(payload.side || 'COMPRA').trim().toUpperCase();
+  const isBuy = side === 'COMPRA';
+  const entry = String(payload.entry || '').trim();
+  const stop = String(payload.stop || '').trim();
+  const tp1 = String(payload.tp1 || '').trim();
+  const score = Number(payload.score || 0);
+  const horario = String(payload.horario || formatBrtTimeNow()).trim();
+  const title = payload.title || `${isBuy ? '🟢' : '🔴'} FOREX • ${pair} (${side})`;
+  const lines = [
+    `PAR: ${pair} • ${side}`,
+    entry ? `ENTRADA: ${entry} | SL: ${stop} | TP1: ${tp1}` : `HORÁRIO: ${horario}`,
+    `${score > 0 ? `Score ${score}/100 • ` : ''}${horario}`
+  ];
+  return self.registration.showNotification(title, {
+    body: lines.join('\n'),
+    icon: './duo-icon-512.png',
+    badge: './duo-emblem.png',
+    tag: payload.tag || `duo-forex-${pair.replace(/[^a-z0-9]/gi, '_')}-${side}`,
+    renotify: true,
+    requireInteraction: false,
+    vibrate: [180, 70, 220],
+    timestamp: Date.now(),
+    actions: [{ action: 'open_forex', title: '💱 Abrir Sistema Forex' }],
+    data: {
+      url: './index.html?openForex=1',
+      openForex: true,
+      pair,
+      side
+    }
+  });
+}
+
 self.addEventListener('message', (event) => {
   const data = event.data || {};
   if (data.type === 'DUO_SET_ALERTS_ENABLED') {
@@ -134,6 +197,10 @@ self.addEventListener('message', (event) => {
     }));
   } else if (data.type === 'DUO_SHOW_SIGNAL_NOTIFICATION' && data.payload) {
     event.waitUntil(showFormattedSignalNotification(data.payload));
+  } else if (data.type === 'DUO_SHOW_CHAT_NOTIFICATION' && data.payload) {
+    event.waitUntil(showFormattedChatNotification(data.payload));
+  } else if (data.type === 'DUO_SHOW_FOREX_NOTIFICATION' && data.payload) {
+    event.waitUntil(showFormattedForexNotification(data.payload));
   }
 });
 
@@ -247,11 +314,18 @@ self.addEventListener('periodicsync', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || './index.html';
+  const data = event.notification.data || {};
+  const targetUrl = data.url || './index.html';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if ('focus' in client) {
+          if (data.openChat) {
+            try { client.postMessage({ type: 'DUO_OPEN_PUBLIC_CHAT' }); } catch (e) {}
+          }
+          if (data.openForex) {
+            try { client.postMessage({ type: 'DUO_OPEN_FOREX_SYSTEM' }); } catch (e) {}
+          }
           return client.focus();
         }
       }

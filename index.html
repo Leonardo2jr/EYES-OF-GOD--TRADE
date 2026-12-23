@@ -386,7 +386,11 @@
         body.bots-room-open #installAppBtn,
         body.bots-room-open #aulasFab,
         body.bots-room-open #publicChatFab,
-        body.bots-room-open #publicChatPanel {
+        body.bots-room-open #publicChatPanel,
+        body.forex-system-open #installAppBtn,
+        body.forex-system-open #aulasFab,
+        body.forex-system-open #publicChatFab,
+        body.forex-system-open #publicChatPanel {
             display: none !important;
         }
         #botsLiveRoomModal {
@@ -1197,6 +1201,11 @@
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="duo-brand-title text-lg sm:text-[1.4rem] leading-none">DUO TRADER</span>
+                                <button type="button" id="btnOpenForexSystemModal" onclick="openForexSystemModal()"
+                                        class="duo-tech-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/55 text-emerald-200 text-[10px] sm:text-xs font-black uppercase tracking-wider cursor-pointer transition shadow-sm">
+                                    <i class="fa-solid fa-earth-americas text-emerald-300 text-xs"></i>
+                                    <span>SISTEMA FOREX</span>
+                                </button>
                                 <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-[9px] font-mono font-bold tracking-[0.14em] text-cyan-200/90 uppercase">
                                     INFORMAR • ANALISAR • OPERAR • EVOLUIR
                                 </span>
@@ -2985,6 +2994,162 @@
                 <span>Voltar para Tela Principal</span>
             </button>
         </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SISTEMA FOREX: MULTIGRÁFICOS TRADINGVIEW + BOTS + LISTA DIREITA       -->
+    <!-- ===================================================================== -->
+    <div id="forexSystemModal" class="hidden fixed inset-0 z-[106] bg-[#050811]/98 backdrop-blur-xl flex flex-col overflow-hidden">
+        <!-- Cabeçalho -->
+        <header class="shrink-0 px-3 sm:px-5 py-2.5 bg-[#090d17]/95 border-b border-emerald-400/30 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <img src="duo-emblem.png" alt="DUO TRADER" class="w-8 h-9 object-contain shrink-0">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 class="text-xs sm:text-base font-black uppercase tracking-wide text-white truncate">
+                            SISTEMA <span class="text-emerald-300">FOREX</span> <span class="hidden sm:inline text-gold-light">• TRADINGVIEW ESPELHADO</span>
+                        </h2>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-[9px] font-mono font-black text-emerald-300 uppercase">100% FOREX</span>
+                        <span id="forexScanStatusBadge" class="hidden md:inline-flex px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-[9px] font-mono font-bold text-cyan-200">
+                            8 Bots Ativos
+                        </span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 truncate">Multigráficos TradingView espelhados somente em pares Forex, bots automatizados e lista de sinais à direita.</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <!-- Toggle Notificações Forex -->
+                <div class="inline-flex items-center rounded-xl border border-white/10 bg-[#0d1320] p-0.5 gap-1">
+                    <button type="button" id="btnForexNotificationsToggle" onclick="toggleForexNotifications()"
+                            class="px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-black cursor-pointer transition flex items-center gap-1.5 bg-slate-800 text-slate-300">
+                        <i class="fa-regular fa-bell-slash"></i>
+                        <span>Notif. Forex: OFF</span>
+                    </button>
+                    <button type="button" id="btnForexNotificationTest" onclick="testForexNotification()" title="Testar notificação Forex no celular/PC"
+                            class="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-[10px] font-mono font-bold text-gold-light cursor-pointer">
+                        Testar
+                    </button>
+                </div>
+
+                <!-- Toggle Bots Automatizados -->
+                <button type="button" id="btnForexBotsAutoToggle" onclick="toggleForexBotsAuto()"
+                        class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/55 text-emerald-200 text-[10px] sm:text-[11px] font-black cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>Bots Auto: ON</span>
+                </button>
+
+                <button type="button" onclick="forceForexBotsScan()"
+                        class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-[10px] sm:text-[11px] font-black cursor-pointer hover:brightness-110 flex items-center gap-1">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Escanear</span>
+                </button>
+
+                <button type="button" id="btnForexRightPanelToggle" onclick="toggleForexRightPanel()"
+                        class="lg:hidden px-2.5 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-[10px] font-black cursor-pointer flex items-center gap-1">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Sinais</span>
+                    <span id="forexReadyCountBadge" class="px-1.5 py-px rounded-full bg-emerald-500 text-obsidian text-[9px] font-mono font-black">0</span>
+                </button>
+
+                <button type="button" onclick="closeForexSystemModal()"
+                        class="px-3 py-1.5 rounded-xl bg-[#161b29] hover:bg-[#1f263a] border border-gold/45 text-gold text-[11px] font-black uppercase cursor-pointer flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Voltar</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Corpo: Multigráficos TradingView Forex (Esquerda/Centro) + Lista de Sinais (Direita) -->
+        <div class="relative flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+            <!-- Área Multigráficos + Bots -->
+            <div class="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
+                <!-- Barra de Controle Espelhado TradingView Forex -->
+                <div class="shrink-0 px-3 sm:px-4 py-2 bg-[#0b101b]/95 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[10px] font-mono font-black uppercase text-emerald-300 mr-1"><i class="fa-solid fa-clone mr-1"></i>Par Espelhado:</span>
+                        <select id="forexMirrorPairSelect" onchange="setForexMirrorPair(this.value)"
+                                class="min-h-[34px] rounded-lg bg-[#101727] border border-emerald-400/45 px-2.5 py-1 text-xs font-mono font-black text-white focus:outline-none focus:border-gold cursor-pointer">
+                        </select>
+
+                        <div class="inline-flex rounded-lg bg-[#080c15] p-0.5 border border-white/15 text-[10px] font-mono">
+                            <button type="button" id="btnForexModeMirror" onclick="setForexGridMode('mirror')"
+                                    class="px-2.5 py-1 rounded-md bg-emerald-500 text-obsidian font-black cursor-pointer">
+                                🪞 Espelhar (Macro/Micro)
+                            </button>
+                            <button type="button" id="btnForexModeMulti" onclick="setForexGridMode('multi')"
+                                    class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white font-bold cursor-pointer">
+                                🌐 Multi-Pares Forex
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <div class="inline-flex rounded-lg bg-[#080c15] p-0.5 border border-gold/25 text-[10px] font-mono">
+                            <button type="button" data-fx-grid="1x1" onclick="setForexGridLayout('1x1')" class="fx-grid-btn px-2 py-1 rounded text-slate-300 cursor-pointer">1x1</button>
+                            <button type="button" data-fx-grid="2x2" onclick="setForexGridLayout('2x2')" class="fx-grid-btn px-2 py-1 rounded bg-gold text-obsidian font-black cursor-pointer">2x2</button>
+                            <button type="button" data-fx-grid="3x3" onclick="setForexGridLayout('3x3')" class="fx-grid-btn px-2 py-1 rounded text-slate-300 cursor-pointer">3x3</button>
+                            <button type="button" data-fx-grid="4x4" onclick="setForexGridLayout('4x4')" class="fx-grid-btn px-2 py-1 rounded text-slate-300 cursor-pointer">4x4</button>
+                        </div>
+                        <button type="button" onclick="renderForexMulticharts()"
+                                class="px-2.5 py-1.5 rounded-lg bg-[#141b2c] hover:bg-[#1c263d] border border-gold/35 text-[10px] font-mono font-bold text-gold-light cursor-pointer flex items-center gap-1">
+                            <i class="fa-solid fa-rotate"></i>
+                            <span>Sincronizar TV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Faixa dos 8 Bots Automatizados Forex -->
+                <div id="forexBotsRibbon" class="shrink-0 px-3 sm:px-4 py-2 bg-[#070b13] border-b border-white/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                    <!-- Preenchido via JS -->
+                </div>
+
+                <!-- Grade Multigráfico TradingView Exclusiva Forex -->
+                <div id="forexChartsGridWrap" class="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-3 bg-[#050810]">
+                    <div id="forexChartsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 min-h-[540px]">
+                        <!-- Widgets TradingView renderizados via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel Lateral Direito: Lista de Sinais Forex -->
+            <aside id="forexRightSignalsPanel"
+                   class="hidden lg:flex w-full lg:w-[345px] xl:w-[380px] shrink-0 h-[55vh] lg:h-auto border-t lg:border-t-0 lg:border-l border-emerald-400/25 bg-[#080c16]/98 flex-col min-h-0 z-20">
+                <div class="px-3.5 py-2.5 border-b border-white/10 bg-[#0b1120] space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                            <span class="text-xs font-black uppercase tracking-wider text-white truncate">Sinais Forex Ao Vivo</span>
+                        </div>
+                        <span id="forexRightReadyPill" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-mono font-black text-emerald-300 shrink-0">0 prontos</span>
+                    </div>
+
+                    <div id="forexRightScanInfo" class="text-[10px] font-mono text-slate-400">
+                        Aguardando leitura dos pares Forex...
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <input type="text" id="forexSignalsSearchInput" oninput="renderForexRightSignalsList()"
+                               placeholder="Filtrar par (ex: EUR, GBP, JPY)..."
+                               class="flex-1 min-h-[34px] rounded-lg bg-[#060911] border border-white/15 focus:border-emerald-400 px-2.5 text-xs text-white placeholder-slate-500 focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono">
+                        <button type="button" id="forexFilter-all" onclick="setForexSignalsFilter('all')"
+                                class="py-1.5 px-2 rounded-lg bg-gold text-obsidian font-black cursor-pointer">Todos (8)</button>
+                        <button type="button" id="forexFilter-ready" onclick="setForexSignalsFilter('ready')"
+                                class="py-1.5 px-2 rounded-lg bg-white/5 border border-white/10 text-slate-300 font-bold cursor-pointer">Prontos (0)</button>
+                    </div>
+                </div>
+
+                <div id="forexRightSignalsList" class="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-2">
+                    <!-- Lista de sinais Forex via JS -->
+                </div>
+            </aside>
+        </div>
+
+        <!-- Toast interno do Sistema Forex -->
+        <div id="forexSystemToast" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#0a1320]/95 border border-emerald-400/60 text-emerald-200 text-xs font-black shadow-2xl backdrop-blur-md text-center max-w-[92vw]"></div>
     </div>
 
     <!-- ===================================================================== -->
@@ -8322,6 +8487,111 @@
         }
 
 
+        const BASE_DOC_TITLE = document.title || 'DUO TRADER • Sala Institucional';
+        let chatAudioCtx = null;
+
+        function ensurePublicChatAudio() {
+            try {
+                const AudioCtor = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtor) return null;
+                if (!chatAudioCtx) chatAudioCtx = new AudioCtor();
+                if (chatAudioCtx.state === 'suspended') chatAudioCtx.resume().catch(() => {});
+                return chatAudioCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function ensurePublicChatNotificationPermission() {
+            ensurePublicChatAudio();
+            if (!('Notification' in window)) return 'unsupported';
+            if (Notification.permission === 'default') {
+                try { return await Notification.requestPermission(); } catch (e) {}
+            }
+            return Notification.permission;
+        }
+
+        function playWhatsappStyleChatChime() {
+            try {
+                const ctx = ensurePublicChatAudio();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                [[880, 0, 0.08], [1174.66, 0.095, 0.12]].forEach(([freq, offset, dur]) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + offset);
+                    gain.gain.setValueAtTime(0.001, now + offset);
+                    gain.gain.exponentialRampToValueAtTime(0.11, now + offset + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + offset);
+                    osc.stop(now + offset + dur + 0.02);
+                });
+            } catch (e) {}
+        }
+
+        async function dispatchWhatsappStyleChatNotification(chat, unreadCount) {
+            if (!chat || !('Notification' in window) || Notification.permission !== 'granted') return false;
+            const sender = String(chat.name || 'Membro DUO').trim();
+            const isAdm = Boolean(chat.isAdm);
+            const text = String(chat.text || '').trim();
+            const unread = Math.max(1, Number(unreadCount || 1));
+            const title = isAdm ? `💬 ${sender} (ADM) • Chat DUO` : `💬 ${sender} • Chat DUO`;
+            const body = unread > 1
+                ? `${text.slice(0, 160)}\n(${unread} mensagens não lidas no chat)`
+                : text.slice(0, 190);
+            const options = {
+                body,
+                icon: './duo-icon-512.png',
+                badge: './duo-emblem.png',
+                tag: 'duo-chat-public',
+                renotify: true,
+                requireInteraction: false,
+                vibrate: [140, 60, 180],
+                actions: [{ action: 'open_chat', title: '💬 Abrir Chat' }],
+                data: { url: './index.html?openChat=1', openChat: true }
+            };
+
+            try {
+                if ('serviceWorker' in navigator) {
+                    const reg = await navigator.serviceWorker.ready;
+                    if (reg && typeof reg.showNotification === 'function') {
+                        await reg.showNotification(title, options);
+                        return true;
+                    }
+                    if (reg && reg.active) {
+                        reg.active.postMessage({
+                            type: 'DUO_SHOW_CHAT_NOTIFICATION',
+                            payload: { sender, isAdm, text, unread }
+                        });
+                        return true;
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const n = new Notification(title, options);
+                n.onclick = () => {
+                    try { window.focus(); } catch (e) {}
+                    try { togglePublicChat(true); } catch (e) {}
+                    try { n.close(); } catch (e) {}
+                };
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function syncPublicChatDocumentTitle() {
+            try {
+                document.title = publicChatUnread > 0
+                    ? `(${publicChatUnread > 99 ? '99+' : publicChatUnread}) Nova msg • ${BASE_DOC_TITLE}`
+                    : BASE_DOC_TITLE;
+            } catch (e) {}
+        }
+
         function togglePublicChat(force) {
             const panel = document.getElementById('publicChatPanel');
             if (!panel) return;
@@ -8329,6 +8599,7 @@
             panel.classList.toggle('hidden', !open);
             panel.classList.toggle('flex', open);
             if (open) {
+                ensurePublicChatNotificationPermission();
                 loadPublicChatLocal();
                 loadPublicChatHistory();
                 publicChatUnread = 0;
@@ -8352,6 +8623,7 @@
                 mobileBadge.classList.toggle('hidden', publicChatUnread < 1);
                 mobileBadge.classList.toggle('flex', publicChatUnread >= 1);
             }
+            syncPublicChatDocumentTitle();
         }
 
         function renderPublicChat() {
@@ -8476,10 +8748,16 @@
             if (!normalized || publicChatSeenIds.has(normalized.id)) return;
             mergePublicChatMessages([normalized]);
             const panel = document.getElementById('publicChatPanel');
-            const panelOpen = panel && !panel.classList.contains('hidden');
-            if (!panelOpen && normalized.senderId !== getPresenceId() && Number(normalized.time || 0) > Date.now() - 20000) {
+            const panelOpen = Boolean(panel && !panel.classList.contains('hidden'));
+            const pageHidden = Boolean(document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus()));
+            const isFromOther = normalized.senderId !== getPresenceId();
+            const isRecent = Number(normalized.time || 0) > Date.now() - 45000;
+            if (isFromOther && isRecent && (!panelOpen || pageHidden)) {
                 publicChatUnread += 1;
                 syncPublicChatUnread();
+                playWhatsappStyleChatChime();
+                try { if (navigator.vibrate) navigator.vibrate([120, 50, 150]); } catch (e) {}
+                dispatchWhatsappStyleChatNotification(normalized, publicChatUnread);
             }
             renderPublicChat();
         }
@@ -8499,6 +8777,7 @@
 
         function sendPublicChatMessage(event) {
             event.preventDefault();
+            ensurePublicChatNotificationPermission();
             const input = document.getElementById('publicChatInput');
             const text = (input?.value || '').trim().slice(0, 500);
             if (!text) return;
@@ -12525,10 +12804,731 @@
         }
 
         window.addEventListener('keydown', e => {
-            if (e.key === 'Escape' && botsRoomState.isOpen) {
-                closeBotsLiveRoom();
+            if (e.key === 'Escape') {
+                if (typeof forexSystemState !== 'undefined' && forexSystemState.isOpen) {
+                    closeForexSystemModal();
+                } else if (botsRoomState.isOpen) {
+                    closeBotsLiveRoom();
+                }
             }
         });
+
+        // =====================================================================
+        // SISTEMA FOREX: MULTIGRÁFICOS TRADINGVIEW + BOTS + NOTIFICAÇÕES
+        // =====================================================================
+        const FOREX_NOTIFICATIONS_KEY = 'duo_forex_notifications_enabled_v1';
+        const FOREX_SYSTEM_PAIRS = [
+            { pair: 'EUR/USD', tv: 'FX:EURUSD', bot: 'BOT LONDON', base: 1.0845, pip: 0.0001, digits: 5, session: 'Londres / NY' },
+            { pair: 'GBP/USD', tv: 'FX:GBPUSD', bot: 'BOT CABLE', base: 1.2690, pip: 0.0001, digits: 5, session: 'Londres / NY' },
+            { pair: 'USD/JPY', tv: 'FX:USDJPY', bot: 'BOT TOKYO', base: 151.40, pip: 0.01, digits: 3, session: 'Tóquio / NY' },
+            { pair: 'EUR/JPY', tv: 'FX:EURJPY', bot: 'BOT CROSS-JPY', base: 164.20, pip: 0.01, digits: 3, session: 'Londres / Tóquio' },
+            { pair: 'GBP/JPY', tv: 'FX:GBPJPY', bot: 'BOT DRAGON', base: 192.10, pip: 0.01, digits: 3, session: 'Londres / Tóquio' },
+            { pair: 'AUD/USD', tv: 'FX:AUDUSD', bot: 'BOT AUSSIE', base: 0.6540, pip: 0.0001, digits: 5, session: 'Sydney / NY' },
+            { pair: 'USD/CAD', tv: 'FX:USDCAD', bot: 'BOT LOONIE', base: 1.3890, pip: 0.0001, digits: 5, session: 'NY / Petróleo' },
+            { pair: 'USD/CHF', tv: 'FX:USDCHF', bot: 'BOT SWISS', base: 0.8820, pip: 0.0001, digits: 5, session: 'Zurique / NY' }
+        ];
+        const FOREX_EXTRA_TV_PAIRS = [
+            { pair: 'NZD/USD', tv: 'FX:NZDUSD' },
+            { pair: 'EUR/GBP', tv: 'FX:EURGBP' },
+            { pair: 'AUD/JPY', tv: 'FX:AUDJPY' },
+            { pair: 'CHF/JPY', tv: 'FX:CHFJPY' }
+        ];
+        const FOREX_MIRROR_INTERVALS = ['1', '5', '15', '60', '240', 'D', '3', '30', '120', '180', '45', '12', '2', '10', 'W', 'M'];
+        const FOREX_MULTI_DEFAULTS = FOREX_SYSTEM_PAIRS.map(p => p.pair).concat(FOREX_EXTRA_TV_PAIRS.map(p => p.pair));
+
+        const forexSystemState = {
+            isOpen: false,
+            mirrorPair: 'EUR/USD',
+            gridMode: 'mirror', // 'mirror' | 'multi'
+            gridLayout: '2x2',  // '1x1' | '2x2' | '3x3' | '4x4'
+            botsAuto: true,
+            rightPanelOpenMobile: false,
+            signalsFilter: 'all',
+            selectedSlotIdx: 0,
+            slotPairs: Array.from({ length: 16 }, (_, i) => FOREX_MULTI_DEFAULTS[i % FOREX_MULTI_DEFAULTS.length]),
+            slotIntervals: Array.from({ length: 16 }, (_, i) => FOREX_MIRROR_INTERVALS[i] || '15'),
+            signalsMap: new Map(),
+            rateHistory: new Map(),
+            notifiedKeys: new Map(),
+            lastScanAt: 0,
+            scanLoopId: null,
+            toastTimer: null
+        };
+
+        function forexNotificationsEnabled() {
+            try { return localStorage.getItem(FOREX_NOTIFICATIONS_KEY) === '1'; } catch (e) { return false; }
+        }
+
+        function formatForexPrice(pair, val) {
+            const num = Number(val);
+            if (!Number.isFinite(num) || num <= 0) return '—';
+            const meta = FOREX_SYSTEM_PAIRS.find(p => p.pair === pair);
+            const digits = meta ? meta.digits : (String(pair).includes('JPY') ? 3 : 5);
+            return num.toFixed(digits);
+        }
+
+        function getForexTvSymbol(pair) {
+            const all = FOREX_SYSTEM_PAIRS.concat(FOREX_EXTRA_TV_PAIRS);
+            const found = all.find(x => x.pair === pair);
+            if (found) return found.tv;
+            return 'FX:' + String(pair || 'EUR/USD').replace('/', '').toUpperCase();
+        }
+
+        function showForexToast(msg) {
+            const el = document.getElementById('forexSystemToast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(forexSystemState.toastTimer);
+            forexSystemState.toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+        }
+
+        function updateForexNotificationsUi() {
+            const btn = document.getElementById('btnForexNotificationsToggle');
+            if (!btn) return;
+            const enabled = forexNotificationsEnabled();
+            btn.className = enabled
+                ? 'px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-black cursor-pointer transition flex items-center gap-1.5 bg-emerald-500 text-obsidian shadow'
+                : 'px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold cursor-pointer transition flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:text-white';
+            btn.innerHTML = enabled
+                ? '<i class="fa-solid fa-bell"></i><span>Notif. Forex: ON</span>'
+                : '<i class="fa-regular fa-bell-slash"></i><span>Notif. Forex: OFF</span>';
+        }
+
+        async function toggleForexNotifications() {
+            const next = !forexNotificationsEnabled();
+            try { localStorage.setItem(FOREX_NOTIFICATIONS_KEY, next ? '1' : '0'); } catch (e) {}
+            if (next) {
+                ensurePublicChatAudio();
+                if ('Notification' in window && Notification.permission === 'default') {
+                    try { await Notification.requestPermission(); } catch (e) {}
+                }
+                startForexBackgroundScanner();
+            }
+            updateForexNotificationsUi();
+            if (next) {
+                showForexToast('🔔 Notificações Forex ATIVADAS! Você receberá alertas no celular e no PC.');
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    dispatchForexNotification({
+                        pair: forexSystemState.mirrorPair || 'EUR/USD',
+                        side: 'COMPRA',
+                        entry: formatForexPrice(forexSystemState.mirrorPair || 'EUR/USD', 1.0845),
+                        stop: formatForexPrice(forexSystemState.mirrorPair || 'EUR/USD', 1.0820),
+                        tp1: formatForexPrice(forexSystemState.mirrorPair || 'EUR/USD', 1.0890),
+                        score: 86,
+                        title: '💱 SISTEMA FOREX • Notificações Ativadas ✅',
+                        tag: 'duo-forex-welcome'
+                    });
+                }
+            } else {
+                showForexToast('🔕 Notificações Forex DESATIVADAS.');
+            }
+        }
+
+        async function dispatchForexNotification(payload) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+            const pair = String(payload.pair || 'EUR/USD').trim();
+            const side = String(payload.side || 'COMPRA').trim().toUpperCase();
+            const isBuy = side === 'COMPRA';
+            const horario = typeof formatSignalHorarioBrt === 'function' ? formatSignalHorarioBrt() : new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            const title = payload.title || `${isBuy ? '🟢' : '🔴'} FOREX • ${pair} (${side})`;
+            const body = [
+                `PAR: ${pair} • ${side}`,
+                payload.entry ? `ENTRADA: ${payload.entry} | SL: ${payload.stop} | TP1: ${payload.tp1}` : `HORÁRIO: ${horario}`,
+                `${payload.score ? `Score ${payload.score}/100 • ` : ''}${horario}`
+            ].join('\n');
+
+            try {
+                if ('serviceWorker' in navigator) {
+                    const reg = await navigator.serviceWorker.ready;
+                    if (reg && typeof reg.showNotification === 'function') {
+                        await reg.showNotification(title, {
+                            body,
+                            icon: './duo-icon-512.png',
+                            badge: './duo-emblem.png',
+                            tag: payload.tag || `duo-forex-${pair.replace(/[^a-z0-9]/gi, '_')}-${side}`,
+                            renotify: true,
+                            vibrate: [180, 70, 220],
+                            actions: [{ action: 'open_forex', title: '💱 Abrir Sistema Forex' }],
+                            data: { url: './index.html?openForex=1', openForex: true, pair, side }
+                        });
+                        return true;
+                    }
+                    if (reg && reg.active) {
+                        reg.active.postMessage({
+                            type: 'DUO_SHOW_FOREX_NOTIFICATION',
+                            payload: { ...payload, pair, side, horario, title }
+                        });
+                        return true;
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const n = new Notification(title, { body, icon: './duo-icon-512.png', tag: payload.tag || 'duo-forex-alert' });
+                n.onclick = () => {
+                    try { window.focus(); } catch (e) {}
+                    try { openForexSystemModal(); } catch (e) {}
+                    try { n.close(); } catch (e) {}
+                };
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function testForexNotification() {
+            ensurePublicChatAudio();
+            if ('Notification' in window && Notification.permission === 'default') {
+                try { await Notification.requestPermission(); } catch (e) {}
+            }
+            const firstReady = Array.from(forexSystemState.signalsMap.values()).find(s => s && s.valid)
+                || Array.from(forexSystemState.signalsMap.values())[0]
+                || { pair: 'EUR/USD', direction: 'COMPRA', entry: 1.0845, stop: 1.0820, tp1: 1.0890, score: 85 };
+            const side = firstReady.direction === 'VENDA' ? 'VENDA' : 'COMPRA';
+            playWhatsappStyleChatChime();
+            try { if (navigator.vibrate) navigator.vibrate([160, 60, 200]); } catch (e) {}
+            const sent = await dispatchForexNotification({
+                pair: firstReady.pair,
+                side,
+                entry: formatForexPrice(firstReady.pair, firstReady.entry || firstReady.price),
+                stop: formatForexPrice(firstReady.pair, firstReady.stop || 1.082),
+                tp1: formatForexPrice(firstReady.pair, firstReady.tp1 || 1.089),
+                score: firstReady.score || 85,
+                tag: 'duo-forex-test-' + Date.now()
+            });
+            showForexToast(sent ? `🔔 Alerta Forex de teste enviado (${firstReady.pair})!` : '⚠️ Permita as notificações no navegador para receber fora do app.');
+        }
+
+        function populateForexPairSelect() {
+            const sel = document.getElementById('forexMirrorPairSelect');
+            if (!sel || sel.options.length > 0) return;
+            const all = FOREX_SYSTEM_PAIRS.map(p => p.pair).concat(FOREX_EXTRA_TV_PAIRS.map(p => p.pair));
+            sel.innerHTML = all.map(pair => `<option value="${escapeHtml(pair)}">${escapeHtml(pair)} • TradingView</option>`).join('');
+            sel.value = forexSystemState.mirrorPair;
+        }
+
+        function setForexMirrorPair(pair) {
+            if (!pair) return;
+            forexSystemState.mirrorPair = pair;
+            forexSystemState.gridMode = 'mirror';
+            const sel = document.getElementById('forexMirrorPairSelect');
+            if (sel) sel.value = pair;
+            updateForexModeBtnsUi();
+            renderForexMulticharts();
+            showForexToast(`🪞 TradingView espelhado em ${pair} (Macro & Micro)`);
+        }
+
+        function setForexGridMode(mode) {
+            forexSystemState.gridMode = mode === 'multi' ? 'multi' : 'mirror';
+            updateForexModeBtnsUi();
+            renderForexMulticharts();
+        }
+
+        function updateForexModeBtnsUi() {
+            const mBtn = document.getElementById('btnForexModeMirror');
+            const uBtn = document.getElementById('btnForexModeMulti');
+            if (mBtn) {
+                mBtn.className = 'px-2.5 py-1 rounded-md cursor-pointer ' + (
+                    forexSystemState.gridMode === 'mirror' ? 'bg-emerald-500 text-obsidian font-black' : 'text-slate-300 hover:text-white font-bold'
+                );
+            }
+            if (uBtn) {
+                uBtn.className = 'px-2.5 py-1 rounded-md cursor-pointer ' + (
+                    forexSystemState.gridMode === 'multi' ? 'bg-emerald-500 text-obsidian font-black' : 'text-slate-300 hover:text-white font-bold'
+                );
+            }
+        }
+
+        function setForexGridLayout(layout) {
+            forexSystemState.gridLayout = ['1x1', '2x2', '3x3', '4x4'].includes(layout) ? layout : '2x2';
+            document.querySelectorAll('.fx-grid-btn').forEach(btn => {
+                const active = btn.getAttribute('data-fx-grid') === forexSystemState.gridLayout;
+                btn.className = 'fx-grid-btn px-2 py-1 rounded cursor-pointer ' + (
+                    active ? 'bg-gold text-obsidian font-black' : 'text-slate-300 hover:text-white'
+                );
+            });
+            renderForexMulticharts();
+        }
+
+        function setForexSlotInterval(slotIdx, interval) {
+            forexSystemState.slotIntervals[slotIdx] = String(interval || '15');
+            renderForexMulticharts();
+        }
+
+        function setForexSlotPair(slotIdx, pair) {
+            forexSystemState.slotPairs[slotIdx] = pair;
+            if (forexSystemState.gridMode === 'mirror') {
+                forexSystemState.gridMode = 'multi';
+                updateForexModeBtnsUi();
+            }
+            renderForexMulticharts();
+        }
+
+        function renderForexMulticharts() {
+            const grid = document.getElementById('forexChartsGrid');
+            if (!grid || !forexSystemState.isOpen) return;
+
+            const layout = forexSystemState.gridLayout;
+            const count = layout === '1x1' ? 1 : (layout === '3x3' ? 9 : (layout === '4x4' ? 16 : 4));
+
+            if (layout === '1x1') {
+                grid.className = 'grid grid-cols-1 gap-2.5 min-h-[500px]';
+            } else if (layout === '3x3') {
+                grid.className = 'grid grid-cols-1 min-[560px]:grid-cols-2 lg:grid-cols-3 gap-2.5 min-h-[600px]';
+            } else if (layout === '4x4') {
+                grid.className = 'grid grid-cols-1 min-[560px]:grid-cols-2 xl:grid-cols-4 gap-2.5 min-h-[640px]';
+            } else {
+                grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-2.5 min-h-[540px]';
+            }
+
+            const minHCls = layout === '1x1' ? 'min-h-[470px]' : (layout === '4x4' ? 'min-h-[240px]' : 'min-h-[295px]');
+            const allPairs = FOREX_SYSTEM_PAIRS.map(p => p.pair).concat(FOREX_EXTRA_TV_PAIRS.map(p => p.pair));
+            const tfOptions = [
+                ['1', '1m'], ['5', '5m'], ['15', '15m'], ['30', '30m'],
+                ['60', '1h'], ['240', '4h'], ['D', '1D']
+            ];
+
+            grid.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const pair = forexSystemState.gridMode === 'mirror'
+                    ? forexSystemState.mirrorPair
+                    : (forexSystemState.slotPairs[i] || FOREX_MULTI_DEFAULTS[i % FOREX_MULTI_DEFAULTS.length]);
+                const iv = forexSystemState.slotIntervals[i] || FOREX_MIRROR_INTERVALS[i] || '15';
+                const tvSym = getForexTvSymbol(pair);
+                const sig = forexSystemState.signalsMap.get(pair);
+                const widgetId = `forex_tv_widget_${i}_${Date.now()}`;
+
+                const card = document.createElement('div');
+                card.className = `rounded-xl overflow-hidden flex flex-col bg-[#0a0f1a] border ${
+                    sig && sig.valid
+                        ? (sig.direction === 'COMPRA' ? 'border-emerald-400/55' : 'border-rose-400/55')
+                        : 'border-white/15'
+                } ${minHCls}`;
+
+                const badgeHtml = sig && sig.valid
+                    ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black ${sig.direction === 'COMPRA' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/45' : 'bg-rose-500/20 text-rose-300 border border-rose-400/45'}">${sig.direction} ${sig.score}%</span>`
+                    : `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-white/5 text-slate-400 border border-white/10">TV ESPELHADO</span>`;
+
+                card.innerHTML = `
+                    <div class="px-2.5 py-1.5 bg-[#0f1626] border-b border-white/10 flex items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-mono font-black text-emerald-200">#${i + 1}</span>
+                            <select onchange="setForexSlotPair(${i}, this.value)" aria-label="Par Forex janela ${i + 1}"
+                                    class="bg-transparent text-xs font-mono font-black text-white focus:outline-none cursor-pointer">
+                                ${allPairs.map(p => `<option value="${escapeHtml(p)}" class="bg-[#0b101b]" ${p === pair ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('')}
+                            </select>
+                            ${badgeHtml}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <select onchange="setForexSlotInterval(${i}, this.value)" aria-label="Timeframe janela ${i + 1}"
+                                    class="rounded bg-[#080d17] border border-gold/30 px-1.5 py-0.5 text-[10px] font-mono font-bold text-gold-light focus:outline-none cursor-pointer">
+                                ${tfOptions.map(([v, lbl]) => `<option value="${v}" class="bg-[#0b101b]" ${v === iv ? 'selected' : ''}>${lbl}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div id="${widgetId}" class="flex-1 w-full h-full min-h-[220px] bg-[#080c14]"></div>
+                `;
+                grid.appendChild(card);
+                createTradingViewWidget(widgetId, tvSym, iv, true);
+            }
+        }
+
+        function toggleForexBotsAuto() {
+            forexSystemState.botsAuto = !forexSystemState.botsAuto;
+            const btn = document.getElementById('btnForexBotsAutoToggle');
+            if (btn) {
+                btn.className = forexSystemState.botsAuto
+                    ? 'px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/55 text-emerald-200 text-[10px] sm:text-[11px] font-black cursor-pointer flex items-center gap-1.5'
+                    : 'px-2.5 py-1.5 rounded-xl bg-slate-800 border border-white/15 text-slate-300 text-[10px] sm:text-[11px] font-bold cursor-pointer flex items-center gap-1.5';
+                btn.innerHTML = forexSystemState.botsAuto
+                    ? '<i class="fa-solid fa-robot"></i><span>Bots Auto: ON</span>'
+                    : '<i class="fa-solid fa-pause"></i><span>Bots Auto: PAUSADO</span>';
+            }
+            showForexToast(forexSystemState.botsAuto ? '🤖 Bots Forex automatizados ATIVADOS.' : '⏸️ Bots Forex pausados.');
+        }
+
+        function toggleForexRightPanel(forceVal) {
+            const panel = document.getElementById('forexRightSignalsPanel');
+            if (!panel) return;
+            forexSystemState.rightPanelOpenMobile = typeof forceVal === 'boolean'
+                ? forceVal
+                : panel.classList.contains('hidden');
+            if (forexSystemState.rightPanelOpenMobile) {
+                panel.classList.remove('hidden');
+                panel.classList.add('flex');
+            } else {
+                panel.classList.add('hidden');
+                panel.classList.remove('flex');
+            }
+        }
+
+        function setForexSignalsFilter(mode) {
+            forexSystemState.signalsFilter = mode === 'ready' ? 'ready' : 'all';
+            const btnAll = document.getElementById('forexFilter-all');
+            const btnReady = document.getElementById('forexFilter-ready');
+            if (btnAll) {
+                btnAll.className = 'py-1.5 px-2 rounded-lg cursor-pointer ' + (
+                    forexSystemState.signalsFilter === 'all' ? 'bg-gold text-obsidian font-black' : 'bg-white/5 border border-white/10 text-slate-300 font-bold'
+                );
+            }
+            if (btnReady) {
+                btnReady.className = 'py-1.5 px-2 rounded-lg cursor-pointer ' + (
+                    forexSystemState.signalsFilter === 'ready' ? 'bg-emerald-500 text-obsidian font-black' : 'bg-white/5 border border-white/10 text-slate-300 font-bold'
+                );
+            }
+            renderForexRightSignalsList();
+        }
+
+        function renderForexBotsRibbon() {
+            const ribbon = document.getElementById('forexBotsRibbon');
+            if (!ribbon) return;
+            ribbon.innerHTML = FOREX_SYSTEM_PAIRS.map(meta => {
+                const sig = forexSystemState.signalsMap.get(meta.pair);
+                const isReady = sig && sig.valid;
+                const isBuy = sig && sig.direction === 'COMPRA';
+                const activeMirror = forexSystemState.gridMode === 'mirror' && forexSystemState.mirrorPair === meta.pair;
+                const cls = activeMirror
+                    ? 'border-gold bg-gold/15'
+                    : (isReady
+                        ? (isBuy ? 'border-emerald-400/55 bg-emerald-500/10' : 'border-rose-400/55 bg-rose-500/10')
+                        : 'border-white/10 bg-[#0d1322]');
+                const tagCls = isReady
+                    ? (isBuy ? 'text-emerald-300' : 'text-rose-300')
+                    : 'text-amber-200';
+                return `
+                    <button type="button" onclick="setForexMirrorPair('${escapeHtml(meta.pair)}')"
+                            class="shrink-0 rounded-xl border px-2.5 py-1.5 text-left cursor-pointer transition hover:border-gold/70 ${cls}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-black text-white">${escapeHtml(meta.pair)}</span>
+                            <span class="text-[9px] font-mono font-black ${tagCls}">${isReady ? sig.direction : 'SCAN'}</span>
+                        </div>
+                        <div class="text-[9px] font-mono text-slate-400 flex items-center gap-1.5 mt-0.5">
+                            <span>${escapeHtml(meta.bot)}</span>
+                            <span>•</span>
+                            <b class="text-slate-200">${sig ? escapeHtml(formatForexPrice(meta.pair, sig.price)) : '—'}</b>
+                        </div>
+                    </button>`;
+            }).join('');
+        }
+
+        function renderForexRightSignalsList() {
+            const listEl = document.getElementById('forexRightSignalsList');
+            const records = FOREX_SYSTEM_PAIRS.map(meta => ({
+                meta,
+                sig: forexSystemState.signalsMap.get(meta.pair) || {
+                    pair: meta.pair,
+                    bot: meta.bot,
+                    direction: 'AGUARDAR',
+                    valid: false,
+                    score: 56,
+                    price: meta.base,
+                    entry: meta.base,
+                    stop: 0,
+                    tp1: 0,
+                    tp2: 0,
+                    reason: `Monitorando liquidez ${meta.session}`,
+                    time: '--:--'
+                }
+            }));
+
+            const readyCount = records.filter(x => x.sig.valid).length;
+            const badge = document.getElementById('forexReadyCountBadge');
+            if (badge) badge.textContent = String(readyCount);
+            const pill = document.getElementById('forexRightReadyPill');
+            if (pill) {
+                pill.textContent = readyCount + (readyCount === 1 ? ' pronto' : ' prontos');
+                pill.className = 'px-2 py-0.5 rounded-full border text-[10px] font-mono font-black shrink-0 ' + (
+                    readyCount > 0 ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+                );
+            }
+            const btnAll = document.getElementById('forexFilter-all');
+            if (btnAll) btnAll.textContent = `Todos (${records.length})`;
+            const btnReady = document.getElementById('forexFilter-ready');
+            if (btnReady) btnReady.textContent = `Prontos (${readyCount})`;
+
+            if (!listEl) return;
+
+            const q = String(document.getElementById('forexSignalsSearchInput')?.value || '').trim().toLowerCase();
+            const sorted = [...records].sort((a, b) => (Number(b.sig.valid) - Number(a.sig.valid)) || ((b.sig.score || 0) - (a.sig.score || 0)));
+            const filtered = sorted.filter(x => {
+                if (forexSystemState.signalsFilter === 'ready' && !x.sig.valid) return false;
+                if (!q) return true;
+                return x.meta.pair.toLowerCase().includes(q) || x.meta.bot.toLowerCase().includes(q) || (x.sig.reason || '').toLowerCase().includes(q);
+            });
+
+            if (!filtered.length) {
+                listEl.innerHTML = `
+                    <div class="rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 text-center space-y-2">
+                        <div class="text-xs font-black text-amber-200">Nenhum sinal Forex neste filtro</div>
+                        <p class="text-[11px] text-slate-300">Os 8 bots Forex continuam analisando todos os pares simultaneamente.</p>
+                        <button type="button" onclick="setForexSignalsFilter('all')" class="px-3 py-1 rounded-lg bg-white/10 text-[10px] font-bold text-white cursor-pointer">Mostrar todos os pares</button>
+                    </div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(({ meta, sig }) => {
+                const isReady = sig.valid;
+                const isBuy = sig.direction === 'COMPRA';
+                const cardCls = isReady
+                    ? (isBuy ? 'border-emerald-400/55 bg-emerald-500/[0.08]' : 'border-rose-400/55 bg-rose-500/[0.08]')
+                    : 'border-white/10 bg-[#0d1322]';
+                const badgeCls = isReady
+                    ? (isBuy ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200' : 'bg-rose-500/25 border-rose-400/60 text-rose-200')
+                    : 'bg-amber-500/15 border-amber-400/35 text-amber-200';
+
+                return `
+                    <article class="rounded-xl border p-2.5 space-y-2 transition hover:border-gold/55 ${cardCls}">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-black text-white">${escapeHtml(meta.pair)}</span>
+                                    <span class="text-[9px] font-mono text-emerald-300/90">${escapeHtml(meta.bot)}</span>
+                                </div>
+                                <div class="text-[9px] font-mono text-slate-400">${escapeHtml(meta.session)} • ${escapeHtml(sig.time || '--:--')}</div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-md border text-[9px] font-mono font-black shrink-0 ${badgeCls}">
+                                ${isReady ? `PRONTO • ${sig.direction}` : `SCAN • ${sig.score || 0}%`}
+                            </span>
+                        </div>
+
+                        ${isReady ? `
+                            <div class="grid grid-cols-3 gap-1 text-[10px] font-mono bg-black/35 rounded-lg p-1.5 border border-white/5">
+                                <div><span class="text-slate-400 block text-[8px]">ENTRADA</span><b class="text-white">${escapeHtml(formatForexPrice(meta.pair, sig.entry))}</b></div>
+                                <div><span class="text-slate-400 block text-[8px]">STOP LOSS</span><b class="text-rose-300">${escapeHtml(formatForexPrice(meta.pair, sig.stop))}</b></div>
+                                <div><span class="text-slate-400 block text-[8px]">ALVO TP1</span><b class="text-emerald-300">${escapeHtml(formatForexPrice(meta.pair, sig.tp1))}</b></div>
+                            </div>
+                        ` : `
+                            <div class="flex items-center justify-between text-[10px] font-mono text-slate-300 bg-black/25 rounded-lg px-2 py-1">
+                                <span>Cotação: <b class="text-white">${escapeHtml(formatForexPrice(meta.pair, sig.price))}</b></span>
+                                <span class="text-gold-light">Score ${sig.score || 0}/100</span>
+                            </div>
+                        `}
+
+                        <p class="text-[10px] text-slate-300 leading-snug line-clamp-2">${escapeHtml(sig.reason)}</p>
+
+                        <div class="flex items-center justify-between gap-1.5 pt-0.5">
+                            <span class="text-[9px] font-mono text-gold-light">Score ${sig.score || 0}/100</span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="setForexMirrorPair('${escapeHtml(meta.pair)}')"
+                                        class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/45 text-[9px] font-black text-emerald-200 cursor-pointer">
+                                    🪞 Espelhar TV
+                                </button>
+                                <button type="button" onclick="sendForexSignalToChat('${escapeHtml(meta.pair)}')"
+                                        class="px-2 py-1 rounded-lg bg-gold/20 hover:bg-gold/35 border border-gold/45 text-[9px] font-black text-gold-light cursor-pointer">
+                                    📡 Chat
+                                </button>
+                            </div>
+                        </div>
+                    </article>`;
+            }).join('');
+        }
+
+        function sendForexSignalToChat(pair) {
+            const sig = forexSystemState.signalsMap.get(pair);
+            if (!sig) return;
+            const side = sig.direction === 'COMPRA' || sig.direction === 'VENDA' ? sig.direction : 'AGUARDAR';
+            if (typeof publishAiOrderToSignalChat === 'function') {
+                publishAiOrderToSignalChat({
+                    symbol: pair,
+                    side,
+                    timeframe: 'M15',
+                    score: sig.score || 76,
+                    detail: `SISTEMA FOREX (${sig.bot}) • Ent ${formatForexPrice(pair, sig.entry || sig.price)} • SL ${formatForexPrice(pair, sig.stop)} • TP1 ${formatForexPrice(pair, sig.tp1)} • ${sig.reason}`
+                });
+            }
+            showForexToast(`📡 Sinal ${pair} (${side}) enviado para o Chat!`);
+        }
+
+        async function runForexBotsParallelScan(force = false) {
+            if (!forexSystemState.botsAuto && !force) return;
+            const now = Date.now();
+            if (!force && now - forexSystemState.lastScanAt < 18000) return;
+            forexSystemState.lastScanAt = now;
+
+            const infoEl = document.getElementById('forexRightScanInfo');
+            if (infoEl) infoEl.textContent = 'Bots Forex analisando os 8 pares em paralelo...';
+
+            let eurAnalysis = null;
+            let rates = {};
+
+            await Promise.allSettled([
+                (async () => {
+                    if (typeof analyzeAsset === 'function') {
+                        try {
+                            eurAnalysis = await analyzeAsset({ asset: 'EUR/USD', product: 'EUR-USD', reference: 'Euro / Dólar (EUR/USD)' });
+                        } catch (e) {}
+                    }
+                })(),
+                (async () => {
+                    try {
+                        const resp = await fetch('https://open.er-api.com/v6/latest/USD');
+                        if (resp.ok) {
+                            const data = await resp.json();
+                            if (data && data.rates) rates = data.rates;
+                        }
+                    } catch (e) {}
+                })()
+            ]);
+
+            const eurPrice = rates.EUR ? (1 / rates.EUR) : (eurAnalysis?.price || 1.0845);
+            const gbpPrice = rates.GBP ? (1 / rates.GBP) : 1.2690;
+            const jpyPrice = rates.JPY || 151.40;
+            const audPrice = rates.AUD ? (1 / rates.AUD) : 0.6540;
+            const cadPrice = rates.CAD || 1.3890;
+            const chfPrice = rates.CHF || 0.8820;
+
+            const spotByPair = {
+                'EUR/USD': eurAnalysis && eurAnalysis.price ? Number(eurAnalysis.price) : eurPrice,
+                'GBP/USD': gbpPrice,
+                'USD/JPY': jpyPrice,
+                'EUR/JPY': eurPrice * jpyPrice,
+                'GBP/JPY': gbpPrice * jpyPrice,
+                'AUD/USD': audPrice,
+                'USD/CAD': cadPrice,
+                'USD/CHF': chfPrice
+            };
+
+            const eurDir = eurAnalysis && (eurAnalysis.side === 'COMPRA' || eurAnalysis.side === 'VENDA') ? eurAnalysis.side : null;
+            const eurScore = Number(eurAnalysis?.score || 0);
+            const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const bucket15m = Math.floor(Date.now() / (15 * 60 * 1000));
+
+            for (const meta of FOREX_SYSTEM_PAIRS) {
+                const price = Number(spotByPair[meta.pair] || meta.base);
+                const hist = forexSystemState.rateHistory.get(meta.pair) || [];
+                hist.push(price);
+                if (hist.length > 20) hist.shift();
+                forexSystemState.rateHistory.set(meta.pair, hist);
+
+                const prev = hist.length >= 2 ? hist[0] : price;
+                const deltaPips = (price - prev) / meta.pip;
+
+                let direction = 'AGUARDAR';
+                let score = 61;
+                let reason = `Aguardando rompimento de liquidez (${meta.session})`;
+
+                if (meta.pair === 'EUR/USD' && eurAnalysis) {
+                    direction = eurDir || 'AGUARDAR';
+                    score = eurScore || 64;
+                    reason = eurAnalysis.reason || reason;
+                } else {
+                    const usdInverse = meta.pair.startsWith('USD/');
+                    if (eurDir) {
+                        if (meta.pair === 'GBP/USD' || meta.pair === 'AUD/USD') {
+                            direction = eurDir;
+                            score = Math.max(74, Math.min(89, eurScore - 2));
+                            reason = `Fluxo DXY + Correlação positiva EUR/USD (${deltaPips >= 0 ? '+' : ''}${deltaPips.toFixed(1)} pips)`;
+                        } else if (usdInverse && (meta.pair === 'USD/CHF' || meta.pair === 'USD/CAD')) {
+                            direction = eurDir === 'COMPRA' ? 'VENDA' : 'COMPRA';
+                            score = Math.max(74, Math.min(88, eurScore - 3));
+                            reason = `Pressão USD inversa ao fluxo institucional (${deltaPips >= 0 ? '+' : ''}${deltaPips.toFixed(1)} pips)`;
+                        } else if (meta.pair.endsWith('/JPY') && Math.abs(deltaPips) >= 1.2) {
+                            direction = deltaPips > 0 ? 'COMPRA' : 'VENDA';
+                            score = Math.min(86, 75 + Math.round(Math.min(10, Math.abs(deltaPips))));
+                            reason = `Momentum de sessão Yen (${deltaPips > 0 ? '+' : ''}${deltaPips.toFixed(1)} pips)`;
+                        } else if (meta.pair === 'EUR/JPY' || meta.pair === 'GBP/JPY') {
+                            direction = eurDir;
+                            score = Math.max(73, Math.min(85, eurScore - 4));
+                            reason = `Cross ${meta.pair} alinhado à tendência macro H1/M15`;
+                        }
+                    } else if (Math.abs(deltaPips) >= 2.0) {
+                        direction = deltaPips > 0 ? 'COMPRA' : 'VENDA';
+                        score = Math.min(84, 74 + Math.round(Math.min(8, Math.abs(deltaPips))));
+                        reason = `Rompimento micro de pips (${deltaPips > 0 ? '+' : ''}${deltaPips.toFixed(1)} pips)`;
+                    }
+                }
+
+                const valid = direction === 'COMPRA' || direction === 'VENDA';
+                const slDist = meta.pip * 22;
+                const tp1Dist = meta.pip * 36;
+                const tp2Dist = meta.pip * 62;
+                const entry = price;
+                const stop = direction === 'COMPRA' ? (entry - slDist) : (entry + slDist);
+                const tp1 = direction === 'COMPRA' ? (entry + tp1Dist) : (entry - tp1Dist);
+                const tp2 = direction === 'COMPRA' ? (entry + tp2Dist) : (entry - tp2Dist);
+
+                const record = {
+                    pair: meta.pair,
+                    bot: meta.bot,
+                    direction,
+                    valid,
+                    score,
+                    price,
+                    entry,
+                    stop,
+                    tp1,
+                    tp2,
+                    reason,
+                    time: nowStr
+                };
+                forexSystemState.signalsMap.set(meta.pair, record);
+
+                if (valid && forexNotificationsEnabled()) {
+                    const dedupKey = `${meta.pair}|${direction}|${bucket15m}`;
+                    if (!forexSystemState.notifiedKeys.has(dedupKey)) {
+                        forexSystemState.notifiedKeys.set(dedupKey, Date.now());
+                        playWhatsappStyleChatChime();
+                        try { if (navigator.vibrate) navigator.vibrate([160, 60, 200]); } catch (e) {}
+                        dispatchForexNotification({
+                            pair: meta.pair,
+                            side: direction,
+                            entry: formatForexPrice(meta.pair, entry),
+                            stop: formatForexPrice(meta.pair, stop),
+                            tp1: formatForexPrice(meta.pair, tp1),
+                            score,
+                            tag: `duo-forex-${dedupKey}`
+                        });
+                    }
+                }
+            }
+
+            if (infoEl) infoEl.textContent = `8/8 pares Forex varridos • ${nowStr}`;
+            const statusBadge = document.getElementById('forexScanStatusBadge');
+            const readyCount = Array.from(forexSystemState.signalsMap.values()).filter(x => x.valid).length;
+            if (statusBadge) statusBadge.textContent = `${readyCount} sinais prontos • ${nowStr}`;
+
+            renderForexBotsRibbon();
+            renderForexRightSignalsList();
+        }
+
+        function forceForexBotsScan() {
+            showForexToast('⚡ Bots Forex escaneando todos os pares em paralelo...');
+            runForexBotsParallelScan(true);
+        }
+
+        function startForexBackgroundScanner() {
+            if (forexSystemState.scanLoopId) return;
+            forexSystemState.scanLoopId = setInterval(() => {
+                if (forexSystemState.isOpen || forexNotificationsEnabled()) {
+                    runForexBotsParallelScan(false);
+                }
+            }, 30000);
+        }
+
+        function openForexSystemModal() {
+            const modal = document.getElementById('forexSystemModal');
+            if (!modal) return;
+            document.body?.classList?.add('forex-system-open');
+            modal.classList.remove('hidden');
+            forexSystemState.isOpen = true;
+            populateForexPairSelect();
+            updateForexNotificationsUi();
+            updateForexModeBtnsUi();
+            renderForexBotsRibbon();
+            renderForexRightSignalsList();
+            renderForexMulticharts();
+            startForexBackgroundScanner();
+            runForexBotsParallelScan(true);
+        }
+
+        function closeForexSystemModal() {
+            const modal = document.getElementById('forexSystemModal');
+            if (!modal) return;
+            forexSystemState.isOpen = false;
+            document.body?.classList?.remove('forex-system-open');
+            modal.classList.add('hidden');
+        }
 
         // =====================================================================
         // INICIALIZAÇÃO
@@ -12840,7 +13840,34 @@
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+            navigator.serviceWorker.addEventListener('message', (event) => {
+                if (event.data && event.data.type === 'DUO_OPEN_PUBLIC_CHAT') {
+                    togglePublicChat(true);
+                } else if (event.data && event.data.type === 'DUO_OPEN_FOREX_SYSTEM') {
+                    openForexSystemModal();
+                }
+            });
         }
+        window.addEventListener('focus', () => {
+            const panel = document.getElementById('publicChatPanel');
+            if (panel && !panel.classList.contains('hidden')) {
+                publicChatUnread = 0;
+                syncPublicChatUnread();
+            }
+        });
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                if (typeof forexNotificationsEnabled === 'function' && forexNotificationsEnabled()) {
+                    startForexBackgroundScanner();
+                }
+                const params = new URLSearchParams(window.location.search || '');
+                if (params.get('openChat') === '1') {
+                    setTimeout(() => togglePublicChat(true), 450);
+                } else if (params.get('openForex') === '1') {
+                    setTimeout(() => openForexSystemModal(), 450);
+                }
+            } catch (e) {}
+        });
         (function () {
             const btn = document.getElementById('installAppBtn');
             let deferredPrompt = null;
