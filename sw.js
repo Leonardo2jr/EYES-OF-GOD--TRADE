@@ -1,4 +1,4 @@
-const CACHE = 'duo-trader-v44';
+const CACHE = 'duo-trader-v45';
 const NOTIFY_ASSETS_CACHE = 'duo-trader-notify-assets';
 const NOTIFY_PREFS_CACHE = 'duo-trader-notify-prefs';
 const PREFS_KEY = './duo-alerts-prefs.json';
@@ -45,10 +45,37 @@ self.addEventListener('fetch', (event) => {
     }
   } catch (e) {}
 
+  const reqUrl = event.request.url;
+  const isStaticAsset = /\.(?:png|jpg|jpeg|webp|svg|woff2?|css|webmanifest)(\?.*)?$/i.test(reqUrl) ||
+    reqUrl.includes('cdn.tailwindcss.com') ||
+    reqUrl.includes('cdnjs.cloudflare.com') ||
+    reqUrl.includes('unpkg.com/peerjs') ||
+    reqUrl.includes('fonts.googleapis.com') ||
+    reqUrl.includes('fonts.gstatic.com') ||
+    reqUrl.includes('s3.tradingview.com/tv.js');
+
+  if (isStaticAsset) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        const netFetch = fetch(event.request).then((response) => {
+          if (response && (response.ok || response.type === 'opaque')) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          }
+          return response;
+        }).catch(() => cached);
+        return cached || netFetch;
+      })
+    );
+    return;
+  }
+
   event.respondWith(
     fetch(event.request).then((response) => {
-      const copy = response.clone();
-      caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
+      if (response && response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
+      }
       return response;
     }).catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
   );
