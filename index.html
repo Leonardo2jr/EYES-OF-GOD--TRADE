@@ -380,6 +380,34 @@
             0% { transform: scale(.94); opacity: .9; }
             100% { transform: scale(1.22); opacity: 0; }
         }
+        /* Bloqueio total da tela principal enquanto estiver na tela de login */
+        body:not(.duo-site-entered) #protectedAppRoot,
+        body:not(.duo-site-entered) #mobileBottomNav,
+        body:not(.duo-site-entered) #aulasFab,
+        body:not(.duo-site-entered) #publicChatFab,
+        body:not(.duo-site-entered) #publicChatPanel {
+            display: none !important;
+        }
+        .duo-quick-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.38rem;
+            padding: 0.42rem 0.78rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(15, 20, 32, 0.9);
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+        }
+        .duo-quick-pill:hover {
+            border-color: rgba(212, 175, 55, 0.65);
+            color: #f3e5ab;
+            background: rgba(212, 175, 55, 0.12);
+        }
         /* ===== Sala 3D BOTS AO VIVO (exclusiva ao clicar no botão) ===== */
         body.bots-room-open #installAppBtn,
         body.bots-room-open #aulasFab,
@@ -898,7 +926,7 @@
     <!-- APLICAÇÃO PRINCIPAL (LOGIN OBRIGATÓRIO: TESTE 7 DIAS, ASSINANTE, ADM) -->
     <!-- ===================================================================== -->
     <!-- Tela inicial: Login Teste 7 Dias (E-mail e Senha) / Assinante / ADM -->
-    <div id="admEntryGate" class="fixed inset-0 z-[120] bg-black/92 flex items-center justify-center p-3">
+    <div id="admEntryGate" class="fixed inset-0 z-[120] bg-[#05060b] flex items-center justify-center p-3">
         <div class="relative w-full max-w-lg max-h-[96dvh] overflow-y-auto rounded-3xl bg-[#0a0a0f] border border-gold/45 shadow-2xl">
             <button type="button" id="gateCloseIfEnteredBtn" onclick="closeGateIfEntered()" aria-label="Voltar ao portal"
                     class="hidden absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-[#1a1a24] hover:bg-[#262635] border border-white/15 text-white text-base font-black items-center justify-center cursor-pointer transition">
@@ -1165,7 +1193,7 @@
             <!-- Header Principal DUO TRADER -->
             <header class="duo-tech-header relative sm:sticky sm:top-0 z-40 px-2.5 sm:px-5 py-2.5">
                 <!-- Barra Cronômetro de Acesso Gratuito 7 Dias -->
-                <div id="trial30TopBar" class="hidden max-w-[1560px] mx-auto mb-2 rounded-xl border border-emerald-400/40 bg-[#0d1c16]/95 px-3 py-1.5 flex-wrap items-center justify-between gap-2 text-xs shadow-lg">
+                <div id="trial30TopBar" class="hidden max-w-[1680px] mx-auto mb-2 rounded-xl border border-emerald-400/40 bg-[#0d1c16]/95 px-3 py-1.5 flex-wrap items-center justify-between gap-2 text-xs shadow-lg">
                     <div class="flex items-center gap-2 min-w-0 flex-wrap">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot shrink-0"></span>
                         <span class="font-black uppercase tracking-wider text-emerald-300 text-[10px] sm:text-xs">Acesso gratuito 7 dias</span>
@@ -1185,24 +1213,24 @@
                         </button>
                     </div>
                 </div>
-                <div class="max-w-[1560px] mx-auto flex flex-col items-stretch gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-                    <!-- Esquerda: Emblema 3D + DUO TRADER + Pill + Status Online -->
+                <div class="max-w-[1680px] mx-auto flex flex-col items-stretch gap-2.5 xl:flex-row xl:items-center xl:justify-between">
+                    <!-- Esquerda: Emblema 3D + DUO TRADER + SISTEMA FOREX + Status Online -->
                     <div class="flex items-center gap-3 min-w-0">
                         <span class="duo-logo-emblem shrink-0" aria-hidden="true"><img src="duo-emblem.png" alt="DUO TRADER" width="36" height="45" loading="eager" decoding="async"></span>
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="duo-brand-title text-lg sm:text-[1.4rem] leading-none">DUO TRADER</span>
+                                <span class="duo-brand-title text-lg sm:text-[1.45rem] leading-none">DUO TRADER</span>
                                 <button type="button" id="btnOpenForexSystemModal" onclick="openForexSystemModal()"
                                         class="duo-tech-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/55 text-emerald-200 text-[10px] sm:text-xs font-black uppercase tracking-wider cursor-pointer transition shadow-sm">
                                     <i class="fa-solid fa-earth-americas text-emerald-300 text-xs"></i>
                                     <span>SISTEMA FOREX</span>
                                 </button>
-                                <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-[9px] font-mono font-bold tracking-[0.14em] text-cyan-200/90 uppercase">
+                                <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-[9px] font-mono font-bold tracking-[0.14em] text-cyan-200/90 uppercase">
                                     INFORMAR • ANALISAR • OPERAR • EVOLUIR
                                 </span>
                             </div>
                             <div class="flex flex-wrap items-center gap-2 mt-1">
-                                <p class="duo-brand-sub text-[9px] sm:text-[10px] font-mono truncate">SEU PORTAL COMPLETO DE MERCADO</p>
+                                <p class="duo-brand-sub text-[9px] sm:text-[10px] font-mono truncate">TERMINAL INSTITUCIONAL DE MERCADO</p>
                                 <span id="llSessionBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono text-emerald-300">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
                                     <span id="llSessionUserText">Online</span>
@@ -1220,7 +1248,7 @@
                     </div>
 
                     <!-- Direita: Botões Pill Executivos -->
-                    <div class="grid grid-cols-2 gap-1.5 md:flex md:flex-wrap md:items-center md:gap-2">
+                    <div class="grid grid-cols-3 gap-1.5 md:flex md:flex-wrap md:items-center md:gap-2">
                         <button type="button" onclick="openGerenciamentoModal()"
                                 class="duo-tech-btn hidden md:flex px-3.5 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-slate-100 border border-gold/30 text-[11px] sm:text-xs font-extrabold items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
                             <i class="fa-solid fa-table-cells text-gold text-xs"></i>
@@ -1235,9 +1263,9 @@
                         </button>
 
                         <button type="button" id="btnLivePortal" onclick="openBotsLiveRoom()"
-                                class="duo-tech-btn duo-tech-btn-cyan px-3.5 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
+                                class="duo-tech-btn duo-tech-btn-cyan px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
                             <i class="fa-solid fa-robot text-cyan-300 animate-pulse text-xs"></i>
-                            <span>BOTS AO VIVO</span>
+                            <span class="truncate">BOTS AO VIVO</span>
                         </button>
 
                         <button type="button" id="btnSubscribersAdmOnly" onclick="openSubscribersPanel()"
@@ -1247,25 +1275,105 @@
                         </button>
 
                         <button type="button" id="btnEbooksPortal" onclick="openEbooksModal()"
-                                class="duo-tech-btn px-3.5 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-emerald-300 border border-emerald-400/45 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
+                                class="duo-tech-btn px-3 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-emerald-300 border border-emerald-400/45 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
                             <i class="fa-solid fa-book-open text-xs"></i>
                             <span>E-books</span>
                         </button>
 
                         <button type="button" onclick="openIaXauUsdPortal()"
-                                class="duo-tech-btn duo-tech-btn-gold px-4 py-1.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] hover:brightness-110 text-obsidian text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition shadow min-h-[40px]">
+                                class="duo-tech-btn duo-tech-btn-gold px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] hover:brightness-110 text-obsidian text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition shadow min-h-[40px]">
                             <i class="fa-solid fa-bolt text-xs"></i>
                             <span>ia xauusd</span>
                         </button>
                     </div>
                 </div>
+
+                <!-- Sub-barra Institucional de Acesso Rápido (PC & Mobile) -->
+                <nav id="duoQuickAccessNav" aria-label="Navegação rápida do portal" class="max-w-[1680px] mx-auto mt-2 pt-2 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                    <button type="button" onclick="jumpToPortalSection('signalsCommandGrid', null, 'sinais')" class="duo-quick-pill">
+                        <i class="fa-solid fa-bolt text-gold"></i><span>Sinais ao Vivo</span>
+                    </button>
+                    <button type="button" onclick="openForexSystemModal()" class="duo-quick-pill">
+                        <i class="fa-solid fa-earth-americas text-emerald-300"></i><span>Sistema Forex</span>
+                    </button>
+                    <button type="button" onclick="openBotsLiveRoom()" class="duo-quick-pill">
+                        <i class="fa-solid fa-robot text-cyan-300"></i><span>Bots ao Vivo</span>
+                    </button>
+                    <button type="button" onclick="jumpToPortalSection('llMultiChartMain', null, 'graficos')" class="duo-quick-pill">
+                        <i class="fa-solid fa-chart-candlestick text-gold-light"></i><span>Multigráficos</span>
+                    </button>
+                    <button type="button" onclick="openDuoMirrorModal()" class="duo-quick-pill">
+                        <i class="fa-solid fa-clone text-cyan-300"></i><span>Espelhar</span>
+                    </button>
+                    <button type="button" onclick="jumpToPortalSection('duoCentral', 'agenda', 'central')" class="duo-quick-pill">
+                        <i class="fa-solid fa-calendar-day text-amber-300"></i><span>Agenda</span>
+                    </button>
+                    <button type="button" onclick="jumpToPortalSection('duoCentral', 'calendar', 'central')" class="duo-quick-pill">
+                        <i class="fa-solid fa-newspaper text-sky-300"></i><span>Calendário</span>
+                    </button>
+                    <button type="button" onclick="jumpToPortalSection('duoCentral', 'calc', 'central')" class="duo-quick-pill">
+                        <i class="fa-solid fa-calculator text-emerald-300"></i><span>Calculadora</span>
+                    </button>
+                    <button type="button" onclick="jumpToPortalSection('duoCentral', 'alerts', 'central')" class="duo-quick-pill">
+                        <i class="fa-solid fa-bell text-gold"></i><span>Alertas Celular</span>
+                    </button>
+                    <button type="button" onclick="jumpToPortalSection('signalResultsCard', null, 'sinais')" class="duo-quick-pill">
+                        <i class="fa-solid fa-trophy text-amber-300"></i><span>Resultados</span>
+                    </button>
+                </nav>
             </header>
 
-            <!-- Faixa Superior Executiva: Sinais da Lud (Laterais) + Hero Deck Central -->
-            <section class="px-2 sm:px-3.5 pt-2.5 max-w-[1900px] mx-auto w-full">
-                <div data-mobile-section="sinais" class="grid grid-cols-1 md:grid-cols-2 min-[1440px]:grid-cols-[248px_minmax(0,1fr)_248px] min-[1680px]:grid-cols-[280px_minmax(0,1fr)_280px] items-stretch gap-2.5 sm:gap-3">
-                    <!-- PAINEL LATERAL ESQUERDO DA LUD -->
-                    <aside id="ludLeftSignalPanel" class="order-2 min-[1440px]:order-1 duo-signal-deck-card rounded-2xl p-3 flex flex-col justify-between gap-2.5 min-w-0 border border-gold/30">
+            <!-- Faixa Superior Executiva: Hero Institucional + Grade Simétrica de 4 Painéis de Sinais -->
+            <section class="px-2.5 sm:px-5 pt-3 max-w-[1680px] mx-auto w-full space-y-3">
+                <!-- Banner Institucional Compacto (PC: Horizontal | Mobile: Centralizado) -->
+                <div data-mobile-section="sinais" class="hero-banner-bg duo-hero-tech rounded-2xl px-4 py-3 sm:px-6 sm:py-4 shadow-2xl border border-gold/30">
+                    <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+                        <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left min-w-0">
+                            <div class="duo-logo-3d-stage shrink-0" data-duo-3d-tilt>
+                                <div class="duo-logo-3d-aura" aria-hidden="true"></div>
+                                <div class="duo-logo-3d-card">
+                                    <img src="duo-logo.png" alt="DUO TRADER — Informar • Analisar • Operar • Evoluir • Seu Portal Completo de Mercado" class="duo-logo-3d-img duo-logo-3d-hero-img max-h-[115px] sm:max-h-[130px] w-auto" width="671" height="616" loading="eager" decoding="async">
+                                </div>
+                            </div>
+                            <div class="min-w-0 space-y-1.5">
+                                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-gold/15 border border-gold/35 text-[10px] font-mono font-black uppercase tracking-widest text-gold-light">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span> Portal Institucional Ao Vivo
+                                </div>
+                                <h1 class="text-base sm:text-xl font-black text-white leading-tight">
+                                    Sinais Manuais, IA Técnica e Terminal Multigráfico em Tempo Real
+                                </h1>
+                                <p class="text-[11px] sm:text-xs text-slate-300">
+                                    Seu portal completo de mercado • <span class="italic text-gold-light font-semibold">Juntos pelo seu crescimento no Trading!</span>
+                                </p>
+                                <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-[8px] sm:text-[9px] font-mono text-gold-light/95">
+                                    <span class="duo-hero-chip inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-gold"></i> CONTEÚDO DE QUALIDADE</span>
+                                    <span class="duo-hero-chip inline-flex items-center gap-1.5"><i class="fa-solid fa-bolt text-gold"></i> ATUALIZAÇÃO EM TEMPO REAL</span>
+                                    <span class="duo-hero-chip inline-flex items-center gap-1.5"><i class="fa-solid fa-handshake-angle text-gold"></i> SUPORTE ESPECIALIZADO</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap lg:grid lg:grid-cols-2 gap-2 w-full lg:w-[330px] shrink-0">
+                            <button type="button" onclick="openIaXauUsdPortal()" class="min-h-[42px] px-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-[11px] font-black uppercase tracking-wide flex items-center justify-center gap-1.5 cursor-pointer hover:brightness-110 transition shadow">
+                                <i class="fa-solid fa-bolt"></i><span>IA XAU/USD</span>
+                            </button>
+                            <button type="button" onclick="openForexSystemModal()" class="min-h-[42px] px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[11px] font-black uppercase tracking-wide flex items-center justify-center gap-1.5 cursor-pointer transition">
+                                <i class="fa-solid fa-earth-americas"></i><span>SISTEMA FOREX</span>
+                            </button>
+                            <button type="button" onclick="openBotsLiveRoom()" class="min-h-[42px] px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/45 text-cyan-200 text-[11px] font-black uppercase tracking-wide flex items-center justify-center gap-1.5 cursor-pointer transition">
+                                <i class="fa-solid fa-robot"></i><span>BOTS AO VIVO</span>
+                            </button>
+                            <button type="button" onclick="openGerenciamentoModal()" class="min-h-[42px] px-3 rounded-xl bg-[#121624] hover:bg-[#1a2033] border border-gold/35 text-slate-100 text-[11px] font-black uppercase tracking-wide flex items-center justify-center gap-1.5 cursor-pointer transition">
+                                <i class="fa-solid fa-table-cells text-gold"></i><span>Gerenciamento</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grade Simétrica de 4 Painéis de Sinais (PC: 4 colunas iguais | Tablet: 2x2 | Mobile: 1 coluna) -->
+                <div id="signalsCommandGrid" data-mobile-section="sinais" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 items-stretch gap-3">
+                    <!-- PAINEL 1: SINAL DA LUD ESQUERDA -->
+                    <aside id="ludLeftSignalPanel" class="duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0 border border-gold/30">
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between gap-1.5 border-b border-white/10 pb-2">
                                 <div class="flex items-center gap-1.5 min-w-0">
@@ -1369,11 +1477,9 @@
                         </div>
                     </aside>
 
-                    <!-- 1) HERO COMMAND DECK: Painel 01 | Logo 3D Central | Painel 02 -->
-                    <div class="order-1 md:col-span-2 min-[1440px]:col-auto min-[1440px]:order-2 hero-banner-bg duo-hero-tech rounded-2xl p-2.5 sm:p-4 shadow-2xl min-w-0">
-                    <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-3">
-                        <!-- PAINEL 01 (Esquerda) -->
-                        <div id="leftSmartSignalPanel" class="order-2 lg:order-1 lg:col-span-4 duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
+                    <!-- PAINEL 2: SINAIS TÉCNICOS IA 01 -->
+                    <div id="leftSmartSignalPanel" class="duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
+                        <div class="space-y-2.5">
                             <div class="flex items-center justify-between border-b border-white/10 pb-2">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot shrink-0"></span>
@@ -1405,35 +1511,16 @@
                                     AGUARDAR • carregando candles reais e confluência técnica.
                                 </p>
                             </div>
-
-                            <div id="leftSignalHistoryList" class="space-y-1.5 text-[11px]">
-                                <!-- Atualizado automaticamente pela IA -->
-                            </div>
                         </div>
 
-                        <!-- CENTRO: Logo 3D DUO TRADER + 3 Selos Executivos -->
-                        <div class="order-1 lg:order-2 lg:col-span-4 flex flex-col items-center justify-center text-center px-1 py-1">
-                            <div class="flex justify-center">
-                                <div class="duo-logo-3d-stage" data-duo-3d-tilt>
-                                    <div class="duo-logo-3d-aura" aria-hidden="true"></div>
-                                    <div class="duo-logo-3d-card">
-                                        <img src="duo-logo.png" alt="DUO TRADER — Informar • Analisar • Operar • Evoluir • Seu Portal Completo de Mercado" class="duo-logo-3d-img duo-logo-3d-hero-img" width="671" height="616" loading="eager" decoding="async">
-                                    </div>
-                                </div>
-                            </div>
-                            <p class="text-[11px] sm:text-xs text-slate-300 mt-1">
-                                <span class="text-slate-300">Seu portal completo de mercado • </span>
-                                <span class="italic text-gold-light font-semibold">Juntos pelo seu crescimento no Trading!</span>
-                            </p>
-                            <div class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-center text-[8px] sm:text-[9px] font-mono text-gold-light/95">
-                                <span class="duo-hero-chip inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-gold"></i> CONTEÚDO DE QUALIDADE</span>
-                                <span class="duo-hero-chip inline-flex items-center gap-1.5"><i class="fa-solid fa-bolt text-gold"></i> ATUALIZAÇÃO EM TEMPO REAL</span>
-                                <span class="duo-hero-chip inline-flex items-center gap-1.5"><i class="fa-solid fa-handshake-angle text-gold"></i> SUPORTE ESPECIALIZADO</span>
-                            </div>
+                        <div id="leftSignalHistoryList" class="space-y-1.5 text-[11px]">
+                            <!-- Atualizado automaticamente pela IA -->
                         </div>
+                    </div>
 
-                        <!-- PAINEL 02 (Direita) -->
-                        <div id="rightSmartSignalPanel" class="order-3 lg:order-3 lg:col-span-4 duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
+                    <!-- PAINEL 3: SINAIS TÉCNICOS IA 02 -->
+                    <div id="rightSmartSignalPanel" class="duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
+                        <div class="space-y-2.5">
                             <div class="flex items-center justify-between border-b border-white/10 pb-2">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot shrink-0"></span>
@@ -1465,16 +1552,15 @@
                                     AGUARDAR • carregando candles reais e confluência técnica.
                                 </p>
                             </div>
+                        </div>
 
-                            <div id="rightSignalHistoryList" class="space-y-1.5 text-[11px]">
-                                <!-- Atualizado automaticamente pela IA -->
-                            </div>
+                        <div id="rightSignalHistoryList" class="space-y-1.5 text-[11px]">
+                            <!-- Atualizado automaticamente pela IA -->
                         </div>
                     </div>
-                </div>
 
-                    <!-- PAINEL LATERAL DIREITO DA LUD -->
-                    <aside id="ludRightSignalPanel" class="order-3 duo-signal-deck-card rounded-2xl p-3 flex flex-col justify-between gap-2.5 min-w-0 border border-gold/30">
+                    <!-- PAINEL 4: SINAL DA LUD DIREITA -->
+                    <aside id="ludRightSignalPanel" class="duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0 border border-gold/30">
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between gap-1.5 border-b border-white/10 pb-2">
                                 <div class="flex items-center gap-1.5 min-w-0">
@@ -1580,7 +1666,7 @@
                 </div>
             </section>
 
-            <section class="px-2.5 sm:px-4 pt-2.5 space-y-2.5 max-w-[1560px] mx-auto w-full">
+            <section class="px-2.5 sm:px-5 pt-3 space-y-3 max-w-[1680px] mx-auto w-full">
 
                 <!-- ANÚNCIO TRANSPARENTE RGB: COMUNIDADE OFICIAL WHATSAPP (VISÍVEL APÓS LOGIN) -->
                 <div id="duoWhatsappCommunityBanner" data-mobile-section="sinais" class="hidden">
@@ -1887,7 +1973,7 @@
             </section>
 
             <!-- Grade Multigráfico Organizada com Barra Lateral de Ativos VIP -->
-            <main data-mobile-section="graficos" class="flex-1 px-2 sm:px-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-1 flex flex-col lg:flex-row gap-2.5 sm:gap-3 min-h-0 lg:min-h-[620px]">
+            <main id="llMultiChartMain" data-mobile-section="graficos" class="flex-1 px-2.5 sm:px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 max-w-[1680px] mx-auto w-full flex flex-col lg:flex-row gap-3 min-h-0 lg:min-h-[640px]">
                 <!-- Barra Lateral de Ativos VIP -->
                 <aside class="w-full lg:w-64 xl:w-72 shrink-0 glass-card rounded-2xl p-2.5 sm:p-3 border border-gold/30 flex flex-col gap-2.5 min-w-0">
                     <div class="flex items-center justify-between border-b border-white/10 pb-2">
@@ -1964,8 +2050,8 @@
                 </div>
             </main>
             <!-- Histórico de resultados + avisos legais -->
-            <section class="px-2 sm:px-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-2.5">
-                <div data-mobile-section="sinais" class="glass-card rounded-2xl p-3 sm:p-4 border border-gold/30">
+            <section class="px-2.5 sm:px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 max-w-[1680px] mx-auto w-full space-y-3">
+                <div id="signalResultsCard" data-mobile-section="sinais" class="glass-card rounded-2xl p-3 sm:p-4 border border-gold/30">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
                         <div>
                             <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-white"><i class="fa-solid fa-chart-line text-gold mr-1.5"></i>Histórico de Resultados</h3>
@@ -2009,6 +2095,22 @@
                         <span class="text-[10px] font-mono text-slate-400">Acesso rápido</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="openForexSystemModal()"
+                                class="min-h-[54px] rounded-xl bg-[#131b2e] border border-emerald-400/45 px-3 py-2 text-left flex items-center gap-2.5 cursor-pointer active:scale-[0.98]">
+                            <span class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-earth-americas"></i></span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-black text-white truncate">Sistema Forex</span>
+                                <span class="block text-[10px] text-emerald-300 truncate">Corretoras &amp; Bônus</span>
+                            </span>
+                        </button>
+                        <button type="button" onclick="openDuoMirrorModal()"
+                                class="min-h-[54px] rounded-xl bg-[#131b2e] border border-cyan-400/35 px-3 py-2 text-left flex items-center gap-2.5 cursor-pointer active:scale-[0.98]">
+                            <span class="w-9 h-9 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-clone"></i></span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-black text-white truncate">Espelhar Ativo</span>
+                                <span class="block text-[10px] text-slate-400 truncate">Macro + Micro</span>
+                            </span>
+                        </button>
                         <button type="button" onclick="openLiveRecordings()"
                                 class="min-h-[54px] rounded-xl bg-[#131b2e] border border-rose-500/35 px-3 py-2 text-left flex items-center gap-2.5 cursor-pointer active:scale-[0.98]">
                             <span class="w-9 h-9 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-clapperboard"></i></span>
@@ -3633,6 +3735,22 @@
             if (isMobileViewport()) {
                 window.scrollTo(0, 0);
             }
+        }
+        function jumpToPortalSection(targetId, centralTab, mobileTab) {
+            if (isMobileViewport() && mobileTab) {
+                setMobileTab(mobileTab);
+            }
+            if (centralTab && typeof switchCentralTab === 'function') {
+                const wrap = document.getElementById('duoCentralWrap');
+                if (wrap) wrap.classList.remove('hidden');
+                switchCentralTab(centralTab);
+            }
+            setTimeout(() => {
+                const el = document.getElementById(targetId);
+                if (el && typeof el.scrollIntoView === 'function') {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 60);
         }
         let carouselLiked = false;
         let carouselAutoTimer = null;
@@ -5748,6 +5866,7 @@
             try { localStorage.removeItem(TRIAL_7D_STORAGE_KEY); } catch (e) {}
             hasEnteredSite = false;
             leaderUnlocked = false;
+            document.body?.classList?.remove('duo-site-entered');
             const bar = document.getElementById('trial30TopBar');
             if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
             updateAdminOnlyUi();
@@ -8235,6 +8354,7 @@
         function finishSiteEntry() {
             hasEnteredSite = true;
             window.__duoEnteredAt = window.__duoEnteredAt || Date.now();
+            document.body?.classList?.add('duo-site-entered');
             document.getElementById('admEntryGate')?.classList.add('hidden');
             try { localStorage.setItem('duo_trader_member_name_v1', currentMemberName); } catch (e) {}
             updateSessionBadgeUI({
