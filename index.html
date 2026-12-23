@@ -1200,11 +1200,6 @@
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="duo-brand-title text-lg sm:text-[1.4rem] leading-none">DUO TRADER</span>
-                                <button type="button" id="btnOpenForexSystemModal" onclick="openForexSystemModal()"
-                                        class="duo-tech-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/55 text-emerald-200 text-[10px] sm:text-xs font-black uppercase tracking-wider cursor-pointer transition shadow-sm">
-                                    <i class="fa-solid fa-earth-americas text-emerald-300 text-xs"></i>
-                                    <span>SISTEMA FOREX</span>
-                                </button>
                                 <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-[9px] font-mono font-bold tracking-[0.14em] text-cyan-200/90 uppercase">
                                     INFORMAR • ANALISAR • OPERAR • EVOLUIR
                                 </span>
@@ -1229,6 +1224,12 @@
 
                     <!-- Direita: Botões Pill Executivos -->
                     <div class="grid grid-cols-2 gap-1.5 md:flex md:flex-wrap md:items-center md:gap-2">
+                        <button type="button" id="btnOpenForexSystemModal" onclick="openForexSystemModal()"
+                                class="duo-tech-btn flex px-3.5 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/55 text-[11px] sm:text-xs font-extrabold items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
+                            <i class="fa-solid fa-earth-americas text-emerald-300 text-xs"></i>
+                            <span>SISTEMA FOREX</span>
+                        </button>
+
                         <button type="button" onclick="openGerenciamentoModal()"
                                 class="duo-tech-btn hidden md:flex px-3.5 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-slate-100 border border-gold/30 text-[11px] sm:text-xs font-extrabold items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
                             <i class="fa-solid fa-table-cells text-gold text-xs"></i>
