@@ -380,12 +380,12 @@
             0% { transform: scale(.94); opacity: .9; }
             100% { transform: scale(1.22); opacity: 0; }
         }
-        /* Bloqueio total do app atrás da tela de login: usuário só vê o site após logar */
-        body:not(.duo-site-entered) #protectedAppRoot,
-        body:not(.duo-site-entered) #mobileBottomNav,
-        body:not(.duo-site-entered) #aulasFab,
-        body:not(.duo-site-entered) #publicChatFab,
-        body:not(.duo-site-entered) #publicChatPanel {
+        /* Tela de login 100% isolada: antes de entrar, APENAS #admEntryGate aparece (zero site/botões atrás) */
+        body:not(.duo-site-entered) {
+            background: #05060b !important;
+            overflow: hidden !important;
+        }
+        body:not(.duo-site-entered) > *:not(#admEntryGate) {
             display: none !important;
         }
         /* ===== Sala 3D BOTS AO VIVO (exclusiva ao clicar no botão) ===== */
@@ -906,7 +906,7 @@
     <!-- APLICAÇÃO PRINCIPAL (LOGIN OBRIGATÓRIO: TESTE 7 DIAS, ASSINANTE, ADM) -->
     <!-- ===================================================================== -->
     <!-- Tela inicial: Login Teste 7 Dias (E-mail e Senha) / Assinante / ADM -->
-    <div id="admEntryGate" class="fixed inset-0 z-[120] bg-[#05060b] flex items-center justify-center p-3">
+    <div id="admEntryGate" style="background:#05060b;" class="fixed inset-0 z-[10000] bg-[#05060b] flex items-center justify-center p-3">
         <div class="relative w-full max-w-lg max-h-[96dvh] overflow-y-auto rounded-3xl bg-[#0a0a0f] border border-gold/45 shadow-2xl">
             <button type="button" id="gateCloseIfEnteredBtn" onclick="closeGateIfEntered()" aria-label="Voltar ao portal"
                     class="hidden absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-[#1a1a24] hover:bg-[#262635] border border-white/15 text-white text-base font-black items-center justify-center cursor-pointer transition">
@@ -5043,6 +5043,7 @@
             try { localStorage.removeItem('duo_trader_subscription_v1'); } catch (e) {}
             if (leaderUnlocked) return;
             hasEnteredSite = false;
+            document.body?.classList?.remove('duo-site-entered');
             closeFullScreenMeet();
             closeLiderMembrosModal();
             const gate = document.getElementById('admEntryGate');
@@ -5591,6 +5592,7 @@
             if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
             if (leaderUnlocked || hasValidSubscription() || hasValidMeetInvite()) return;
             hasEnteredSite = false;
+            document.body?.classList?.remove('duo-site-entered');
             updateAdminOnlyUi();
             updateSessionBadgeUI(null);
             if (typeof closeFullScreenMeet === 'function') closeFullScreenMeet();
@@ -5628,6 +5630,7 @@
             if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
             if (leaderUnlocked || hasValidSubscription() || hasValidMeetInvite()) return;
             hasEnteredSite = false;
+            document.body?.classList?.remove('duo-site-entered');
             updateAdminOnlyUi();
             updateSessionBadgeUI(null);
             if (typeof closeFullScreenMeet === 'function') closeFullScreenMeet();
@@ -13893,7 +13896,18 @@
     <button id="installAppBtn" type="button" style="display:none;position:fixed;left:14px;bottom:86px;z-index:9998;background:linear-gradient(135deg,#f5d76e,#d4af37);color:#111;border:0;border-radius:999px;padding:12px 18px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;">📲 Instalar app</button>
     <script>
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+            const hadSwController = Boolean(navigator.serviceWorker.controller);
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (hadSwController && !window.__duoSwReloaded) {
+                    window.__duoSwReloaded = true;
+                    window.location.reload();
+                }
+            });
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').then((reg) => {
+                    try { reg.update(); } catch (e) {}
+                }).catch(() => {});
+            });
             navigator.serviceWorker.addEventListener('message', (event) => {
                 if (event.data && event.data.type === 'DUO_OPEN_PUBLIC_CHAT') {
                     togglePublicChat(true);

@@ -1,4 +1,4 @@
-const CACHE = 'duo-trader-v50';
+const CACHE = 'duo-trader-v51';
 const NOTIFY_ASSETS_CACHE = 'duo-trader-notify-assets';
 const NOTIFY_PREFS_CACHE = 'duo-trader-notify-prefs';
 const PREFS_KEY = './duo-alerts-prefs.json';
@@ -70,8 +70,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const isHtmlNav = event.request.mode === 'navigate' || /\/(?:index\.html)?(?:\?.*)?$/i.test(reqUrl);
   event.respondWith(
-    fetch(event.request).then((response) => {
+    (isHtmlNav ? fetch(event.request, { cache: 'no-store' }) : fetch(event.request)).then((response) => {
       if (response && response.ok) {
         const copy = response.clone();
         caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
