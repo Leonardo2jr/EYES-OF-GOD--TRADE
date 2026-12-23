@@ -1,4 +1,4 @@
-const CACHE = 'duo-trader-v47';
+const CACHE = 'duo-trader-v48';
 const NOTIFY_ASSETS_CACHE = 'duo-trader-notify-assets';
 const NOTIFY_PREFS_CACHE = 'duo-trader-notify-prefs';
 const PREFS_KEY = './duo-alerts-prefs.json';
@@ -13,6 +13,7 @@ self.addEventListener('install', (event) => {
         './duo-logo.png',
         './duo-emblem.png',
         './duo-icon-512.png',
+        './duo-quartz-gold-wallpaper.jpg',
         './icon.svg'
       ]))
       .then(() => self.skipWaiting())
