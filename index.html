@@ -535,34 +535,40 @@
             }
         }
 
-        /* ===== Menu tecnológico premium DUO TRADER (otimizado GPU) ===== */
-        .duo-tech-header{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(13,16,26,.98),rgba(7,8,13,.97))!important;border-bottom:1px solid rgba(212,175,55,.45)!important;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-        .duo-tech-header::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background:linear-gradient(rgba(34,211,238,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,.05) 1px,transparent 1px);background-size:34px 34px}
-        .duo-tech-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#d4af37,#22d3ee,#d4af37,transparent);opacity:.85}
+        /* ===== Tema Institucional Dark Slate + Gold (fiel ao mockup) ===== */
+        body {
+            background:
+                radial-gradient(circle at 50% 18%, rgba(212, 175, 55, 0.08), transparent 44%),
+                radial-gradient(circle at 12% 30%, rgba(16, 185, 129, 0.05), transparent 40%),
+                radial-gradient(circle at 88% 30%, rgba(56, 189, 248, 0.05), transparent 40%),
+                linear-gradient(180deg, #0b1119 0%, #0d1521 55%, #090e16 100%) !important;
+        }
+        .duo-tech-header{position:relative;overflow:hidden;background:rgba(11,17,26,.96)!important;border-bottom:1px solid rgba(255,255,255,.09)!important;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+        .duo-tech-header::before{display:none}
+        .duo-tech-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.45),transparent);opacity:.9}
         .duo-tech-header>*{position:relative;z-index:1}
         .duo-logo-emblem{flex:none;display:inline-flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
-        .duo-logo-emblem img{display:block;width:auto;height:42px;object-fit:contain;background:transparent}
+        .duo-logo-emblem img{display:block;width:auto;height:40px;object-fit:contain;background:transparent}
         .duo-logo-3d-stage{position:relative;display:inline-flex;align-items:center;justify-content:center;perspective:900px;cursor:pointer}
-        .duo-logo-3d-aura{position:absolute;inset:10% 14%;border-radius:999px;pointer-events:none;background:radial-gradient(circle at 46% 36%,rgba(34,211,238,.20),rgba(212,175,55,.18) 52%,transparent 74%)}
+        .duo-logo-3d-aura{position:absolute;inset:12% 14%;border-radius:999px;pointer-events:none;background:radial-gradient(circle at 50% 42%,rgba(212,175,55,.22),transparent 72%)}
         .duo-logo-3d-card{position:relative;transition:transform .2s cubic-bezier(.22,1,.36,1)}
-        .duo-logo-3d-img{display:block;height:auto;background:transparent!important;border:0!important;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.75));user-select:none;-webkit-user-drag:none}
-        .duo-logo-3d-hero-img{width:min(280px,74vw);max-height:245px}
-        @media (min-width:640px){.duo-logo-3d-hero-img{width:min(310px,42vw);max-height:270px}}
+        .duo-logo-3d-img{display:block;height:auto;background:transparent!important;border:0!important;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.7));user-select:none;-webkit-user-drag:none}
+        .duo-logo-3d-hero-img{width:min(176px,46vw);max-height:160px}
+        @media (min-width:640px){.duo-logo-3d-hero-img{width:172px;max-height:158px}}
         .duo-logo-3d-gate-img{width:min(132px,36vw);max-height:142px}
-        .duo-brand-title{font-weight:900;letter-spacing:.04em;text-transform:uppercase;background:linear-gradient(92deg,#fff7d6,#f3e5ab 30%,#d4af37 55%,#fff2b8 78%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
-        .duo-brand-sub{letter-spacing:.18em;text-transform:uppercase;color:#9fb4c8!important}
-        .duo-tech-btn{border-radius:999px!important;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.3);transition:transform .15s ease,border-color .15s ease!important}
-        .duo-tech-btn:hover{transform:translateY(-1px);border-color:rgba(243,229,171,.8)!important}
-        .duo-tech-btn-cyan:hover{border-color:rgba(34,211,238,.75)!important}
-        .duo-tech-btn-gold{background:linear-gradient(92deg,#b8860b,#d4af37 45%,#f3e5ab)!important}
-        .duo-hero-tech{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 24%,rgba(34,211,238,.14),transparent 45%),radial-gradient(circle at 50% 85%,rgba(212,175,55,.14),transparent 50%),linear-gradient(135deg,rgba(11,17,30,.98) 0%,rgba(12,16,26,.98) 50%,rgba(21,18,12,.97) 100%)!important;border:1px solid rgba(212,175,55,.42)!important;box-shadow:0 16px 38px rgba(0,0,0,.55)}
-        .duo-hero-tech::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;background:linear-gradient(rgba(34,211,238,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,.05) 1px,transparent 1px);background-size:30px 30px}
-        .duo-hero-tech>*{position:relative;z-index:1}
-        .duo-hero-title{font-size:clamp(1.45rem,4vw,2.2rem)!important;letter-spacing:.12em!important}
-        .duo-signal-deck-card{background:linear-gradient(165deg,rgba(18,26,42,.95),rgba(10,14,23,.98))!important;border:1px solid rgba(148,163,184,.22)!important;box-shadow:0 10px 24px rgba(0,0,0,.4)}
-        .duo-signal-deck-card:hover{border-color:rgba(212,175,55,.45)!important}
-        .duo-person-card{background:linear-gradient(165deg,rgba(19,25,38,.96),rgba(9,12,19,.98))!important;border:1px solid rgba(212,175,55,.32)!important;border-radius:1.15rem!important;box-shadow:0 10px 24px rgba(0,0,0,.4)}
-        .duo-hero-chip{padding:.34rem .72rem;border-radius:999px;background:rgba(15,20,32,.88);border:1px solid rgba(212,175,55,.35);justify-content:center}
+        .duo-brand-title{font-weight:900;letter-spacing:.04em;text-transform:uppercase;background:linear-gradient(92deg,#fff7d6,#f3e5ab 35%,#d4af37 65%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+        .duo-brand-sub{letter-spacing:.14em;text-transform:uppercase;color:#94a3b8!important}
+        .duo-tech-btn{border-radius:.68rem!important;background:rgba(21,29,43,.92)!important;border-color:rgba(255,255,255,.11)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 10px rgba(0,0,0,.25);transition:transform .15s ease,border-color .15s ease,background-color .15s ease!important}
+        .duo-tech-btn:hover{transform:translateY(-1px);border-color:rgba(212,175,55,.55)!important;background:rgba(28,39,57,.96)!important}
+        .duo-tech-btn-cyan:hover{border-color:rgba(34,211,238,.65)!important}
+        .duo-tech-btn-gold{background:linear-gradient(92deg,#c59b27,#d9b44a 52%,#f0dc8a)!important;border-color:rgba(243,229,171,.85)!important;color:#0a0d12!important}
+        .duo-center-command-card{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(23,30,43,.98) 0%,rgba(15,21,31,.98) 65%,rgba(28,23,12,.96) 100%)!important;border:1px solid rgba(212,175,55,.52)!important;box-shadow:0 16px 38px rgba(0,0,0,.5),0 0 28px rgba(212,175,55,.09)}
+        .duo-signal-deck-card{background:linear-gradient(180deg,rgba(19,27,40,.96),rgba(13,19,29,.98))!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:0 12px 26px rgba(0,0,0,.38)}
+        .duo-signal-deck-card:hover{border-color:rgba(212,175,55,.38)!important}
+        .duo-person-card{background:linear-gradient(180deg,rgba(19,27,40,.96),rgba(12,18,28,.98))!important;border:1px solid rgba(212,175,55,.28)!important;border-radius:1rem!important;box-shadow:0 10px 24px rgba(0,0,0,.38)}
+        .duo-hero-chip{padding:.3rem .65rem;border-radius:999px;background:rgba(15,22,34,.9);border:1px solid rgba(212,175,55,.3);justify-content:center}
+        .duo-mini-chart-box{background:rgba(9,14,22,.92);border:1px solid rgba(255,255,255,.07);border-radius:.75rem;padding:.4rem .5rem;overflow:hidden}
+        .glass-card{background:rgba(16,23,35,.95)!important;border-color:rgba(255,255,255,.09)!important}
         .duo-person-figure{width:auto;height:132px;object-fit:contain;background:transparent;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
         @media (min-width:640px){.duo-person-figure{height:165px}}
         @media (min-width:1024px){.duo-person-figure{height:185px}}
@@ -784,55 +790,21 @@
         }
         .duo-rgb-wa-panel {
             position: relative;
-            border-radius: 1.25rem;
-            background: rgba(8, 12, 22, 0.28);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42), 0 0 26px rgba(0, 217, 245, 0.14), 0 0 26px rgba(255, 46, 99, 0.12);
+            border-radius: 1rem;
+            background: linear-gradient(90deg, rgba(16, 46, 43, 0.78), rgba(14, 29, 39, 0.92), rgba(16, 46, 43, 0.78));
+            border: 1px solid rgba(52, 211, 153, 0.36);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
             isolation: isolate;
         }
-        .duo-rgb-wa-panel::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            padding: 2px;
-            border-radius: inherit;
-            background: linear-gradient(120deg, #ff2e63, #ff9f1c, #facc15, #00f5a0, #00d9f5, #8b5cf6, #ff2e63);
-            background-size: 300% 300%;
-            animation: duoRgbBorderFlow 4.5s linear infinite;
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            pointer-events: none;
-            z-index: 1;
-        }
-        .duo-rgb-wa-panel::after {
-            content: "";
-            position: absolute;
-            inset: -2px;
-            border-radius: inherit;
-            background: linear-gradient(120deg, rgba(255,46,99,.25), rgba(0,245,160,.22), rgba(0,217,245,.25), rgba(139,92,246,.24), rgba(255,46,99,.25));
-            background-size: 300% 300%;
-            animation: duoRgbBorderFlow 4.5s linear infinite;
-            filter: blur(12px);
-            opacity: 0.55;
-            pointer-events: none;
-            z-index: -1;
-        }
-        @keyframes duoRgbBorderFlow {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
         .duo-rgb-wa-btn {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(6, 182, 212, 0.92));
-            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
             transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
         }
         .duo-rgb-wa-btn:hover {
             transform: translateY(-1px);
             filter: brightness(1.08);
-            box-shadow: 0 10px 28px rgba(0, 245, 160, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.38);
         }
     </style>
 </head>
@@ -1213,27 +1185,21 @@
                         </button>
                     </div>
                 </div>
-                <div class="max-w-[1680px] mx-auto flex flex-col items-stretch gap-2.5 xl:flex-row xl:items-center xl:justify-between">
-                    <!-- Esquerda: Emblema 3D + DUO TRADER + SISTEMA FOREX + Status Online -->
+                <div class="max-w-[1680px] mx-auto flex flex-col items-stretch gap-2 xl:flex-row xl:items-center xl:justify-between">
+                    <!-- Esquerda: Emblema + DUO TRADER + SISTEMA FOREX + AO VIVO CONECTADO -->
                     <div class="flex items-center gap-3 min-w-0">
                         <span class="duo-logo-emblem shrink-0" aria-hidden="true"><img src="duo-emblem.png" alt="DUO TRADER" width="36" height="45" loading="eager" decoding="async"></span>
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="duo-brand-title text-lg sm:text-[1.45rem] leading-none">DUO TRADER</span>
                                 <button type="button" id="btnOpenForexSystemModal" onclick="openForexSystemModal()"
-                                        class="duo-tech-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/55 text-emerald-200 text-[10px] sm:text-xs font-black uppercase tracking-wider cursor-pointer transition shadow-sm">
-                                    <i class="fa-solid fa-earth-americas text-emerald-300 text-xs"></i>
+                                        class="duo-tech-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#161e2c] hover:bg-[#1e293b] border border-gold/40 text-gold-light text-[10px] font-black uppercase tracking-wider cursor-pointer transition">
+                                    <i class="fa-solid fa-earth-americas text-emerald-300 text-[11px]"></i>
                                     <span>SISTEMA FOREX</span>
                                 </button>
-                                <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-[9px] font-mono font-bold tracking-[0.14em] text-cyan-200/90 uppercase">
-                                    INFORMAR • ANALISAR • OPERAR • EVOLUIR
-                                </span>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2 mt-1">
-                                <p class="duo-brand-sub text-[9px] sm:text-[10px] font-mono truncate">TERMINAL INSTITUCIONAL DE MERCADO</p>
                                 <span id="llSessionBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono text-emerald-300">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
-                                    <span id="llSessionUserText">Online</span>
+                                    <span id="llSessionUserText">AO VIVO • CONECTADO</span>
                                 </span>
                                 <button type="button" id="btnLogoutSession" onclick="logoutTrialSession()"
                                         class="hidden px-2 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/35 text-[10px] font-mono font-bold text-rose-200 cursor-pointer transition">
@@ -1244,52 +1210,53 @@
                                     Entrar ADM
                                 </button>
                             </div>
+                            <p class="duo-brand-sub text-[9px] sm:text-[10px] font-mono truncate mt-0.5">INFORMAR • ANALISAR • OPERAR • EVOLUIR</p>
                         </div>
                     </div>
 
-                    <!-- Direita: Botões Pill Executivos -->
+                    <!-- Direita: Botões Clean estilo Terminal -->
                     <div class="grid grid-cols-3 gap-1.5 md:flex md:flex-wrap md:items-center md:gap-2">
                         <button type="button" onclick="openGerenciamentoModal()"
-                                class="duo-tech-btn hidden md:flex px-3.5 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-slate-100 border border-gold/30 text-[11px] sm:text-xs font-extrabold items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
-                            <i class="fa-solid fa-table-cells text-gold text-xs"></i>
+                                class="duo-tech-btn hidden md:flex px-3 py-1.5 text-slate-200 text-[11px] sm:text-xs font-bold items-center justify-center gap-1.5 cursor-pointer min-h-[38px]">
+                            <i class="fa-solid fa-gear text-slate-400 text-xs"></i>
                             <span>Gerenciamento</span>
                         </button>
 
                         <button type="button" id="btnLiderMembrosAdmOnly" onclick="openLiderMembrosModal()"
-                                class="duo-tech-btn hidden md:flex px-3.5 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-gold border border-gold/40 text-[11px] sm:text-xs font-extrabold items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
-                            <i class="fa-solid fa-users-gear text-xs"></i>
+                                class="duo-tech-btn hidden md:flex px-3 py-1.5 text-slate-200 text-[11px] sm:text-xs font-bold items-center justify-center gap-1.5 cursor-pointer min-h-[38px]">
+                            <i class="fa-solid fa-users text-slate-400 text-xs"></i>
                             <span>Membros</span>
                             <span id="membersOnlineBadge" class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-mono font-black text-emerald-300">0</span>
                         </button>
 
                         <button type="button" id="btnLivePortal" onclick="openBotsLiveRoom()"
-                                class="duo-tech-btn duo-tech-btn-cyan px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
-                            <i class="fa-solid fa-robot text-cyan-300 animate-pulse text-xs"></i>
+                                class="duo-tech-btn duo-tech-btn-cyan px-3 py-1.5 text-cyan-200 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer min-h-[38px]">
+                            <i class="fa-solid fa-tower-broadcast text-cyan-300 text-xs"></i>
                             <span class="truncate">BOTS AO VIVO</span>
                         </button>
 
                         <button type="button" id="btnSubscribersAdmOnly" onclick="openSubscribersPanel()"
-                                class="duo-tech-btn hidden px-3.5 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-gold border border-gold/45 text-[11px] sm:text-xs font-extrabold items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
-                            <i class="fa-solid fa-user-check text-xs"></i>
+                                class="duo-tech-btn hidden px-3 py-1.5 text-gold-light text-[11px] sm:text-xs font-bold items-center justify-center gap-1.5 cursor-pointer min-h-[38px]">
+                            <i class="fa-solid fa-user-check text-gold text-xs"></i>
                             <span>Assinantes</span>
                         </button>
 
                         <button type="button" id="btnEbooksPortal" onclick="openEbooksModal()"
-                                class="duo-tech-btn px-3 py-1.5 rounded-full bg-[#15151e] hover:bg-[#1e1e2a] text-emerald-300 border border-emerald-400/45 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition min-h-[40px]">
-                            <i class="fa-solid fa-book-open text-xs"></i>
+                                class="duo-tech-btn px-3 py-1.5 text-slate-200 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer min-h-[38px]">
+                            <i class="fa-solid fa-book-open text-emerald-300 text-xs"></i>
                             <span>E-books</span>
                         </button>
 
                         <button type="button" onclick="openIaXauUsdPortal()"
-                                class="duo-tech-btn duo-tech-btn-gold px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] hover:brightness-110 text-obsidian text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition shadow min-h-[40px]">
+                                class="duo-tech-btn duo-tech-btn-gold px-3.5 py-1.5 text-obsidian text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer shadow min-h-[38px]">
                             <i class="fa-solid fa-bolt text-xs"></i>
                             <span>ia xauusd</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Sub-barra Institucional de Acesso Rápido (PC & Mobile) -->
-                <nav id="duoQuickAccessNav" aria-label="Navegação rápida do portal" class="max-w-[1680px] mx-auto mt-2 pt-2 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                <!-- Sub-barra Discreta de Acesso Rápido -->
+                <nav id="duoQuickAccessNav" aria-label="Navegação rápida do portal" class="max-w-[1680px] mx-auto mt-1.5 pt-1.5 border-t border-white/5 flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
                     <button type="button" onclick="jumpToPortalSection('signalsCommandGrid', null, 'sinais')" class="duo-quick-pill">
                         <i class="fa-solid fa-bolt text-gold"></i><span>Sinais ao Vivo</span>
                     </button>
@@ -1311,7 +1278,7 @@
                     <button type="button" onclick="jumpToPortalSection('duoCentral', 'calendar', 'central')" class="duo-quick-pill">
                         <i class="fa-solid fa-newspaper text-sky-300"></i><span>Calendário</span>
                     </button>
-                    <button type="button" onclick="jumpToPortalSection('duoCentral', 'calc', 'central')" class="duo-quick-pill">
+                    <button type="button" onclick="jumpToPortalSection('duoCentral', 'calculator', 'central')" class="duo-quick-pill">
                         <i class="fa-solid fa-calculator text-emerald-300"></i><span>Calculadora</span>
                     </button>
                     <button type="button" onclick="jumpToPortalSection('duoCentral', 'alerts', 'central')" class="duo-quick-pill">
@@ -1323,94 +1290,64 @@
                 </nav>
             </header>
 
-            <!-- Faixa Superior Executiva: Hero Institucional + Grade Simétrica de 4 Painéis de Sinais -->
-            <section class="px-2.5 sm:px-5 pt-3 max-w-[1680px] mx-auto w-full space-y-3">
-                <!-- Banner Institucional Compacto (PC: Horizontal | Mobile: Centralizado) -->
-                <div data-mobile-section="sinais" class="hero-banner-bg duo-hero-tech rounded-2xl px-4 py-3 sm:px-6 sm:py-4 shadow-2xl border border-gold/30">
-                    <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
-                        <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left min-w-0">
-                            <div class="duo-logo-3d-stage shrink-0" data-duo-3d-tilt>
-                                <div class="duo-logo-3d-aura" aria-hidden="true"></div>
-                                <div class="duo-logo-3d-card">
-                                    <img src="duo-logo.png" alt="DUO TRADER — Informar • Analisar • Operar • Evoluir • Seu Portal Completo de Mercado" class="duo-logo-3d-img duo-logo-3d-hero-img max-h-[115px] sm:max-h-[130px] w-auto" width="671" height="616" loading="eager" decoding="async">
-                                </div>
-                            </div>
-                            <div class="min-w-0 space-y-1.5">
-                                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-gold/15 border border-gold/35 text-[10px] font-mono font-black uppercase tracking-widest text-gold-light">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span> Portal Institucional Ao Vivo
-                                </div>
-                                <h1 class="text-base sm:text-xl font-black text-white leading-tight">
-                                    Sinais Manuais, IA Técnica e Terminal Multigráfico em Tempo Real
-                                </h1>
-                                <p class="text-[11px] sm:text-xs text-slate-300">
-                                    Seu portal completo de mercado • <span class="italic text-gold-light font-semibold">Juntos pelo seu crescimento no Trading!</span>
-                                </p>
-                                <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-[8px] sm:text-[9px] font-mono text-gold-light/95">
-                                    <span class="duo-hero-chip inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-gold"></i> CONTEÚDO DE QUALIDADE</span>
-                                    <span class="duo-hero-chip inline-flex items-center gap-1.5"><i class="fa-solid fa-bolt text-gold"></i> ATUALIZAÇÃO EM TEMPO REAL</span>
-                                    <span class="duo-hero-chip inline-flex items-center gap-1.5"><i class="fa-solid fa-handshake-angle text-gold"></i> SUPORTE ESPECIALIZADO</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap lg:grid lg:grid-cols-2 gap-2 w-full lg:w-[330px] shrink-0">
-                            <button type="button" onclick="openIaXauUsdPortal()" class="min-h-[42px] px-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-[11px] font-black uppercase tracking-wide flex items-center justify-center gap-1.5 cursor-pointer hover:brightness-110 transition shadow">
-                                <i class="fa-solid fa-bolt"></i><span>IA XAU/USD</span>
-                            </button>
-                            <button type="button" onclick="openForexSystemModal()" class="min-h-[42px] px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[11px] font-black uppercase tracking-wide flex items-center justify-center gap-1.5 cursor-pointer transition">
-                                <i class="fa-solid fa-earth-americas"></i><span>SISTEMA FOREX</span>
-                            </button>
-                            <button type="button" onclick="openBotsLiveRoom()" class="min-h-[42px] px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/45 text-cyan-200 text-[11px] font-black uppercase tracking-wide flex items-center justify-center gap-1.5 cursor-pointer transition">
-                                <i class="fa-solid fa-robot"></i><span>BOTS AO VIVO</span>
-                            </button>
-                            <button type="button" onclick="openGerenciamentoModal()" class="min-h-[42px] px-3 rounded-xl bg-[#121624] hover:bg-[#1a2033] border border-gold/35 text-slate-100 text-[11px] font-black uppercase tracking-wide flex items-center justify-center gap-1.5 cursor-pointer transition">
-                                <i class="fa-solid fa-table-cells text-gold"></i><span>Gerenciamento</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Grade Simétrica de 4 Painéis de Sinais (PC: 4 colunas iguais | Tablet: 2x2 | Mobile: 1 coluna) -->
-                <div id="signalsCommandGrid" data-mobile-section="sinais" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 items-stretch gap-3">
-                    <!-- PAINEL 1: SINAL DA LUD ESQUERDA -->
-                    <aside id="ludLeftSignalPanel" class="duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0 border border-gold/30">
+            <!-- Faixa Superior Executiva: Deck 5 Colunas igual ao mockup (Lud Esq | Técnico 01 | Centro DUO | Técnico 02 | Lud Dir) -->
+            <section class="px-2.5 sm:px-5 pt-3.5 max-w-[1680px] mx-auto w-full">
+                <div id="signalsCommandGrid" data-mobile-section="sinais" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 items-stretch gap-3">
+                    <!-- COLUNA 1: SINAL DA LUD ESQUERDA -->
+                    <aside id="ludLeftSignalPanel" class="order-2 xl:order-1 duo-signal-deck-card rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between gap-1.5 border-b border-white/10 pb-2">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span id="ludDot-left" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
-                                    <span class="text-[11px] font-black uppercase tracking-wider text-gold truncate">Sinal da Lud • Esq</span>
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-gold-light truncate">Sinal da Lud • Esq</span>
                                 </div>
                                 <span id="ludStatusBadge-left" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-[9px] font-mono font-bold text-slate-300 shrink-0">AGUARDANDO</span>
                             </div>
 
-                            <div id="ludDisplay-left" class="p-3 rounded-xl bg-[#08080d]/95 border border-gold/25 space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <div>
-                                        <div class="text-[9px] font-mono uppercase text-slate-400">Ativo</div>
-                                        <div id="ludViewAsset-left" class="text-sm font-black text-white">—</div>
-                                    </div>
-                                    <div class="text-right">
-                                        <div class="text-[9px] font-mono uppercase text-slate-400">Entrada</div>
-                                        <div id="ludViewEntry-left" class="text-sm font-mono font-extrabold text-gold-light">--:--</div>
-                                    </div>
+                            <div id="ludDisplay-left" class="space-y-2.5">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <div id="ludViewAsset-left" class="text-base font-black text-white truncate">—</div>
+                                    <div id="ludViewEntry-left" class="text-sm font-mono font-extrabold text-gold-light shrink-0">--:--</div>
                                 </div>
-                                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
-                                    <span class="text-[10px] font-mono text-slate-400">Direção:</span>
-                                    <span id="ludViewDir-left" class="px-2.5 py-1 rounded-lg text-[11px] font-black tracking-wide bg-amber-500/15 text-amber-200 border border-amber-400/35">AGUARDAR</span>
+                                <div id="ludViewDir-left" class="w-full text-center py-2 rounded-lg text-xs font-black tracking-wide bg-amber-500/15 text-amber-200 border border-amber-400/35">AGUARDAR</div>
+
+                                <!-- Mini gráfico de candles institucional -->
+                                <div class="duo-mini-chart-box">
+                                    <svg viewBox="0 0 220 74" class="w-full h-[68px]" aria-hidden="true">
+                                        <g stroke="rgba(148,163,184,0.1)" stroke-width="1">
+                                            <line x1="0" y1="18" x2="220" y2="18"/><line x1="0" y1="38" x2="220" y2="38"/><line x1="0" y1="58" x2="220" y2="58"/>
+                                        </g>
+                                        <path d="M8 56 C40 48, 65 54, 92 40 S145 32, 178 20 L212 16" fill="none" stroke="rgba(16,185,129,0.5)" stroke-width="1.5"/>
+                                        <g stroke-width="1.5">
+                                            <line x1="18" y1="42" x2="18" y2="62" stroke="#10b981"/><rect x="15" y="46" width="6" height="11" rx="1" fill="#10b981"/>
+                                            <line x1="34" y1="38" x2="34" y2="56" stroke="#10b981"/><rect x="31" y="42" width="6" height="10" rx="1" fill="#10b981"/>
+                                            <line x1="50" y1="40" x2="50" y2="58" stroke="#f43f5e"/><rect x="47" y="44" width="6" height="9" rx="1" fill="#f43f5e"/>
+                                            <line x1="66" y1="43" x2="66" y2="60" stroke="#f43f5e"/><rect x="63" y="46" width="6" height="9" rx="1" fill="#f43f5e"/>
+                                            <line x1="82" y1="34" x2="82" y2="54" stroke="#10b981"/><rect x="79" y="38" width="6" height="11" rx="1" fill="#10b981"/>
+                                            <line x1="98" y1="28" x2="98" y2="48" stroke="#10b981"/><rect x="95" y="32" width="6" height="10" rx="1" fill="#10b981"/>
+                                            <line x1="114" y1="30" x2="114" y2="46" stroke="#f43f5e"/><rect x="111" y="34" width="6" height="8" rx="1" fill="#f43f5e"/>
+                                            <line x1="130" y1="22" x2="130" y2="42" stroke="#10b981"/><rect x="127" y="26" width="6" height="11" rx="1" fill="#10b981"/>
+                                            <line x1="146" y1="18" x2="146" y2="36" stroke="#10b981"/><rect x="143" y="21" width="6" height="10" rx="1" fill="#10b981"/>
+                                            <line x1="162" y1="20" x2="162" y2="34" stroke="#f43f5e"/><rect x="159" y="23" width="6" height="7" rx="1" fill="#f43f5e"/>
+                                            <line x1="178" y1="12" x2="178" y2="30" stroke="#10b981"/><rect x="175" y="15" width="6" height="11" rx="1" fill="#10b981"/>
+                                        </g>
+                                        <rect x="184" y="11" width="34" height="13" rx="3" fill="#065f46" stroke="#10b981" stroke-width="0.6"/>
+                                        <text x="201" y="20" text-anchor="middle" fill="#a7f3d0" font-size="7" font-family="monospace">ALVO</text>
+                                        <rect x="184" y="42" width="34" height="13" rx="3" fill="#7f1d1d" stroke="#f43f5e" stroke-width="0.6"/>
+                                        <text x="201" y="51" text-anchor="middle" fill="#fecdd3" font-size="7" font-family="monospace">STOP</text>
+                                    </svg>
                                 </div>
-                                <div class="flex items-center justify-between gap-2 pt-1 text-[10px] font-mono">
-                                    <span class="text-slate-400">Expiração:</span>
-                                    <span id="ludViewExp-left" class="text-slate-200 font-bold">-- min</span>
+
+                                <div class="flex items-center justify-between gap-2 text-[11px]">
+                                    <span class="text-slate-400">Expiração</span>
+                                    <span id="ludViewExp-left" class="text-white font-bold font-mono">-- min</span>
                                 </div>
-                                <div class="flex items-center justify-between gap-2 pt-1 text-[10px] font-mono">
-                                    <span class="text-slate-400">Mercado:</span>
-                                    <span id="ludViewMarket-left" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 font-bold text-[9px]">Mercado Aberto (Qualquer corretora)</span>
+                                <div class="flex items-center justify-between gap-2 text-[10px]">
+                                    <span class="text-slate-400">Mercado</span>
+                                    <span id="ludViewMarket-left" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 font-bold text-[9px] truncate">Mercado Aberto</span>
                                 </div>
                                 <div id="ludViewCountdown-left" class="rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-[10px] font-mono text-slate-300 text-center">
                                     Nenhum sinal postado ainda.
-                                </div>
-                                <div class="rounded-lg bg-gold/[0.07] border border-gold/25 px-2.5 py-1.5 text-[10px] leading-snug text-gold-light/95 text-center">
-                                    <span class="font-black text-gold">Obs.:</span> Mercado Aberto (qualquer corretora) • OTC (Quotex)
                                 </div>
                             </div>
                         </div>
@@ -1477,37 +1414,46 @@
                         </div>
                     </aside>
 
-                    <!-- PAINEL 2: SINAIS TÉCNICOS IA 01 -->
-                    <div id="leftSmartSignalPanel" class="duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
+                    <!-- COLUNA 2: SINAL TÉCNICO I - PAINEL 01 -->
+                    <div id="leftSmartSignalPanel" class="order-3 xl:order-2 duo-signal-deck-card rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between border-b border-white/10 pb-2">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot shrink-0"></span>
-                                    <span class="text-[11px] font-black uppercase tracking-wider text-gold truncate">Sinais Técnicos • Painel 01</span>
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-gold-light truncate">Sinal Técnico I • Painel 01</span>
                                 </div>
-                                <span id="leftSignalScore" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-gold/15 text-gold-light shrink-0">--/100</span>
+                                <span id="leftSignalScore" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-white/5 text-slate-200 shrink-0">--/100</span>
                             </div>
 
-                            <div class="p-3 rounded-xl bg-[#08080d]/95 border border-gold/25 space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <div>
-                                        <div class="text-[9px] font-mono uppercase text-slate-400">Ativo</div>
-                                        <div id="leftSignalAsset" class="text-sm font-black text-white">XAU/USD</div>
-                                    </div>
-                                    <div class="text-right">
-                                        <div class="text-[9px] font-mono uppercase text-slate-400">Minutos</div>
-                                        <div id="leftSignalMinutes" class="text-sm font-mono font-extrabold text-gold-light">H1 • M15 • M5</div>
-                                    </div>
+                            <div class="space-y-2.5">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <div id="leftSignalAsset" class="text-base font-black text-white">XAU/USD</div>
+                                    <div id="leftSignalMinutes" class="text-[10px] font-mono font-bold text-gold-light">H1 • M15 • M5</div>
                                 </div>
 
-                                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
-                                    <span class="text-[10px] font-mono text-slate-400">Sinal:</span>
-                                    <span id="leftSignalSideBadge" class="px-3 py-1 rounded-lg text-xs font-black tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-                                        COMPRA
-                                    </span>
+                                <div id="leftSignalSideBadge" class="w-full text-center py-2 rounded-lg text-xs font-black tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                                    COMPRA
                                 </div>
 
-                                <p id="leftSignalReason" class="text-[11px] text-slate-300 leading-snug pt-1 break-words [overflow-wrap:anywhere]">
+                                <!-- Mini gráfico de linha/área institucional -->
+                                <div class="duo-mini-chart-box">
+                                    <svg viewBox="0 0 220 74" class="w-full h-[68px]" aria-hidden="true">
+                                        <defs>
+                                            <linearGradient id="duoSparkBlueGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#10b981" stop-opacity="0.32"/>
+                                                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <g stroke="rgba(148,163,184,0.1)" stroke-width="1">
+                                            <line x1="0" y1="18" x2="220" y2="18"/><line x1="0" y1="38" x2="220" y2="38"/><line x1="0" y1="58" x2="220" y2="58"/>
+                                        </g>
+                                        <path d="M6 62 L28 54 L46 58 L70 42 L90 48 L112 31 L134 38 L156 20 L176 28 L196 14 L214 22 L214 72 L6 72 Z" fill="url(#duoSparkBlueGrad)"/>
+                                        <path d="M6 62 L28 54 L46 58 L70 42 L90 48 L112 31 L134 38 L156 20 L176 28 L196 14 L214 22" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                                        <circle cx="196" cy="14" r="3" fill="#34d399"/>
+                                    </svg>
+                                </div>
+
+                                <p id="leftSignalReason" class="text-[11px] text-slate-300 leading-snug break-words [overflow-wrap:anywhere]">
                                     AGUARDAR • carregando candles reais e confluência técnica.
                                 </p>
                             </div>
@@ -1518,37 +1464,98 @@
                         </div>
                     </div>
 
-                    <!-- PAINEL 3: SINAIS TÉCNICOS IA 02 -->
-                    <div id="rightSmartSignalPanel" class="duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
+                    <!-- COLUNA 3 (CENTRO): CARD CENTRAL DOURADO DUO TRADER -->
+                    <div id="heroCenterCommandCard" class="order-1 md:col-span-2 xl:col-span-1 xl:order-3 duo-center-command-card rounded-2xl p-4 flex flex-col items-center justify-between text-center gap-3 min-w-0">
+                        <div class="flex flex-col items-center gap-1.5 pt-1">
+                            <div class="duo-logo-3d-stage" data-duo-3d-tilt>
+                                <div class="duo-logo-3d-aura" aria-hidden="true"></div>
+                                <div class="duo-logo-3d-card">
+                                    <img src="duo-logo.png" alt="DUO TRADER — Informar • Analisar • Operar • Evoluir" class="duo-logo-3d-img duo-logo-3d-hero-img" width="671" height="616" loading="eager" decoding="async">
+                                </div>
+                            </div>
+                            <p class="text-[10px] font-mono uppercase tracking-[0.16em] text-slate-300">
+                                Informar • Analisar • Operar • Evoluir
+                            </p>
+                        </div>
+
+                        <div class="w-full space-y-2.5 text-left">
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="text-slate-300 font-semibold">Sentimento de mercado</span>
+                                    <span id="duoCenterSentimentLabel" class="font-mono font-bold text-emerald-300">Comprador</span>
+                                </div>
+                                <div class="relative h-2 rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 overflow-visible">
+                                    <span id="duoCenterSentimentKnob" class="absolute top-1/2 -translate-y-1/2 left-[62%] w-3 h-3 rounded-full bg-white border-2 border-[#0b1119] shadow"></span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="text-slate-300 font-semibold">Taxa de Acerto:</span>
+                                    <span id="duoCenterWinRateText" class="font-mono font-black text-emerald-300">84%</span>
+                                </div>
+                                <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                                    <div id="duoCenterWinRateBar" class="h-full rounded-full bg-gradient-to-r from-[#b8860b] via-[#D4AF37] to-[#F3E5AB]" style="width: 84%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="w-full space-y-2 pt-1">
+                            <button type="button" onclick="openBotsLiveRoom()" class="w-full min-h-[42px] px-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian text-[11px] font-black uppercase tracking-wide flex items-center justify-center gap-2 cursor-pointer hover:brightness-110 transition shadow-lg">
+                                <i class="fa-solid fa-users"></i><span>Entrar no Grupo VIP</span>
+                            </button>
+                            <button type="button" onclick="jumpToPortalSection('llMultiChartMain', null, 'graficos')" class="w-full min-h-[40px] px-3 rounded-xl bg-[#161e2c] hover:bg-[#1e293b] border border-white/15 text-slate-200 text-[11px] font-bold uppercase tracking-wide flex items-center justify-center gap-2 cursor-pointer transition">
+                                <i class="fa-regular fa-clock text-gold"></i><span>Atualizações ao Vivo</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- COLUNA 4: SINAL TÉCNICO II - PAINEL 02 -->
+                    <div id="rightSmartSignalPanel" class="order-4 xl:order-4 duo-signal-deck-card rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between border-b border-white/10 pb-2">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot shrink-0"></span>
-                                    <span class="text-[11px] font-black uppercase tracking-wider text-gold truncate">Sinais Técnicos • Painel 02</span>
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-gold-light truncate">Sinal Técnico II • Painel 02</span>
                                 </div>
-                                <span id="rightSignalScore" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-gold/15 text-gold-light shrink-0">--/100</span>
+                                <span id="rightSignalScore" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-white/5 text-slate-200 shrink-0">--/100</span>
                             </div>
 
-                            <div class="p-3 rounded-xl bg-[#08080d]/95 border border-gold/25 space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <div>
-                                        <div class="text-[9px] font-mono uppercase text-slate-400">Ativo</div>
-                                        <div id="rightSignalAsset" class="text-sm font-black text-white">BTC/USD</div>
-                                    </div>
-                                    <div class="text-right">
-                                        <div class="text-[9px] font-mono uppercase text-slate-400">Minutos</div>
-                                        <div id="rightSignalMinutes" class="text-sm font-mono font-extrabold text-gold-light">H1 • M15 • M5</div>
-                                    </div>
+                            <div class="space-y-2.5">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <div id="rightSignalAsset" class="text-base font-black text-white">BTC/USD</div>
+                                    <div id="rightSignalMinutes" class="text-[10px] font-mono font-bold text-gold-light">H1 • M15 • M5</div>
                                 </div>
 
-                                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
-                                    <span class="text-[10px] font-mono text-slate-400">Sinal:</span>
-                                    <span id="rightSignalSideBadge" class="px-3 py-1 rounded-lg text-xs font-black tracking-wide bg-rose-500/20 text-rose-300 border border-rose-400/40">
-                                        VENDA
-                                    </span>
+                                <div id="rightSignalSideBadge" class="w-full text-center py-2 rounded-lg text-xs font-black tracking-wide bg-rose-500/20 text-rose-300 border border-rose-400/40">
+                                    VENDA
                                 </div>
 
-                                <p id="rightSignalReason" class="text-[11px] text-slate-300 leading-snug pt-1 break-words [overflow-wrap:anywhere]">
+                                <!-- Mini gráfico de candles + média dourada -->
+                                <div class="duo-mini-chart-box">
+                                    <svg viewBox="0 0 220 74" class="w-full h-[68px]" aria-hidden="true">
+                                        <g stroke="rgba(148,163,184,0.1)" stroke-width="1">
+                                            <line x1="0" y1="18" x2="220" y2="18"/><line x1="0" y1="38" x2="220" y2="38"/><line x1="0" y1="58" x2="220" y2="58"/>
+                                        </g>
+                                        <path d="M8 58 Q70 50, 120 42 T212 30" fill="none" stroke="rgba(212,175,55,0.6)" stroke-width="1.4"/>
+                                        <g stroke-width="1.5">
+                                            <line x1="20" y1="44" x2="20" y2="62" stroke="#10b981"/><rect x="17" y="47" width="6" height="10" rx="1" fill="#10b981"/>
+                                            <line x1="36" y1="34" x2="36" y2="54" stroke="#10b981"/><rect x="33" y="38" width="6" height="11" rx="1" fill="#10b981"/>
+                                            <line x1="52" y1="26" x2="52" y2="48" stroke="#10b981"/><rect x="49" y="30" width="6" height="12" rx="1" fill="#10b981"/>
+                                            <line x1="68" y1="28" x2="68" y2="44" stroke="#f43f5e"/><rect x="65" y="31" width="6" height="9" rx="1" fill="#f43f5e"/>
+                                            <line x1="84" y1="31" x2="84" y2="48" stroke="#f43f5e"/><rect x="81" y="34" width="6" height="9" rx="1" fill="#f43f5e"/>
+                                            <line x1="100" y1="32" x2="100" y2="46" stroke="#10b981"/><rect x="97" y="35" width="6" height="8" rx="1" fill="#10b981"/>
+                                            <line x1="116" y1="28" x2="116" y2="45" stroke="#10b981"/><rect x="113" y="31" width="6" height="9" rx="1" fill="#10b981"/>
+                                            <line x1="132" y1="30" x2="132" y2="44" stroke="#f43f5e"/><rect x="129" y="33" width="6" height="7" rx="1" fill="#f43f5e"/>
+                                            <line x1="148" y1="24" x2="148" y2="42" stroke="#10b981"/><rect x="145" y="27" width="6" height="10" rx="1" fill="#10b981"/>
+                                            <line x1="164" y1="18" x2="164" y2="36" stroke="#10b981"/><rect x="161" y="21" width="6" height="10" rx="1" fill="#10b981"/>
+                                            <line x1="180" y1="20" x2="180" y2="34" stroke="#f43f5e"/><rect x="177" y="23" width="6" height="7" rx="1" fill="#f43f5e"/>
+                                            <line x1="196" y1="14" x2="196" y2="32" stroke="#10b981"/><rect x="193" y="17" width="6" height="10" rx="1" fill="#10b981"/>
+                                        </g>
+                                    </svg>
+                                </div>
+
+                                <p id="rightSignalReason" class="text-[11px] text-slate-300 leading-snug break-words [overflow-wrap:anywhere]">
                                     AGUARDAR • carregando candles reais e confluência técnica.
                                 </p>
                             </div>
@@ -1559,45 +1566,61 @@
                         </div>
                     </div>
 
-                    <!-- PAINEL 4: SINAL DA LUD DIREITA -->
-                    <aside id="ludRightSignalPanel" class="duo-signal-deck-card rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0 border border-gold/30">
+                    <!-- COLUNA 5: SINAL DA LUD DIREITA -->
+                    <aside id="ludRightSignalPanel" class="order-5 xl:order-5 duo-signal-deck-card rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between gap-1.5 border-b border-white/10 pb-2">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span id="ludDot-right" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
-                                    <span class="text-[11px] font-black uppercase tracking-wider text-gold truncate">Sinal da Lud • Dir</span>
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-gold-light truncate">Sinal da Lud • Dir</span>
                                 </div>
                                 <span id="ludStatusBadge-right" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-[9px] font-mono font-bold text-slate-300 shrink-0">AGUARDANDO</span>
                             </div>
 
-                            <div id="ludDisplay-right" class="p-3 rounded-xl bg-[#08080d]/95 border border-gold/25 space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <div>
-                                        <div class="text-[9px] font-mono uppercase text-slate-400">Ativo</div>
-                                        <div id="ludViewAsset-right" class="text-sm font-black text-white">—</div>
-                                    </div>
-                                    <div class="text-right">
-                                        <div class="text-[9px] font-mono uppercase text-slate-400">Entrada</div>
-                                        <div id="ludViewEntry-right" class="text-sm font-mono font-extrabold text-gold-light">--:--</div>
-                                    </div>
+                            <div id="ludDisplay-right" class="space-y-2.5">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <div id="ludViewAsset-right" class="text-base font-black text-white truncate">—</div>
+                                    <div id="ludViewEntry-right" class="text-sm font-mono font-extrabold text-gold-light shrink-0">--:--</div>
                                 </div>
-                                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
-                                    <span class="text-[10px] font-mono text-slate-400">Direção:</span>
-                                    <span id="ludViewDir-right" class="px-2.5 py-1 rounded-lg text-[11px] font-black tracking-wide bg-amber-500/15 text-amber-200 border border-amber-400/35">AGUARDAR</span>
+                                <div id="ludViewDir-right" class="w-full text-center py-2 rounded-lg text-xs font-black tracking-wide bg-amber-500/15 text-amber-200 border border-amber-400/35">AGUARDAR</div>
+
+                                <!-- Mini gráfico de candles institucional -->
+                                <div class="duo-mini-chart-box">
+                                    <svg viewBox="0 0 220 74" class="w-full h-[68px]" aria-hidden="true">
+                                        <g stroke="rgba(148,163,184,0.1)" stroke-width="1">
+                                            <line x1="0" y1="18" x2="220" y2="18"/><line x1="0" y1="38" x2="220" y2="38"/><line x1="0" y1="58" x2="220" y2="58"/>
+                                        </g>
+                                        <path d="M8 24 C45 30, 75 26, 108 38 S150 46, 178 56" fill="none" stroke="rgba(244,63,94,0.5)" stroke-width="1.5"/>
+                                        <g stroke-width="1.5">
+                                            <line x1="18" y1="18" x2="18" y2="34" stroke="#10b981"/><rect x="15" y="21" width="6" height="9" rx="1" fill="#10b981"/>
+                                            <line x1="34" y1="20" x2="34" y2="36" stroke="#f43f5e"/><rect x="31" y="23" width="6" height="9" rx="1" fill="#f43f5e"/>
+                                            <line x1="50" y1="22" x2="50" y2="40" stroke="#f43f5e"/><rect x="47" y="26" width="6" height="10" rx="1" fill="#f43f5e"/>
+                                            <line x1="66" y1="26" x2="66" y2="42" stroke="#10b981"/><rect x="63" y="29" width="6" height="8" rx="1" fill="#10b981"/>
+                                            <line x1="82" y1="28" x2="82" y2="46" stroke="#f43f5e"/><rect x="79" y="31" width="6" height="10" rx="1" fill="#f43f5e"/>
+                                            <line x1="98" y1="34" x2="98" y2="52" stroke="#f43f5e"/><rect x="95" y="37" width="6" height="10" rx="1" fill="#f43f5e"/>
+                                            <line x1="114" y1="36" x2="114" y2="50" stroke="#10b981"/><rect x="111" y="39" width="6" height="7" rx="1" fill="#10b981"/>
+                                            <line x1="130" y1="38" x2="130" y2="56" stroke="#f43f5e"/><rect x="127" y="41" width="6" height="11" rx="1" fill="#f43f5e"/>
+                                            <line x1="146" y1="42" x2="146" y2="60" stroke="#f43f5e"/><rect x="143" y="45" width="6" height="10" rx="1" fill="#f43f5e"/>
+                                            <line x1="162" y1="46" x2="162" y2="62" stroke="#10b981"/><rect x="159" y="49" width="6" height="8" rx="1" fill="#10b981"/>
+                                            <line x1="178" y1="48" x2="178" y2="66" stroke="#f43f5e"/><rect x="175" y="51" width="6" height="10" rx="1" fill="#f43f5e"/>
+                                        </g>
+                                        <rect x="184" y="24" width="34" height="13" rx="3" fill="#7f1d1d" stroke="#f43f5e" stroke-width="0.6"/>
+                                        <text x="201" y="33" text-anchor="middle" fill="#fecdd3" font-size="7" font-family="monospace">STOP</text>
+                                        <rect x="184" y="50" width="34" height="13" rx="3" fill="#065f46" stroke="#10b981" stroke-width="0.6"/>
+                                        <text x="201" y="59" text-anchor="middle" fill="#a7f3d0" font-size="7" font-family="monospace">ALVO</text>
+                                    </svg>
                                 </div>
-                                <div class="flex items-center justify-between gap-2 pt-1 text-[10px] font-mono">
-                                    <span class="text-slate-400">Expiração:</span>
-                                    <span id="ludViewExp-right" class="text-slate-200 font-bold">-- min</span>
+
+                                <div class="flex items-center justify-between gap-2 text-[11px]">
+                                    <span class="text-slate-400">Expiração</span>
+                                    <span id="ludViewExp-right" class="text-white font-bold font-mono">-- min</span>
                                 </div>
-                                <div class="flex items-center justify-between gap-2 pt-1 text-[10px] font-mono">
-                                    <span class="text-slate-400">Mercado:</span>
-                                    <span id="ludViewMarket-right" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 font-bold text-[9px]">Mercado Aberto (Qualquer corretora)</span>
+                                <div class="flex items-center justify-between gap-2 text-[10px]">
+                                    <span class="text-slate-400">Mercado</span>
+                                    <span id="ludViewMarket-right" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 font-bold text-[9px] truncate">Mercado Aberto</span>
                                 </div>
                                 <div id="ludViewCountdown-right" class="rounded-lg bg-white/[0.03] border border-white/10 px-2.5 py-1.5 text-[10px] font-mono text-slate-300 text-center">
                                     Nenhum sinal postado ainda.
-                                </div>
-                                <div class="rounded-lg bg-gold/[0.07] border border-gold/25 px-2.5 py-1.5 text-[10px] leading-snug text-gold-light/95 text-center">
-                                    <span class="font-black text-gold">Obs.:</span> Mercado Aberto (qualquer corretora) • OTC (Quotex)
                                 </div>
                             </div>
                         </div>
@@ -1668,32 +1691,29 @@
 
             <section class="px-2.5 sm:px-5 pt-3 space-y-3 max-w-[1680px] mx-auto w-full">
 
-                <!-- ANÚNCIO TRANSPARENTE RGB: COMUNIDADE OFICIAL WHATSAPP (VISÍVEL APÓS LOGIN) -->
+                <!-- ANÚNCIO LIMPO: COMUNIDADE OFICIAL WHATSAPP (VISÍVEL APÓS LOGIN) -->
                 <div id="duoWhatsappCommunityBanner" data-mobile-section="sinais" class="hidden">
                     <div class="duo-rgb-wa-panel px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center text-2xl shrink-0 shadow-lg">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center text-xl shrink-0">
                                 <i class="fa-brands fa-whatsapp"></i>
                             </div>
                             <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-mono font-black uppercase tracking-wider text-emerald-300">Comunidade Oficial • WhatsApp</span>
-                                    <span class="text-[10px] font-mono text-cyan-300">● Acesso Aberto</span>
-                                </div>
-                                <h3 class="mt-1 text-sm sm:text-base font-black text-white leading-tight">
-                                    Entre agora na nossa Comunidade DUO TRADER no WhatsApp!
+                                <h3 class="text-sm sm:text-base font-black text-white leading-tight">
+                                    Participe da nossa Comunidade DUO TRADER no WhatsApp!
                                 </h3>
-                                <p class="mt-0.5 text-xs text-slate-200/90 leading-snug">
-                                    Participe do grupo oficial para acompanhar avisos ao vivo, novidades do mercado, suporte e interação direta com outros traders.
+                                <p class="mt-0.5 text-xs text-slate-300 leading-snug">
+                                    Acompanhe sinais ao vivo, novidades do mercado, suporte e interação direta com outros traders.
                                 </p>
                             </div>
                         </div>
-                        <a href="https://chat.whatsapp.com/HWunfGtS2XtCLQkvdX8buC?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer"
-                           class="duo-rgb-wa-btn w-full sm:w-auto shrink-0 min-h-[44px] px-4 py-2 rounded-xl text-slate-950 text-xs font-black uppercase tracking-wide inline-flex items-center justify-center gap-2 no-underline cursor-pointer">
-                            <i class="fa-brands fa-whatsapp text-base"></i>
-                            <span>Entrar na Comunidade</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
-                        </a>
+                        <div class="flex items-center gap-3 w-full sm:w-auto shrink-0">
+                            <i class="fa-solid fa-arrow-right text-emerald-300/75 hidden md:inline"></i>
+                            <a href="https://chat.whatsapp.com/HWunfGtS2XtCLQkvdX8buC?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer"
+                               class="duo-rgb-wa-btn w-full sm:w-auto shrink-0 min-h-[42px] px-5 py-2 rounded-xl text-white text-xs font-black uppercase tracking-wide inline-flex items-center justify-center gap-2 no-underline cursor-pointer">
+                                <span>Entrar na Comunidade</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -2533,16 +2553,16 @@
     </nav>
 
     <button type="button" id="aulasFab" onclick="openLiveRecordings()"
-            class="hidden fixed left-3 sm:left-5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[90] min-h-[52px] pl-4 pr-5 rounded-full bg-[#171722] border border-gold/50 text-gold font-black text-sm shadow-2xl items-center gap-2 cursor-pointer hover:bg-[#1f1f2e] transition">
-        <i class="fa-solid fa-folder-open"></i><span>Aulas gravadas</span>
+            class="hidden fixed left-3 sm:left-5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[90] min-h-[46px] pl-3.5 pr-4 rounded-xl bg-[#131b27]/95 border border-gold/45 text-gold-light font-black text-xs sm:text-sm shadow-2xl items-center gap-2 cursor-pointer hover:bg-[#1a2434] transition">
+        <i class="fa-solid fa-video text-gold"></i><span>Aulas Gravadas</span>
     </button>
 
     <!-- Chat público (todos os membros logados) -->
     <button type="button" id="publicChatFab" onclick="togglePublicChat()"
-            class="hidden fixed right-3 sm:right-5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[90] min-h-[52px] pl-4 pr-5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-obsidian font-black text-sm shadow-2xl items-center gap-2 cursor-pointer hover:brightness-110 transition">
+            class="hidden fixed right-3 sm:right-5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[90] min-h-[48px] pl-4 pr-5 rounded-full bg-gradient-to-r from-[#c59b27] via-[#d9b44a] to-[#f0dc8a] text-obsidian font-black text-xs sm:text-sm shadow-2xl items-center gap-2 cursor-pointer hover:brightness-110 transition">
         <i class="fa-solid fa-comments"></i>
         <span>Chat Público</span>
-        <span id="publicChatUnread" class="hidden absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-black items-center justify-center border-2 border-[#060608]">0</span>
+        <span id="publicChatUnread" class="hidden absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-black items-center justify-center border-2 border-[#0b1119]">0</span>
     </button>
 
     <section id="publicChatPanel" class="hidden fixed right-2 sm:right-5 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[95] w-[min(96vw,410px)] h-[min(82dvh,660px)] flex-col rounded-3xl bg-[#0a0a0f] border border-gold/45 shadow-2xl overflow-hidden">
@@ -4333,7 +4353,7 @@
             if (reasonEl) reasonEl.textContent = currentSignal.reason;
             if (badgeEl) {
                 badgeEl.textContent = currentSignal.side;
-                badgeEl.className = 'px-3 py-1 rounded-lg text-xs font-black tracking-wide ' + (!currentSignal.valid
+                badgeEl.className = 'w-full text-center py-2 rounded-lg text-xs font-black tracking-wide ' + (!currentSignal.valid
                     ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
                     : currentSignal.side === 'COMPRA' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-rose-500/20 text-rose-300 border border-rose-400/40');
             }
@@ -6587,7 +6607,7 @@
                 }
                 assetEl.textContent = '—';
                 entryEl.textContent = '--:--';
-                dirEl.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black tracking-wide bg-amber-500/15 text-amber-200 border border-amber-400/35';
+                dirEl.className = 'w-full text-center py-2 rounded-lg text-xs font-black tracking-wide bg-amber-500/15 text-amber-200 border border-amber-400/35';
                 dirEl.textContent = 'AGUARDAR';
                 expEl.textContent = '-- min';
                 if (marketEl) {
@@ -6621,7 +6641,7 @@
                     badge.className = 'px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/35 text-[9px] font-mono font-bold text-rose-300 shrink-0';
                     badge.textContent = 'EXPIRADO';
                 }
-                dirEl.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black tracking-wide bg-slate-700/40 text-slate-300 border border-white/15';
+                dirEl.className = 'w-full text-center py-2 rounded-lg text-xs font-black tracking-wide bg-slate-700/40 text-slate-300 border border-white/15';
                 dirEl.textContent = isBuy ? 'COMPRA (ENC.)' : 'VENDA (ENC.)';
                 cdEl.className = 'rounded-lg bg-rose-500/10 border border-rose-400/30 px-2.5 py-1.5 text-[10px] font-mono text-rose-200 text-center';
                 cdEl.textContent = 'Sinal expirado • Aguardando nova análise da Lud';
@@ -6632,8 +6652,8 @@
                     badge.textContent = 'AO VIVO';
                 }
                 dirEl.className = isBuy
-                    ? 'px-2.5 py-1 rounded-lg text-[11px] font-black tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/45'
-                    : 'px-2.5 py-1 rounded-lg text-[11px] font-black tracking-wide bg-rose-500/20 text-rose-300 border border-rose-400/45';
+                    ? 'w-full text-center py-2 rounded-lg text-xs font-black tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/45'
+                    : 'w-full text-center py-2 rounded-lg text-xs font-black tracking-wide bg-rose-500/20 text-rose-300 border border-rose-400/45';
                 dirEl.textContent = isBuy ? '▲ COMPRA' : '▼ VENDA';
                 cdEl.className = 'rounded-lg bg-emerald-500/10 border border-emerald-400/35 px-2.5 py-1.5 text-[10px] font-mono font-bold text-emerald-200 text-center';
                 cdEl.textContent = 'Restam ' + formatLudCountdown(remainMs) + ' • Por ' + (row.posted_by || 'Ludimila');
@@ -8957,7 +8977,14 @@
             const rateEl = document.getElementById('signalStatsRate');
             if (todayEl) todayEl.textContent = today.win + 'W • ' + today.loss + 'L';
             if (monthEl) monthEl.textContent = month.win + 'W • ' + month.loss + 'L';
-            if (rateEl) rateEl.textContent = monthItems.length ? Math.round(month.win / monthItems.length * 100) + '%' : '—';
+            const computedRate = monthItems.length ? Math.round(month.win / monthItems.length * 100) : null;
+            if (rateEl) rateEl.textContent = computedRate !== null ? computedRate + '%' : '—';
+            const centerRateEl = document.getElementById('duoCenterWinRateText');
+            const centerBarEl = document.getElementById('duoCenterWinRateBar');
+            if (computedRate !== null && centerRateEl && centerBarEl) {
+                centerRateEl.textContent = computedRate + '%';
+                centerBarEl.style.width = Math.max(8, Math.min(100, computedRate)) + '%';
+            }
             if (!list) return;
             if (!signalResults.length) {
                 list.innerHTML = '<p class="text-center text-slate-500 py-3">Nenhum resultado registrado ainda. O ADM registra WIN/LOSS aqui para todo mundo acompanhar.</p>';
