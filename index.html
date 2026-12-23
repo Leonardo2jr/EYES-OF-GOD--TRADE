@@ -380,6 +380,14 @@
             0% { transform: scale(.94); opacity: .9; }
             100% { transform: scale(1.22); opacity: 0; }
         }
+        /* Bloqueio total do app atrás da tela de login: usuário só vê o site após logar */
+        body:not(.duo-site-entered) #protectedAppRoot,
+        body:not(.duo-site-entered) #mobileBottomNav,
+        body:not(.duo-site-entered) #aulasFab,
+        body:not(.duo-site-entered) #publicChatFab,
+        body:not(.duo-site-entered) #publicChatPanel {
+            display: none !important;
+        }
         /* ===== Sala 3D BOTS AO VIVO (exclusiva ao clicar no botão) ===== */
         body.bots-room-open #installAppBtn,
         body.bots-room-open #aulasFab,
@@ -898,7 +906,7 @@
     <!-- APLICAÇÃO PRINCIPAL (LOGIN OBRIGATÓRIO: TESTE 7 DIAS, ASSINANTE, ADM) -->
     <!-- ===================================================================== -->
     <!-- Tela inicial: Login Teste 7 Dias (E-mail e Senha) / Assinante / ADM -->
-    <div id="admEntryGate" class="fixed inset-0 z-[120] bg-black/92 flex items-center justify-center p-3">
+    <div id="admEntryGate" class="fixed inset-0 z-[120] bg-[#05060b] flex items-center justify-center p-3">
         <div class="relative w-full max-w-lg max-h-[96dvh] overflow-y-auto rounded-3xl bg-[#0a0a0f] border border-gold/45 shadow-2xl">
             <button type="button" id="gateCloseIfEnteredBtn" onclick="closeGateIfEntered()" aria-label="Voltar ao portal"
                     class="hidden absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-[#1a1a24] hover:bg-[#262635] border border-white/15 text-white text-base font-black items-center justify-center cursor-pointer transition">
@@ -5748,6 +5756,7 @@
             try { localStorage.removeItem(TRIAL_7D_STORAGE_KEY); } catch (e) {}
             hasEnteredSite = false;
             leaderUnlocked = false;
+            document.body?.classList?.remove('duo-site-entered');
             const bar = document.getElementById('trial30TopBar');
             if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
             updateAdminOnlyUi();
@@ -8235,6 +8244,7 @@
         function finishSiteEntry() {
             hasEnteredSite = true;
             window.__duoEnteredAt = window.__duoEnteredAt || Date.now();
+            document.body?.classList?.add('duo-site-entered');
             document.getElementById('admEntryGate')?.classList.add('hidden');
             try { localStorage.setItem('duo_trader_member_name_v1', currentMemberName); } catch (e) {}
             updateSessionBadgeUI({
