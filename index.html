@@ -535,17 +535,22 @@
             }
         }
 
-        /* ===== Tema Institucional Dark Slate + Gold (fiel ao mockup) ===== */
+        /* ===== Wallpaper 4K Ultra HD: Quartzo Branco com Linhas de Ouro ===== */
         body {
-            background:
-                radial-gradient(circle at 50% 18%, rgba(212, 175, 55, 0.08), transparent 44%),
-                radial-gradient(circle at 12% 30%, rgba(16, 185, 129, 0.05), transparent 40%),
-                radial-gradient(circle at 88% 30%, rgba(56, 189, 248, 0.05), transparent 40%),
-                linear-gradient(180deg, #0b1119 0%, #0d1521 55%, #090e16 100%) !important;
+            background-color: #f4f1ea !important;
+            background-image: url('./duo-quartz-gold-wallpaper.jpg') !important;
+            background-size: cover !important;
+            background-position: center center !important;
+            background-repeat: no-repeat !important;
+            background-attachment: fixed !important;
+            image-rendering: -webkit-optimize-contrast;
         }
-        .duo-tech-header{position:relative;overflow:hidden;background:rgba(11,17,26,.96)!important;border-bottom:1px solid rgba(255,255,255,.09)!important;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+        #liveCandleWallpaperCanvas {
+            display: none !important;
+        }
+        .duo-tech-header{position:relative;overflow:hidden;background:rgba(11,17,26,.96)!important;border-bottom:1px solid rgba(212,175,55,.45)!important;box-shadow:0 10px 28px rgba(15,23,42,.32)}
         .duo-tech-header::before{display:none}
-        .duo-tech-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.45),transparent);opacity:.9}
+        .duo-tech-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.55),transparent);opacity:.95}
         .duo-tech-header>*{position:relative;z-index:1}
         .duo-logo-emblem{flex:none;display:inline-flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
         .duo-logo-emblem img{display:block;width:auto;height:40px;object-fit:contain;background:transparent}
@@ -562,13 +567,13 @@
         .duo-tech-btn:hover{transform:translateY(-1px);border-color:rgba(212,175,55,.55)!important;background:rgba(28,39,57,.96)!important}
         .duo-tech-btn-cyan:hover{border-color:rgba(34,211,238,.65)!important}
         .duo-tech-btn-gold{background:linear-gradient(92deg,#c59b27,#d9b44a 52%,#f0dc8a)!important;border-color:rgba(243,229,171,.85)!important;color:#0a0d12!important}
-        .duo-center-command-card{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(23,30,43,.98) 0%,rgba(15,21,31,.98) 65%,rgba(28,23,12,.96) 100%)!important;border:1px solid rgba(212,175,55,.52)!important;box-shadow:0 16px 38px rgba(0,0,0,.5),0 0 28px rgba(212,175,55,.09)}
-        .duo-signal-deck-card{background:linear-gradient(180deg,rgba(19,27,40,.96),rgba(13,19,29,.98))!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:0 12px 26px rgba(0,0,0,.38)}
-        .duo-signal-deck-card:hover{border-color:rgba(212,175,55,.38)!important}
-        .duo-person-card{background:linear-gradient(180deg,rgba(19,27,40,.96),rgba(12,18,28,.98))!important;border:1px solid rgba(212,175,55,.28)!important;border-radius:1rem!important;box-shadow:0 10px 24px rgba(0,0,0,.38)}
+        .duo-center-command-card{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(20,27,39,.98) 0%,rgba(14,20,30,.98) 65%,rgba(28,23,12,.97) 100%)!important;border:1.5px solid rgba(212,175,55,.65)!important;box-shadow:0 20px 44px rgba(15,23,42,.38),0 0 28px rgba(212,175,55,.14)}
+        .duo-signal-deck-card{background:linear-gradient(180deg,rgba(17,24,36,.97),rgba(12,18,28,.98))!important;border:1px solid rgba(212,175,55,.28)!important;box-shadow:0 16px 36px rgba(15,23,42,.28)}
+        .duo-signal-deck-card:hover{border-color:rgba(212,175,55,.58)!important}
+        .duo-person-card{background:linear-gradient(180deg,rgba(17,24,36,.97),rgba(12,18,28,.98))!important;border:1px solid rgba(212,175,55,.35)!important;border-radius:1rem!important;box-shadow:0 16px 36px rgba(15,23,42,.28)}
         .duo-hero-chip{padding:.3rem .65rem;border-radius:999px;background:rgba(15,22,34,.9);border:1px solid rgba(212,175,55,.3);justify-content:center}
-        .duo-mini-chart-box{background:rgba(9,14,22,.92);border:1px solid rgba(255,255,255,.07);border-radius:.75rem;padding:.4rem .5rem;overflow:hidden}
-        .glass-card{background:rgba(16,23,35,.95)!important;border-color:rgba(255,255,255,.09)!important}
+        .duo-mini-chart-box{background:rgba(9,14,22,.94);border:1px solid rgba(255,255,255,.08);border-radius:.75rem;padding:.4rem .5rem;overflow:hidden}
+        .glass-card{background:rgba(15,22,34,.96)!important;border-color:rgba(212,175,55,.28)!important;box-shadow:0 16px 36px rgba(15,23,42,.26)!important}
         .duo-person-figure{width:auto;height:132px;object-fit:contain;background:transparent;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
         @media (min-width:640px){.duo-person-figure{height:165px}}
         @media (min-width:1024px){.duo-person-figure{height:185px}}
@@ -589,8 +594,11 @@
         .duo-bio-panel ul{margin-top:.7rem;display:grid;gap:.5rem;font-size:.93rem;line-height:1.5}
         .duo-bio-legal{font-size:.82rem!important;color:#94a3b8!important}
 
-        /* ===== Wallpaper imersivo: computador acessando o DUO TRADER ===== */
-        .duo-pc-wallpaper{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 38%,rgba(34,211,238,.13),transparent 42%),radial-gradient(circle at 18% 82%,rgba(212,175,55,.16),transparent 38%),radial-gradient(circle at 86% 76%,rgba(212,175,55,.11),transparent 36%),linear-gradient(180deg,#05070d 0%,#080a12 52%,#030407 100%)}
+        /* ===== Wallpaper fixo 4K Quartzo Branco & Ouro (sem camada preta por cima) ===== */
+        .duo-pc-wallpaper{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#f4f1ea url('./duo-quartz-gold-wallpaper.jpg') center center / cover no-repeat;transform:translateZ(0)}
+        .duo-pc-wallpaper::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 25%,rgba(255,255,255,.10),transparent 65%),linear-gradient(180deg,rgba(255,255,255,.04),rgba(212,175,55,.04));pointer-events:none}
+        .duo-pc-wallpaper > .duo-pc-scene,
+        .duo-pc-wallpaper > .duo-pc-veil{display:none!important}
         .duo-pc-wallpaper *{box-sizing:border-box}
         .duo-pc-scene{position:absolute;inset:-4%;perspective:1400px;animation:duoPcSceneDrift 22s ease-in-out infinite alternate;will-change:transform}
         @keyframes duoPcSceneDrift{from{transform:scale(1.015) translate3d(-.7%,-.4%,0)}to{transform:scale(1.065) translate3d(.7%,.5%,0)}}
@@ -689,14 +697,20 @@
         .duo-switch.on::after{left:29px;background:#111}
         #strongSignalToast{transition:transform .25s ease,opacity .25s ease}
 
-        /* ===== Interface Mobile Leve e Organizada (< 768px) — PC permanece intocado ===== */
+        /* ===== Interface Mobile Leve e Organizada (< 768px) — mantém Wallpaper Quartzo Branco & Ouro ===== */
         @media (max-width: 767px) {
             body {
-                background: radial-gradient(circle at 50% 0%, #101728 0%, #06070b 58%, #040508 100%) !important;
+                background-color: #f4f1ea !important;
+                background-image: url('./duo-quartz-gold-wallpaper.jpg') !important;
+                background-size: cover !important;
+                background-position: center center !important;
+                background-attachment: scroll !important;
             }
-            #liveCandleWallpaperCanvas,
-            .duo-pc-wallpaper {
+            #liveCandleWallpaperCanvas {
                 display: none !important;
+            }
+            .duo-pc-wallpaper {
+                display: block !important;
             }
             .duo-tech-header,
             .duo-tech-btn,
@@ -791,9 +805,9 @@
         .duo-rgb-wa-panel {
             position: relative;
             border-radius: 1rem;
-            background: linear-gradient(90deg, rgba(16, 46, 43, 0.78), rgba(14, 29, 39, 0.92), rgba(16, 46, 43, 0.78));
-            border: 1px solid rgba(52, 211, 153, 0.36);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+            background: linear-gradient(90deg, rgba(14, 38, 37, 0.96), rgba(13, 24, 35, 0.97), rgba(14, 38, 37, 0.96));
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.28);
             isolation: isolate;
         }
         .duo-rgb-wa-btn {
@@ -1720,7 +1734,7 @@
                 <!-- 2) CENTRAL DUO TRADER: Barra de Comando Intermediária -->
                 <div id="duoCentralWrap" data-mobile-section="central" class="hidden space-y-2">
                     <div id="duoSubscriptionExpiryBanner" class="hidden rounded-2xl border border-amber-400/45 bg-amber-500/10 px-3.5 py-2.5 text-xs font-bold text-amber-200"></div>
-                    <section id="duoCentral" class="rounded-2xl border border-gold/30 bg-[#0a101d]/92 backdrop-blur-md shadow-2xl p-3 sm:p-4 space-y-2.5">
+                    <section id="duoCentral" class="rounded-2xl border border-gold/35 bg-[#0e1522]/97 shadow-2xl p-3 sm:p-4 space-y-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h2 class="text-xs sm:text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
                                 <span class="w-6 h-6 rounded-full bg-gold/15 border border-gold/40 inline-flex items-center justify-center text-gold text-[11px]"><i class="fa-solid fa-compass"></i></span>
