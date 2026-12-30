@@ -3733,8 +3733,9 @@
             document.querySelectorAll('#mobileBottomNav [data-mobile-nav]').forEach(btn => {
                 btn.classList.toggle('active', btn.getAttribute('data-mobile-nav') === nextTab);
             });
-            if (nextTab === 'graficos' && window.__mobileChartsPendingMount) {
+            if (nextTab === 'graficos' && (window.__mobileChartsPendingMount || window.__pendingVisibleGridRender)) {
                 window.__mobileChartsPendingMount = false;
+                window.__pendingVisibleGridRender = false;
                 if (typeof renderGridSlots === 'function') renderGridSlots();
             }
             if (isMobileViewport()) {
@@ -3755,13 +3756,13 @@
             'BINANCE:BTCUSDT',
             'FX:GBPUSD',
             'FX:USDJPY',
-            'NASDAQ:AAPL',
+            'BINANCE:ETHUSDT',
             'OANDA:XAUUSD',
             'FX:EURUSD',
             'BINANCE:BTCUSDT',
             'FX:GBPUSD',
             'FX:USDJPY',
-            'NASDAQ:AAPL',
+            'BINANCE:SOLUSDT',
             'OANDA:XAUUSD',
             'FX:EURUSD',
             'BINANCE:BTCUSDT',
@@ -8348,6 +8349,10 @@
             window.__duoEnteredAt = window.__duoEnteredAt || Date.now();
             document.body?.classList?.add('duo-site-entered');
             document.getElementById('admEntryGate')?.classList.add('hidden');
+            if (window.__pendingVisibleGridRender && typeof renderGridSlots === 'function') {
+                window.__pendingVisibleGridRender = false;
+                setTimeout(() => renderGridSlots(), 40);
+            }
             try { localStorage.setItem('duo_trader_member_name_v1', currentMemberName); } catch (e) {}
             updateSessionBadgeUI({
                 nome: currentMemberName,
@@ -9433,7 +9438,21 @@
             st.lastCandleTime = 0;
             st.cooldownUntil = 0;
             st.errorMsg = '';
-            renderGridSlots();
+            const card = document.getElementById(`llGridCard_${selectedSlotIndex}`);
+            if (card && document.body.classList.contains('duo-site-entered')) {
+                const symLabel = document.getElementById(`llSlotSymLabel_${selectedSlotIndex}`);
+                if (symLabel) symLabel.textContent = symbol;
+                const widgetBox = card.querySelector('.ll-tv-widget-box');
+                if (widgetBox) {
+                    const newId = `tv_slot_widget_${selectedSlotIndex}_${Date.now()}`;
+                    widgetBox.id = newId;
+                    widgetBox.textContent = 'Carregando TradingView...';
+                    createTradingViewWidget(newId, symbol, gridIntervals[selectedSlotIndex] || '15', true);
+                }
+                renderSlotRobotUI(selectedSlotIndex);
+            } else {
+                renderGridSlots();
+            }
             if (st.enabled) runSlotRobotScan(selectedSlotIndex, true);
         }
 
@@ -9534,15 +9553,40 @@
             renderGridSlots();
         }
 
+        function clearPendingGridMountTimers() {
+            if (Array.isArray(window.__tvGridMountTimers)) {
+                window.__tvGridMountTimers.forEach(t => clearTimeout(t));
+            }
+            window.__tvGridMountTimers = [];
+        }
+
+        function reloadGridSlot(idx) {
+            const card = document.getElementById(`llGridCard_${idx}`);
+            if (!card) return;
+            const widgetBox = card.querySelector('.ll-tv-widget-box');
+            if (!widgetBox) return;
+            const newId = `tv_slot_widget_${idx}_${Date.now()}`;
+            widgetBox.id = newId;
+            widgetBox.textContent = 'Recarregando gráfico...';
+            createTradingViewWidget(newId, gridSymbols[idx] || 'OANDA:XAUUSD', gridIntervals[idx] || '15', true);
+        }
+
         function renderGridSlots() {
             const gridEl = document.getElementById('llChartsGrid');
             if (!gridEl) return;
+
+            if (!document.body.classList.contains('duo-site-entered')) {
+                window.__pendingVisibleGridRender = true;
+                return;
+            }
 
             if (isMobileViewport() && document.body.getAttribute('data-mobile-tab') !== 'graficos') {
                 window.__mobileChartsPendingMount = true;
                 return;
             }
             window.__mobileChartsPendingMount = false;
+            window.__pendingVisibleGridRender = false;
+            clearPendingGridMountTimers();
 
             const count = getSlotCountForGrid(currentGrid);
             if (selectedSlotIndex >= count) selectedSlotIndex = 0;
@@ -9572,6 +9616,7 @@
                 const widgetContainerId = `tv_slot_widget_${i}_${Date.now()}`;
 
                 const card = document.createElement('div');
+                card.id = `llGridCard_${i}`;
                 card.className = `rounded-xl overflow-hidden flex flex-col bg-[#0c0c12] border ${
                     isSelected ? 'border-gold shadow-[0_0_0_1px_rgba(212,175,55,0.45)]' : 'border-white/10'
                 } ${minHeightClass}`;
@@ -9579,19 +9624,25 @@
                 card.innerHTML = `
                     <div onclick="selectGridSlot(${i})" class="px-2.5 py-1.5 bg-[#111119] border-b border-white/10 flex items-center justify-between gap-2 cursor-pointer">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
+                            <span id="llSlotIdxBadge_${i}" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
                                 isSelected ? 'bg-gold text-obsidian' : 'bg-white/10 text-slate-300'
                             }">#${i + 1}</span>
-                            <span class="text-xs font-mono font-bold text-white truncate">${escapeHtml(sym)}</span>
+                            <span id="llSlotSymLabel_${i}" class="text-xs font-mono font-bold text-white truncate">${escapeHtml(sym)}</span>
                             <span class="px-1.5 py-0.5 rounded bg-gold/15 border border-gold/30 text-[10px] font-mono font-bold text-gold-light shrink-0">${escapeHtml(ivLabel)}</span>
                         </div>
-                        <button type="button" id="slotRobotToggleBtn_${i}" onclick="event.stopPropagation(); toggleSlotRobot(${i})"
-                                class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border bg-[#1a1a26] border-white/15 text-slate-300 cursor-pointer shrink-0">
-                            <i class="fa-solid fa-robot text-[10px]"></i> <span>Robô OFF</span>
-                        </button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="event.stopPropagation(); reloadGridSlot(${i})" title="Recarregar gráfico"
+                                    class="w-6 h-6 rounded-full bg-white/5 hover:bg-gold/20 border border-white/15 text-slate-300 hover:text-gold-light text-[10px] flex items-center justify-center cursor-pointer transition">
+                                <i class="fa-solid fa-rotate-right"></i>
+                            </button>
+                            <button type="button" id="slotRobotToggleBtn_${i}" onclick="event.stopPropagation(); toggleSlotRobot(${i})"
+                                    class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border bg-[#1a1a26] border-white/15 text-slate-300 cursor-pointer shrink-0">
+                                <i class="fa-solid fa-robot text-[10px]"></i> <span>Robô OFF</span>
+                            </button>
+                        </div>
                     </div>
                     <div id="slotRobotPanel_${i}" class="hidden px-2.5 py-1.5 bg-[#090910] border-b border-gold/20"></div>
-                    <div id="${widgetContainerId}" class="flex-1 w-full flex items-center justify-center text-[11px] font-mono text-slate-500">Carregando TradingView...</div>
+                    <div id="${widgetContainerId}" class="ll-tv-widget-box flex-1 w-full flex items-center justify-center text-[11px] font-mono text-slate-500">Carregando TradingView...</div>
                 `;
 
                 gridEl.appendChild(card);
@@ -9600,12 +9651,14 @@
             }
 
             const mountPendingGridWidgets = () => {
+                clearPendingGridMountTimers();
                 pendingWidgets.forEach((item, order) => {
-                    setTimeout(() => {
+                    const tid = setTimeout(() => {
                         if (document.getElementById(item.id)) {
                             createTradingViewWidget(item.id, item.sym, item.iv, order < 2);
                         }
-                    }, order * 110);
+                    }, order * 260);
+                    window.__tvGridMountTimers.push(tid);
                 });
             };
 
@@ -9633,7 +9686,26 @@
 
         function selectGridSlot(idx) {
             selectedSlotIndex = idx;
-            renderGridSlots();
+            const badgeEl = document.getElementById('llActiveSlotBadge');
+            if (badgeEl) badgeEl.textContent = `Painel ${selectedSlotIndex + 1}`;
+            const count = getSlotCountForGrid(currentGrid);
+            let updatedDom = false;
+            for (let i = 0; i < count; i++) {
+                const card = document.getElementById(`llGridCard_${i}`);
+                const idxBadge = document.getElementById(`llSlotIdxBadge_${i}`);
+                if (!card) continue;
+                updatedDom = true;
+                const active = i === selectedSlotIndex;
+                card.classList.toggle('border-gold', active);
+                card.classList.toggle('shadow-[0_0_0_1px_rgba(212,175,55,0.45)]', active);
+                card.classList.toggle('border-white/10', !active);
+                if (idxBadge) {
+                    idxBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ' + (
+                        active ? 'bg-gold text-obsidian' : 'bg-white/10 text-slate-300'
+                    );
+                }
+            }
+            if (!updatedDom) renderGridSlots();
         }
 
         function normalizeTradingViewSymbol(symbol) {
@@ -9641,15 +9713,31 @@
             const map = {
                 'XAU/USD': 'OANDA:XAUUSD',
                 'XAUUSD': 'OANDA:XAUUSD',
+                'XAG/USD': 'OANDA:XAGUSD',
+                'XAGUSD': 'OANDA:XAGUSD',
                 'EUR/USD': 'FX:EURUSD',
                 'GBP/USD': 'FX:GBPUSD',
                 'USD/JPY': 'FX:USDJPY',
+                'AUD/USD': 'FX:AUDUSD',
+                'USD/CAD': 'FX:USDCAD',
+                'EUR/JPY': 'FX:EURJPY',
+                'GBP/JPY': 'FX:GBPJPY',
+                'AUD/JPY': 'FX:AUDJPY',
                 'NAS100': 'OANDA:NAS100USD',
+                'US30': 'OANDA:US30USD',
+                'SPX500': 'OANDA:SPX500USD',
                 'BTC/USD': 'BINANCE:BTCUSDT',
                 'ETH/USD': 'BINANCE:ETHUSDT',
                 'SOL/USD': 'BINANCE:SOLUSDT',
                 'XRP/USD': 'BINANCE:XRPUSDT',
-                'AVAX/USD': 'BINANCE:AVAXUSDT'
+                'BNB/USD': 'BINANCE:BNBUSDT',
+                'ADA/USD': 'BINANCE:ADAUSDT',
+                'AVAX/USD': 'BINANCE:AVAXUSDT',
+                'AAPL': 'NASDAQ:AAPL',
+                'NVDA': 'NASDAQ:NVDA',
+                'TSLA': 'NASDAQ:TSLA',
+                'MSFT': 'NASDAQ:MSFT',
+                'META': 'NASDAQ:META'
             };
             if (map[raw]) return map[raw];
             if (raw.includes(':')) return raw;
