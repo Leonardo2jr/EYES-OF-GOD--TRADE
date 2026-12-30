@@ -2208,8 +2208,8 @@
                         <select id="duoSymbolSelect" onchange="changeDuoSymbol(this.value)"
                                 class="col-span-2 sm:col-span-1 w-full sm:w-auto min-h-[44px] sm:min-h-0 bg-[#12121a] border border-gold/35 rounded-lg px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-mono text-white focus:outline-none focus:border-gold">
                             <option value="XAU/USD">XAU/USD (Ouro)</option>
-                            <option value="FX:EURUSD">FX:EURUSD</option>
-                            <option value="FX:GBPUSD">FX:GBPUSD</option>
+                            <option value="OANDA:EURUSD">OANDA:EURUSD</option>
+                            <option value="OANDA:GBPUSD">OANDA:GBPUSD</option>
                             <option value="BINANCE:BTCUSDT">BINANCE:BTCUSDT</option>
                         </select>
 
@@ -3752,28 +3752,28 @@
         let mirrorModalCategory = 'todos';
         let gridSymbols = [
             'OANDA:XAUUSD',
-            'FX:EURUSD',
+            'OANDA:EURUSD',
             'BINANCE:BTCUSDT',
-            'FX:GBPUSD',
-            'FX:USDJPY',
+            'OANDA:GBPUSD',
+            'OANDA:USDJPY',
             'BINANCE:ETHUSDT',
             'OANDA:XAUUSD',
-            'FX:EURUSD',
+            'OANDA:EURUSD',
             'BINANCE:BTCUSDT',
-            'FX:GBPUSD',
-            'FX:USDJPY',
+            'OANDA:GBPUSD',
+            'OANDA:USDJPY',
             'BINANCE:SOLUSDT',
             'OANDA:XAUUSD',
-            'FX:EURUSD',
+            'OANDA:EURUSD',
             'BINANCE:BTCUSDT',
-            'FX:GBPUSD'
+            'OANDA:GBPUSD'
         ];
 
         const VIP_ASSETS = [
             { name: 'Ouro Spot', symbol: 'XAU/USD', category: 'forex', badge: 'VIP' },
-            { name: 'Euro / Dólar', symbol: 'FX:EURUSD', category: 'forex', badge: 'FX' },
-            { name: 'Libra / Dólar', symbol: 'FX:GBPUSD', category: 'forex', badge: 'FX' },
-            { name: 'Dólar / Iene', symbol: 'FX:USDJPY', category: 'forex', badge: 'FX' },
+            { name: 'Euro / Dólar', symbol: 'OANDA:EURUSD', category: 'forex', badge: 'FX' },
+            { name: 'Libra / Dólar', symbol: 'OANDA:GBPUSD', category: 'forex', badge: 'FX' },
+            { name: 'Dólar / Iene', symbol: 'OANDA:USDJPY', category: 'forex', badge: 'FX' },
             { name: 'Bitcoin', symbol: 'BINANCE:BTCUSDT', category: 'cripto', badge: 'BTC' },
             { name: 'Ethereum', symbol: 'BINANCE:ETHUSDT', category: 'cripto', badge: 'ETH' },
             { name: 'Solana', symbol: 'BINANCE:SOLUSDT', category: 'cripto', badge: 'SOL' },
@@ -3785,14 +3785,14 @@
         const MIRROR_ASSETS = [
             { name: 'Ouro Spot (XAU/USD)', symbol: 'OANDA:XAUUSD', category: 'forex', badge: 'VIP' },
             { name: 'Prata Spot (XAG/USD)', symbol: 'OANDA:XAGUSD', category: 'forex', badge: 'METAL' },
-            { name: 'Euro / Dólar', symbol: 'FX:EURUSD', category: 'forex', badge: 'FX' },
-            { name: 'Libra / Dólar', symbol: 'FX:GBPUSD', category: 'forex', badge: 'FX' },
-            { name: 'Dólar / Iene', symbol: 'FX:USDJPY', category: 'forex', badge: 'FX' },
-            { name: 'Aud / Dólar', symbol: 'FX:AUDUSD', category: 'forex', badge: 'FX' },
-            { name: 'Dólar / Cad', symbol: 'FX:USDCAD', category: 'forex', badge: 'FX' },
-            { name: 'Euro / Iene', symbol: 'FX:EURJPY', category: 'forex', badge: 'FX' },
-            { name: 'Libra / Iene', symbol: 'FX:GBPJPY', category: 'forex', badge: 'FX' },
-            { name: 'Aud / Iene', symbol: 'FX:AUDJPY', category: 'forex', badge: 'FX' },
+            { name: 'Euro / Dólar', symbol: 'OANDA:EURUSD', category: 'forex', badge: 'FX' },
+            { name: 'Libra / Dólar', symbol: 'OANDA:GBPUSD', category: 'forex', badge: 'FX' },
+            { name: 'Dólar / Iene', symbol: 'OANDA:USDJPY', category: 'forex', badge: 'FX' },
+            { name: 'Aud / Dólar', symbol: 'OANDA:AUDUSD', category: 'forex', badge: 'FX' },
+            { name: 'Dólar / Cad', symbol: 'OANDA:USDCAD', category: 'forex', badge: 'FX' },
+            { name: 'Euro / Iene', symbol: 'OANDA:EURJPY', category: 'forex', badge: 'FX' },
+            { name: 'Libra / Iene', symbol: 'OANDA:GBPJPY', category: 'forex', badge: 'FX' },
+            { name: 'Aud / Iene', symbol: 'OANDA:AUDJPY', category: 'forex', badge: 'FX' },
             { name: 'Bitcoin (BTC)', symbol: 'BINANCE:BTCUSDT', category: 'cripto', badge: 'BTC' },
             { name: 'Ethereum (ETH)', symbol: 'BINANCE:ETHUSDT', category: 'cripto', badge: 'ETH' },
             { name: 'Solana (SOL)', symbol: 'BINANCE:SOLUSDT', category: 'cripto', badge: 'SOL' },
@@ -9155,7 +9155,7 @@
             if (sym === 'OANDA:XAUUSD' || sym === 'XAU/USD' || sym === 'XAUUSD' || sym.includes('PAXG')) {
                 return { asset: 'XAU/USD', product: 'PAXG-USD', reference: 'Ouro Spot (PAXG)', supported: true };
             }
-            if (sym === 'FX:EURUSD' || sym === 'EUR/USD' || sym === 'EURUSD') {
+            if (sym === 'OANDA:EURUSD' || sym === 'FX:EURUSD' || sym === 'EUR/USD' || sym === 'EURUSD') {
                 return { asset: 'EUR/USD', product: 'EUR-USD', reference: 'EUR/USD Spot', supported: true };
             }
             if (sym === 'BINANCE:BTCUSDT' || sym === 'BTC/USD' || sym === 'BTCUSDT' || sym === 'COINBASE:BTCUSD') {
@@ -9715,14 +9715,18 @@
                 'XAUUSD': 'OANDA:XAUUSD',
                 'XAG/USD': 'OANDA:XAGUSD',
                 'XAGUSD': 'OANDA:XAGUSD',
-                'EUR/USD': 'FX:EURUSD',
-                'GBP/USD': 'FX:GBPUSD',
-                'USD/JPY': 'FX:USDJPY',
-                'AUD/USD': 'FX:AUDUSD',
-                'USD/CAD': 'FX:USDCAD',
-                'EUR/JPY': 'FX:EURJPY',
-                'GBP/JPY': 'FX:GBPJPY',
-                'AUD/JPY': 'FX:AUDJPY',
+                'EUR/USD': 'OANDA:EURUSD',
+                'GBP/USD': 'OANDA:GBPUSD',
+                'USD/JPY': 'OANDA:USDJPY',
+                'AUD/USD': 'OANDA:AUDUSD',
+                'USD/CAD': 'OANDA:USDCAD',
+                'EUR/JPY': 'OANDA:EURJPY',
+                'GBP/JPY': 'OANDA:GBPJPY',
+                'AUD/JPY': 'OANDA:AUDJPY',
+                'USD/CHF': 'OANDA:USDCHF',
+                'NZD/USD': 'OANDA:NZDUSD',
+                'EUR/GBP': 'OANDA:EURGBP',
+                'CHF/JPY': 'OANDA:CHFJPY',
                 'NAS100': 'OANDA:NAS100USD',
                 'US30': 'OANDA:US30USD',
                 'SPX500': 'OANDA:SPX500USD',
@@ -9740,8 +9744,9 @@
                 'META': 'NASDAQ:META'
             };
             if (map[raw]) return map[raw];
+            if (raw.startsWith('FX:')) return 'OANDA:' + raw.slice(3);
             if (raw.includes(':')) return raw;
-            return 'FX:' + raw.replace('/', '');
+            return 'OANDA:' + raw.replace('/', '');
         }
 
         function createTradingViewWidget(containerId, symbol, interval = '15', eager = false) {
@@ -13044,20 +13049,20 @@
         // =====================================================================
         const FOREX_NOTIFICATIONS_KEY = 'duo_forex_notifications_enabled_v1';
         const FOREX_SYSTEM_PAIRS = [
-            { pair: 'EUR/USD', tv: 'FX:EURUSD', bot: 'BOT LONDON', base: 1.0845, pip: 0.0001, digits: 5, session: 'Londres / NY' },
-            { pair: 'GBP/USD', tv: 'FX:GBPUSD', bot: 'BOT CABLE', base: 1.2690, pip: 0.0001, digits: 5, session: 'Londres / NY' },
-            { pair: 'USD/JPY', tv: 'FX:USDJPY', bot: 'BOT TOKYO', base: 151.40, pip: 0.01, digits: 3, session: 'Tóquio / NY' },
-            { pair: 'EUR/JPY', tv: 'FX:EURJPY', bot: 'BOT CROSS-JPY', base: 164.20, pip: 0.01, digits: 3, session: 'Londres / Tóquio' },
-            { pair: 'GBP/JPY', tv: 'FX:GBPJPY', bot: 'BOT DRAGON', base: 192.10, pip: 0.01, digits: 3, session: 'Londres / Tóquio' },
-            { pair: 'AUD/USD', tv: 'FX:AUDUSD', bot: 'BOT AUSSIE', base: 0.6540, pip: 0.0001, digits: 5, session: 'Sydney / NY' },
-            { pair: 'USD/CAD', tv: 'FX:USDCAD', bot: 'BOT LOONIE', base: 1.3890, pip: 0.0001, digits: 5, session: 'NY / Petróleo' },
-            { pair: 'USD/CHF', tv: 'FX:USDCHF', bot: 'BOT SWISS', base: 0.8820, pip: 0.0001, digits: 5, session: 'Zurique / NY' }
+            { pair: 'EUR/USD', tv: 'OANDA:EURUSD', bot: 'BOT LONDON', base: 1.0845, pip: 0.0001, digits: 5, session: 'Londres / NY' },
+            { pair: 'GBP/USD', tv: 'OANDA:GBPUSD', bot: 'BOT CABLE', base: 1.2690, pip: 0.0001, digits: 5, session: 'Londres / NY' },
+            { pair: 'USD/JPY', tv: 'OANDA:USDJPY', bot: 'BOT TOKYO', base: 151.40, pip: 0.01, digits: 3, session: 'Tóquio / NY' },
+            { pair: 'EUR/JPY', tv: 'OANDA:EURJPY', bot: 'BOT CROSS-JPY', base: 164.20, pip: 0.01, digits: 3, session: 'Londres / Tóquio' },
+            { pair: 'GBP/JPY', tv: 'OANDA:GBPJPY', bot: 'BOT DRAGON', base: 192.10, pip: 0.01, digits: 3, session: 'Londres / Tóquio' },
+            { pair: 'AUD/USD', tv: 'OANDA:AUDUSD', bot: 'BOT AUSSIE', base: 0.6540, pip: 0.0001, digits: 5, session: 'Sydney / NY' },
+            { pair: 'USD/CAD', tv: 'OANDA:USDCAD', bot: 'BOT LOONIE', base: 1.3890, pip: 0.0001, digits: 5, session: 'NY / Petróleo' },
+            { pair: 'USD/CHF', tv: 'OANDA:USDCHF', bot: 'BOT SWISS', base: 0.8820, pip: 0.0001, digits: 5, session: 'Zurique / NY' }
         ];
         const FOREX_EXTRA_TV_PAIRS = [
-            { pair: 'NZD/USD', tv: 'FX:NZDUSD' },
-            { pair: 'EUR/GBP', tv: 'FX:EURGBP' },
-            { pair: 'AUD/JPY', tv: 'FX:AUDJPY' },
-            { pair: 'CHF/JPY', tv: 'FX:CHFJPY' }
+            { pair: 'NZD/USD', tv: 'OANDA:NZDUSD' },
+            { pair: 'EUR/GBP', tv: 'OANDA:EURGBP' },
+            { pair: 'AUD/JPY', tv: 'OANDA:AUDJPY' },
+            { pair: 'CHF/JPY', tv: 'OANDA:CHFJPY' }
         ];
         const FOREX_MIRROR_INTERVALS = ['1', '5', '15', '60', '240', 'D', '3', '30', '120', '180', '45', '12', '2', '10', 'W', 'M'];
         const FOREX_MULTI_DEFAULTS = FOREX_SYSTEM_PAIRS.map(p => p.pair).concat(FOREX_EXTRA_TV_PAIRS.map(p => p.pair));
@@ -13097,7 +13102,7 @@
             const all = FOREX_SYSTEM_PAIRS.concat(FOREX_EXTRA_TV_PAIRS);
             const found = all.find(x => x.pair === pair);
             if (found) return found.tv;
-            return 'FX:' + String(pair || 'EUR/USD').replace('/', '').toUpperCase();
+            return 'OANDA:' + String(pair || 'EUR/USD').replace('/', '').toUpperCase();
         }
 
         function showForexToast(msg) {
